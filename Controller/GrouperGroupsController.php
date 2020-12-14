@@ -9,10 +9,12 @@ class GrouperGroupsController extends GrouperLiteAppController
   public $components = array('Flash');
 
   public $name = 'GrouperGroups';
-  public $userId = '';
+  public $userId = 'ryan.mathis@at.internet2.edu';
 
   public function index() {
-    return $this->redirect(array('controller' => 'GrouperGroups', 'action' => 'groupoptin'));
+    return $this->redirect(
+        array('controller' => 'GrouperGroups', 'action' => 'groupoptin')
+    );
   }
 
 
@@ -29,7 +31,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $details = $this->GrouperGroup->groupDescriptions($name);
 
     $this->set('groupname', $name);
-    $this->set('title', 'Grouper Groups Info and Attributes:');
+    $this->set('title', 'Group configuration and attributes');
     $this->set('groupergroupsdetail', $details[0]);
   }
 
@@ -56,6 +58,48 @@ class GrouperGroupsController extends GrouperLiteAppController
     } else {
       $this->set('groupergroupoptin', $this->GrouperGroup->optinGroups($this->userId));
     }
+  }
+
+  public function emailListsOptin()
+  {
+    $this->set('title', 'Email lists');
+    // mock data
+    $this->set('group', array(
+        'member' => true,
+        'name' => 'Email List 1',
+        'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+        'enabled' => 'T'
+    ));
+  }
+
+  public function emailListsManaged()
+  {
+    $this->set('title', 'Email lists I manage');
+    // mock data
+    $this->set('group', array(
+        'member' => true,
+        'name' => 'Email List 1',
+        'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+        'enabled' => 'T'
+    ));
+  }
+
+  public function emailListInfo()
+  {
+    $this->set('title', 'Email list configuration and attributes');
+    // mock data
+    $this->set('groupergroupsdetail', array(
+        'member' => true,
+        'uuid' => 'abc123xyz789',
+        'displayExtension' => 'email-list-1',
+        'extension' => 'email-list-1',
+        'displayName' => 'Email List 1',
+        'typeOfGroup' => 'list',
+        'name' => 'Email List 1',
+        'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+        'enabled' => 'T',
+        'attributes' => array()
+    ));
   }
 
   public function groupCreateForm() {

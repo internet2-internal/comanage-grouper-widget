@@ -30,10 +30,28 @@
         ?>
         </div>
         <div class="nav-item">
-            <a href="" class="nav-link">Email lists</a>
+        <?php
+        print $this->Html->link(
+            filter_var('Email lists', FILTER_SANITIZE_SPECIAL_CHARS),
+            array(
+                'controller' => 'groupergroups',
+                'action' => 'emaillistsoptin'
+            ),
+            array('class' => array('nav-link', $active == 'emaillistsoptin' ? 'active' : ''))
+        )
+        ?>
         </div>
         <div class="nav-item">
-            <a href="" class="nav-link">Email lists I manage</a>
+        <?php
+        print $this->Html->link(
+            filter_var('Email lists I manage', FILTER_SANITIZE_SPECIAL_CHARS),
+            array(
+                'controller' => 'groupergroups',
+                'action' => 'emaillistsmanaged'
+            ),
+            array('class' => array('nav-link', $active == 'emaillistsmanaged' ? 'active' : ''))
+        )
+        ?>
         </div>
     </div>
     <div class="align-self">

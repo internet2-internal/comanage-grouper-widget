@@ -8,7 +8,7 @@
                 <th class="group name">Name</th>
                 <th class="group descr">Description</th>
                 <th class="group status">Status</th>
-                <th class="group text-right">Action</th>
+                <th class="group action">Action</th>
             </tr>
         </thead>
         <tbody>
@@ -20,6 +20,15 @@
                         'controller' => 'groupergroups',
                         'action' => 'groupinfo',
                         '?' => array('groupname' => urlencode($group['name']))
+                    ),
+                    array(
+                        'data-toggle' => 'popover',
+                        'data-content' => $this->element('Components/groupproperties', array(
+                            'group' => $group
+                        )),
+                        'data-html' => 'true',
+                        'data-trigger' => 'hover',
+                        'data-placement' => 'top'
                     )
                 ) ?></td>
                 <td><?php echo isset($group['description']) ? $group['description'] : "No Description"; ?></td>
@@ -30,7 +39,7 @@
                         <i class="fa fa-edit fa-sm"></i>
                     </button>
                     <button class="btn btn-raised btn-danger">
-                        Delete Group &nbsp;
+                        Disable Group &nbsp;
                         <i class="fa fa-trash fa-sm"></i>
                     </button>
                 </td>
@@ -38,4 +47,9 @@
         <?php endforeach; ?>
         </tbody>
     </table>
+    <script type="text/javascript">
+        $(function () {
+            $('[data-toggle="popover"]').popover()
+        })
+    </script>
 </div>

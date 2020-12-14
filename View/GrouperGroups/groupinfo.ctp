@@ -19,77 +19,38 @@ $attrUrlBase = $baseUrl.$path.$attrOperation;
         </div>
     </div>
     <div class="row">
-        <div class="col-xl-6 col-xs-12 group-details">
+        <div class="col-xl-6 col-xs-12 group-details mb-4">
             <h3>Group Properties</h3>
-            <div class="form-group row no-gutters bg-lighter">
-                <label htmlFor="folder" class="col-sm-3 col-form-label font-weight-bold">Display Name:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['displayName']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-light">
-                <label htmlFor="folder" class="col-sm-3 col-form-label font-weight-bold">Grouper Name:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['name']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-lighter">
-                <label htmlFor="folder" class="col-sm-3 col-form-label font-weight-bold">Display Extension:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['displayExtension']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-light">
-                <label htmlFor="folder" class="col-sm-3 col-form-label font-weight-bold">Extension:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['extension']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-lighter">
-                <label htmlFor="name" class="col-sm-3 col-form-label font-weight-bold">Enabled:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['enabled']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-light">
-                <label htmlFor="folder" class="col-sm-3 col-form-label font-weight-bold">Type of Group:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['typeOfGroup']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-lighter">
-                <label htmlFor="name" class="col-sm-3 col-form-label font-weight-bold">UUID:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['uuid']; ?>
-                </div>
-            </div>
+            <?php echo $this->element('Components/groupproperties', array(
+                'group' => $groupergroupsdetail
+            )); ?>
         </div>
         <div class="col-xl-6 col-xs-12">
             <div class="table-responsive">
                 <h3>Attributes</h3>
-                <table class="table table-striped w-100">
-                    <thead>
-                        <tr>
-                            <th class="attr descr">Attribute name</th>
-                            <th class="attr definition">Attribute description</th>
-                            <th class="attr action">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($groupergroupsdetail['attributes'] as $attr): ?>
-                            <tr>
-                                <td><a href="/"><?php echo $attr['displayName']; ?></a></td>
-                                <td><?php echo $attr['description'] ?></td>
-                                <td>
-                                    <a href="<?php echo $attrUrlBase.$attr['uuid']; ?>" class="btn btn-primary btn-raised btn-block" target="_blank" role="button">
-                                        View <i class="fa fa-external-link"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                <?php echo $this->element('Components/groupattributes', array(
+                    'attributes' => $groupergroupsdetail['attributes'],
+                    'baseUrl' => $attrUrlBase
+                )); ?>
             </div>
+        </div>
+        <div class="col-xl-6 col-xs-12">
+            <h3>Subscribers</h3>
+            <hr class="m-0" />
+            <?php echo $this->element('Components/subscriberList', array('subscribers' => array(
+                array(
+                    "name" => "Galena Munoz",
+                    "email" => "ipsum.cursus.vestibulum@urnaconvalliserat.net",
+                    "cou" => "Active, Member",
+                    "org" => "Eu Corporation"
+                ),
+                array(
+                    "name" => "Doris Santos",
+                    "email" => "vitae@non.org",
+                    "cou" => "Active, Filesource, Member",
+                    "org" => "Aliquam LLC"
+                )
+            ))); ?>
         </div>
     </div>
 </div>

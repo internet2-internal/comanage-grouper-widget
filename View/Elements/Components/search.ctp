@@ -75,7 +75,7 @@ $(document).ready(function() {
                 </select>
             </div>
             <div class="col col-lg-6 col-12">
-                <label htmlFor="adv-search-type">Type</label>
+                <label for="adv-search-type">Type</label>
                 <select class="custom-select" id="adv-search-type">
                     <option>All</option>
                     <option>Other</option>

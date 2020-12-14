@@ -90,7 +90,8 @@ a {
 }
 
 #grouper-plugin .table thead th.group.action {
-    width: 150px;
+    width: 20%;
+    max-width: 200px;
 }
 
 #grouper-plugin .table thead th.attr {

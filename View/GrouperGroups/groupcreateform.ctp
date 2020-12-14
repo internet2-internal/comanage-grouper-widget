@@ -86,34 +86,55 @@
 <div class="mt-4">
     <div class="row">
         <div class="col-lg-9 col-xs-12 col-xl-6">
-            <form class="create-group" method="POST" action="<?php echo $this->Html->url(
-                    array('controller' => 'groupergroups', 'action' => 'groupcreate')
-                )?>">
+            <div class="create-group">
+            <?php $this->Form->create(false, array(
+                'url' => array('controller' => 'groupergroups', 'action' => 'groupcreate')
+            )); ?>
                 <div class="form-group row py-2 bg-lighter">
-                    <label for="folder" class="col-sm-3 col-form-label">Select a template:</label>
+                    <?php echo $this->Form->label(false, 'Select a template', array(
+                        'for' => 'template-select',
+                        'class' => "col-sm-3 col-form-label"
+                    )); ?>
                     <div class="col-sm-9">
-                        <select class="custom-select" id="template-select">
-                            <option value selected>Open this select menu</option>
-                            <option value="1">Template</option>
-                            <option value="2">Another template</option>
-                            <option value="3">Yet another template</option>
-                        </select>
+                        <?php echo $this->Form->input('grouptemplate', array(
+                            'label' => false,
+                            'class' => 'custom-select',
+                            'id' => 'template-select',
+                            'options' => array('1' => 'Template', '2' => 'Another template', '3' => 'Yet another template'),
+                            'empty' => '(choose one)'
+                        )); ?>
                     </div>
                 </div>
                 <fieldset id="form" class="">
                     <div class="form-group row py-2 bg-light">
-                        <label for="name" class="col-sm-3 col-form-label">Group Name</label>
+                        <?php echo $this->Form->label(false, 'Group Name', array(
+                            'for' => 'name',
+                            'class' => "col-sm-3 col-form-label"
+                        )); ?>
                         <div class="col-sm-9">
-                            <input type="text" class="form-control" id="name" name="name" />
+                            <?php echo $this->Form->input('grouptemplate', array(
+                                'label' => false,
+                                'class' => 'form-control',
+                                'id' => 'name'
+                            )); ?>
                             <small id="nameHelp" class="form-text text-muted">
                                 Name is the label that identifies this group, and might change.
                             </small>
                         </div>
                     </div>
                     <div class="form-group row py-2 bg-lighter">
-                        <label for="folder" class="col-sm-3 col-form-label">Create in this folder:</label>
+                        <?php echo $this->Form->label(false, 'Create in this folder:', array(
+                            'for' => 'folder',
+                            'class' => "col-sm-3 col-form-label"
+                        )); ?>
                         <div class="col-sm-9">
-                            <input type="text" class="form-control" id="folder" name="set" value="sandbox:org:unicon:" readonly />
+                            <?php echo $this->Form->input('grouptemplate', array(
+                                'label' => false,
+                                'class' => 'form-control',
+                                'id' => 'folder',
+                                'default' => 'sandbox:org:unicon:',
+                                'readonly' => true
+                            )); ?>
                             <small id="folderHelp" class="form-text text-muted">
                                 Enter a folder name.
                             </small>
@@ -124,51 +145,96 @@
                         <div class="col-sm-9">
                             <div class="d-flex">
                                 <div class="form-check mr-4">
-                                    <input class="form-check-input" type="checkbox" name="gridRadios" id="assign-1" value="option1" />
-                                    <label class="form-check-label" for="assign-1">
-                                        READ
-                                        </label>
+                                    <?php echo $this->Form->checkbox('privelages', array(
+                                        'value' => 'READ',
+                                        'class' => 'form-check-input',
+                                        'id' => 'assign-1',
+                                        'hiddenField' => false
+                                    )); ?>
+                                    <?php echo $this->Form->label(false, 'READ', array(
+                                        'for' => 'assign-1',
+                                        'class' => "form-check-label"
+                                    )); ?>
                                 </div>
                                 <div class="form-check mr-4">
-                                    <input class="form-check-input" type="checkbox" name="gridRadios" id="assign-2" value="option2" />
-                                    <label class="form-check-label" for="assign-2">
-                                        VIEW
-                                    </label>
+                                    <?php echo $this->Form->checkbox('privelages', array(
+                                        'value' => 'VIEW',
+                                        'class' => 'form-check-input',
+                                        'id' => 'assign-2',
+                                        'hiddenField' => false
+                                    )); ?>
+                                    <?php echo $this->Form->label(false, 'VIEW', array(
+                                        'for' => 'assign-2',
+                                        'class' => "form-check-label"
+                                    )); ?>
                                 </div>
                                 <div class="form-check  mr-4">
-                                    <input class="form-check-input" type="checkbox" name="gridRadios" id="assign-3" value="option3" />
-                                    <label class="form-check-label" for="assign-3">
-                                        OPTIN
-                                        </label>
+                                    <?php echo $this->Form->checkbox('privelages', array(
+                                        'value' => 'OPTIN',
+                                        'class' => 'form-check-input',
+                                        'id' => 'assign-3',
+                                        'hiddenField' => false
+                                    )); ?>
+                                    <?php echo $this->Form->label(false, 'OPTIN', array(
+                                        'for' => 'assign-3',
+                                        'class' => "form-check-label"
+                                    )); ?>
                                 </div>
                                 <div class="form-check  mr-4">
-                                    <input class="form-check-input" type="checkbox" name="gridRadios" id="assign-4" value="option4" />
-                                    <label class="form-check-label" for="assign-4">
-                                        OPTOUT
-                                        </label>
+                                    <?php echo $this->Form->checkbox('privelages', array(
+                                        'value' => 'OPTOUT',
+                                        'class' => 'form-check-input',
+                                        'id' => 'assign-4',
+                                        'hiddenField' => false
+                                    )); ?>
+                                    <?php echo $this->Form->label(false, 'OPTOUT', array(
+                                        'for' => 'assign-4',
+                                        'class' => "form-check-label"
+                                    )); ?>
                                 </div>
                                 <div class="form-check  mr-4">
-                                    <input class="form-check-input" type="checkbox" name="gridRadios" id="assign-5" value="option5" />
-                                    <label class="form-check-label" for="assign-5">
-                                        ATTRIBUTE READ
-                                        </label>
+                                    <?php echo $this->Form->checkbox('privelages', array(
+                                        'value' => 'ATTRIBUTE_READ',
+                                        'class' => 'form-check-input',
+                                        'id' => 'assign-5',
+                                        'hiddenField' => false
+                                    )); ?>
+                                    <?php echo $this->Form->label(false, 'ATTRIBUTE READ', array(
+                                        'for' => 'assign-5',
+                                        'class' => "form-check-label"
+                                    )); ?>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="form-group row py-2 bg-light">
-                        <label for="descr" class="col-sm-3 col-form-label">Description</label>
+                        <?php echo $this->Form->label(false, 'Description:', array(
+                            'for' => 'descr',
+                            'class' => "col-sm-3 col-form-label"
+                        )); ?>
                         <div class="col-sm-9">
-                            <textarea class="form-control" id="descr" rows="5" name="description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla eu tincidunt arcu.</textarea>
+                            <?php echo $this->Form->textarea('description', array(
+                                'class' => 'form-control',
+                                'id' => 'descr',
+                                'rows' => 5
+                            )); ?>
                             <small id="descrHelp" class="form-text text-muted">
                                 Description contains notes about the group, which could include: what the group represents, why it was created, etc.
                             </small>
                         </div>
                     </div>
                     <div class="form-group row py-2 bg-light">
-                        <label for="descr" class="col-sm-3 col-form-label">Subscribers</label>
+                        <?php echo $this->Form->label(false, 'Subscribers:', array(
+                            'for' => 'subscribers',
+                            'class' => "col-sm-3 col-form-label"
+                        )); ?>
                         <div class="col-sm-9" id="userselect">
-                            <input class="typeahead form-control" type="text" placeholder="Subscribers">
+                            <?php echo $this->Form->input('grouptemplate', array(
+                                'label' => false,
+                                'class' => 'typeahead form-control',
+                                'id' => 'name',
+                                'placeholder' => 'Find subscribers'
+                            )); ?>
                             <small id="descrHelp" class="form-text text-muted">
                                 Select subscribers to add to the group.
                             </small>
@@ -177,11 +243,14 @@
                     </div>
                     <div class="form-group row py-2 bg-lighter">
                         <div class="col-sm-9 offset-sm-3">
-                            <button type="submit" class="btn btn-primary btn-lg btn-raised">Save Group</button>
+                            <?php echo $this->Form->button('Save Group', array(
+                                'type' => 'submit',
+                                'class' => 'btn btn-primary btn-lg btn-raised'
+                            )); ?>
                         </div>
                     </div>
                 </fieldset>
-            </form>
+            <?php $this->Form->end(); ?>
         </div>
     </div>
 </div>
