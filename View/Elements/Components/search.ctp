@@ -15,8 +15,10 @@ $(document).ready(function() {
     });
 });
 </script>
-
-<form class="search my-4" method="POST" action="<?php echo $this->Html->url(array('controller' => 'groupergroups', 'action' => $active))?>">
+<?php echo $this->Form->create(false, array(
+    'url' => array('controller' => 'groupergroups', 'action' => $active),
+    'class' => 'search mb-4'
+)); ?>
     <div>
         <div class="d-flex">
             <div class="input-group input-group-search">
@@ -24,7 +26,7 @@ $(document).ready(function() {
                 <div class="input-group-append">
                     <button class="btn btn-outline-secondary px-4" type="submit" value="Submit">
                         <i class="fa fa-search"></i>
-                        <span class="ml-2">Search</span>
+                        <span class="ml-2"><?php echo _txt('pl.grouperlite.action.search'); ?></span>
                     </button>
                 </div>
             </div>
@@ -32,12 +34,13 @@ $(document).ready(function() {
         <?php if (isset($searchcriteria)) { ?>
         <div class="d-flex px-2 pt-4">
             <button class="btn btn-badge btn-primary badge badge-pill badge-primary">
-                Text: <?php echo $searchcriteria; ?>
+                <?php echo _txt('pl.grouperlite.search.tags.text').' '.$searchcriteria; ?>
                 <i class="fa fa-times"></i>
             </button>
         </div>
         <?php } ?>
     </div>
+    <!--
     <div id class="my-2 collapse bg-light border-light py-3 px-4">
         <div class="row">
             <div class="col col-lg-6 col-12">
@@ -92,7 +95,6 @@ $(document).ready(function() {
             </div>
         </div>
     </div>
-    <!--
     <div class="d-flex justify-content-end align-items-end my-2">
         <button class="btn btn-link adv-search-link">
             <i class="fa fa-caret-down"></i>
@@ -100,4 +102,4 @@ $(document).ready(function() {
         </button>
     </div>
     -->
-</form>
+<?php echo $this->Form->end(); ?>

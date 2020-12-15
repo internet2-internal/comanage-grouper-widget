@@ -1,4 +1,5 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
+<?php $this->Html->addCrumb('Create a Group'); ?>
 <hr />
 <script type="text/javascript">
     $(document).ready(function () {
@@ -140,6 +141,22 @@
                             </small>
                         </div>
                     </div>
+                    <div class="form-group row py-2 bg-light">
+                        <?php echo $this->Form->label(false, 'Description:', array(
+                            'for' => 'descr',
+                            'class' => "col-sm-3 col-form-label"
+                        )); ?>
+                        <div class="col-sm-9">
+                            <?php echo $this->Form->textarea('description', array(
+                                'class' => 'form-control',
+                                'id' => 'descr',
+                                'rows' => 5
+                            )); ?>
+                            <small id="descrHelp" class="form-text text-muted">
+                                Description contains notes about the group, which could include: what the group represents, why it was created, etc.
+                            </small>
+                        </div>
+                    </div>
                     <div class="form-group row py-2 bg-lighter">
                         <legend class="col-form-label col-sm-3 pt-0">Privileges:</legend>
                         <div class="col-sm-9">
@@ -205,22 +222,6 @@
                                     )); ?>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="form-group row py-2 bg-light">
-                        <?php echo $this->Form->label(false, 'Description:', array(
-                            'for' => 'descr',
-                            'class' => "col-sm-3 col-form-label"
-                        )); ?>
-                        <div class="col-sm-9">
-                            <?php echo $this->Form->textarea('description', array(
-                                'class' => 'form-control',
-                                'id' => 'descr',
-                                'rows' => 5
-                            )); ?>
-                            <small id="descrHelp" class="form-text text-muted">
-                                Description contains notes about the group, which could include: what the group represents, why it was created, etc.
-                            </small>
                         </div>
                     </div>
                     <div class="form-group row py-2 bg-light">

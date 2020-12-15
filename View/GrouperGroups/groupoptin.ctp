@@ -1,14 +1,16 @@
+
 <?php $this->extend('/GrouperGroups/base'); ?>
+<?php $this->Html->addCrumb('Groups I can join'); ?>
 <?php echo $this->element('GrouperLite.Components/navigation', array('active' => 'groupoptin')); ?>
 <?php echo $this->element('GrouperLite.Components/search', array('active' => 'groupoptin')); ?>
 <div class="">
     <table class="table table-striped w-100">
         <thead>
             <tr>
-                <th class="group name">Name</th>
-                <th class="group descr">Description</th>
-                <th class="group status">Status</th>
-                <th class="group action">Action</th>
+                <th class="group name"><?php echo _txt('pl.grouperlite.table.name'); ?></th>
+                <th class="group description"><?php echo _txt('pl.grouperlite.table.description'); ?></th>
+                <th class="group status"><?php echo _txt('pl.grouperlite.table.status'); ?></th>
+                <th class="group action"><?php echo _txt('pl.grouperlite.table.action'); ?></th>
             </tr>
         </thead>
         <tbody>
@@ -22,8 +24,8 @@
                         '?' => array('groupname' => urlencode($group['name']))
                     )
                 ) ?></td>
-                <td><?php echo isset($group['description']) ? $group['description'] : "No Description"; ?></td>
-                <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
+                <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? _txt('pl.grouperlite.value.enabled') : _txt('pl.grouperlite.value.disabled'); ?></td>
                 <td>
                     <?php echo $this->element('GrouperLite.Components/optAction', array(
                         'member' => $group['member'],

@@ -8,5 +8,16 @@ class GrouperLite extends AppModel {
   // Required by COmanage Plugins
   public $cmPluginType = "dashboardwidget";
 
+  public function cmPluginMenus() {
+    return array(
+      "cogroups" => array(
+        'Grouper groups' => array(
+          'controller' => "groupergroups",
+          'action'     => "groupoptin"
+        )
+      )
+    );
+  }
+
 
 }
