@@ -19,7 +19,7 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
             queryTokenizer: Bloodhound.tokenizers.whitespace,
             // url points to a json file that contains an array of country names, see
             // https://github.com/twitter/typeahead.js/blob/gh-pages/data/countries.json
-            remote: '/files/users.json',
+            remote: '/registry/grouper_lite/files/users.json',
             identify: function(obj) {
                 return obj.email;
             }
@@ -73,7 +73,7 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
                 var button = [
                     '<button class="btn btn-text btn-icon ml-2 typeahead-remove" type="button" data-subscriber="' + s.email + '">',
                     '<span class="sr-only">',
-                    <?php echo _txt('pl.grouperlite.action.remove') ?>,
+                    '<?php echo _txt('pl.grouperlite.action.remove') ?>',
                     '</span>',
                     '<i class="fa fa-times"></i>',
                     '</button>'
