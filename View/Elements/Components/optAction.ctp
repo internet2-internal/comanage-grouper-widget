@@ -1,7 +1,7 @@
 <?php echo $this->Form->create(false, array(
   'url' => array('controller' => 'groupergroups', 'action' => $action)
 )); ?>
-<input type="hidden" name="GroupName" value="<?php echo $group; ?>" />
+<?php print $this->Form->hidden('GroupName', array('default' => $group)); ?>
 <button class="btn btn-raised btn-block btn-<?php echo $member ? 'danger' : 'success'; ?>" type="submit">
     <?php echo $member ? _txt('pl.grouperlite.action.leave-group') : _txt('pl.grouperlite.action.join-group') ?> &nbsp;
     <i class="fa fa-<?php echo $member ? 'user-times' : 'users'; ?> fa-sm"></i>

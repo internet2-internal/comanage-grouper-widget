@@ -9,7 +9,6 @@ class GrouperGroupsController extends GrouperLiteAppController
   public $components = array('Flash');
 
   public $name = 'GrouperGroups';
-  public $userId = 'ryan.mathis@at.internet2.edu';
 
   public function index() {
     return $this->redirect(
