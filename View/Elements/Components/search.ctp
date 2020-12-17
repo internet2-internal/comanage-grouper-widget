@@ -1,5 +1,5 @@
 <script type="text/javascript">
-$(document).ready(function() {
+$(function() {
     var collapse = $(".collapse"),
         btn = $(".adv-search-link"),
         open = false;

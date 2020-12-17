@@ -20,7 +20,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   public function groupUser()
   {
-    $this->set('title', 'Grouper Groups:');
+    $this->set('title', _txt('pl.grouperlite.title.root'));
     //TODO - Change to get userid somehow
     $this->set('groupergroupsmember', $this->GrouperGroup->optinGroups($this->userId));
   }
@@ -31,13 +31,13 @@ class GrouperGroupsController extends GrouperLiteAppController
     $details = $this->GrouperGroup->groupDescriptions($name);
 
     $this->set('groupname', $name);
-    $this->set('title', 'Group configuration and attributes');
+    $this->set('title', _txt('pl.grouperlite.title.groupinfo'));
     $this->set('groupergroupsdetail', $details[0]);
   }
 
   public function groupOwner()
   {
-    $this->set('title', 'Grouper Groups I Manage:');
+    $this->set('title', _txt('pl.grouperlite.title.groupowner'));
     if (isset($this->request->data['search'])){
       $searchCriteria = urldecode($this->request->data['search']);
       $this->set('groupergroupsowner', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupOwner'));
@@ -49,7 +49,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   public function groupOptin()
   {
-    $this->set('title', 'Grouper Groups I Can Join:');
+    $this->set('title', _txt('pl.grouperlite.title.groupoptin'));
 
     if (isset($this->request->data['search'])){
       $searchCriteria = urldecode($this->request->data['search']);
@@ -62,7 +62,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   public function emailListsOptin()
   {
-    $this->set('title', 'Email lists');
+    $this->set('title', _txt('pl.grouperlite.title.emaillists'));
     // mock data
     $this->set('group', array(
         'member' => true,
@@ -74,7 +74,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   public function emailListsManaged()
   {
-    $this->set('title', 'Email lists I manage');
+    $this->set('title', _txt('pl.grouperlite.title.emaillistsmanaged'));
     // mock data
     $this->set('group', array(
         'member' => true,
@@ -86,7 +86,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   public function emailListInfo()
   {
-    $this->set('title', 'Email list configuration and attributes');
+    $this->set('title', _txt('pl.grouperlite.title.emaillistsinfo'));
     // mock data
     $this->set('groupergroupsdetail', array(
         'member' => true,
@@ -103,7 +103,7 @@ class GrouperGroupsController extends GrouperLiteAppController
   }
 
   public function groupCreateForm() {
-    $this->set('title', 'Create Grouper Group');
+    $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
   }
 
   public function groupCreate()
@@ -120,13 +120,13 @@ class GrouperGroupsController extends GrouperLiteAppController
     if ($this->request->is('post')) {
       $name = $this->request->data['GroupName'];
       if($this->GrouperGroup->joinGroup($this->userId, $name)) {
-        $this->Flash->success(__('You have been added to the group!'));
+        $this->Flash->success(__(_txt('You have been added to the group!')));
       } else {
-        $this->Flash->error(__('You are unable to join the group!'));
+        $this->Flash->error(__(_txt('You are unable to join the group!')));
       }
       return $this->redirect(array('action' => 'groupoptin'));
     }
-    $this->Flash->error(__('An error occurred in joining the group, please try again later.'));
+    $this->Flash->error(__(_txt('An error occurred in joining the group, please try again later.')));
 
   }
 
@@ -135,13 +135,13 @@ class GrouperGroupsController extends GrouperLiteAppController
     if ($this->request->is('post')) {
       $name = $this->request->data['GroupName'];
       if($this->GrouperGroup->leaveGroup($this->userId, $name)) {
-        $this->Flash->success(__('You have been deleted from the group!'));
+        $this->Flash->success(__(_txt('You have been deleted from the group!')));
       } else {
-        $this->Flash->error(__('You are unable to delete the group!'));
+        $this->Flash->error(__(_txt('You are unable to delete the group!')));
       }
       return $this->redirect(array('action' => 'groupoptin'));
     }
-    $this->Flash->error(__('An error occurred in leaving the group, please try again later.'));
+    $this->Flash->error(__(_txt('An error occurred in leaving the group, please try again later.')));
   }
 
   /**
