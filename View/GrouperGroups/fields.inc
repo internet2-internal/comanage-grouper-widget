@@ -124,6 +124,7 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
             </small>
         </div>
     </div>
+    <?php /*
     <div class="form-group row py-2 bg-lighter">
         <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.group.stem.label'), array(
             'for' => 'folder',
@@ -142,6 +143,7 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
             </small>
         </div>
     </div>
+    */ ?>
     <div class="form-group row py-2 bg-light">
         <?php echo $this->Form->label(false, 'Description:', array(
             'for' => 'descr',
