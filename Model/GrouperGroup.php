@@ -96,7 +96,24 @@ class GrouperGroup extends GrouperLiteAppModel
     $args['conditions']['groupType'] = 'Owner';
     $args['conditions']['userId'] = $userId;
 
-    return $this->grouperAPI->getGrouperGroups($args);
+    $ownGroups = $this->grouperAPI->getGrouperGroups($args);
+
+    //Now for each group need to pull in friendly name attribute.
+    foreach ($ownGroups as &$ownGroup) {
+      $ownGroup['friendlyName'] = $ownGroup['displayName'];
+      $attributes = $this->grouperAPI->getGroupAttributes(array('conditions' => array('groupName' => $ownGroup['displayName'])));
+      foreach ($attributes as $attribute) {
+        if ($attribute['attributeDefNameName'] == $this->friendly) {
+          if (isset($attribute['wsAttributeAssignValues'][0]['valueSystem'])) {
+            $ownGroup['friendlyName'] = $attribute['wsAttributeAssignValues'][0]['valueSystem'];
+          }
+          break;
+        }
+      }
+    }
+
+    return $ownGroups;
+
   }
 
   public function optinGroups($userId)
@@ -105,10 +122,11 @@ class GrouperGroup extends GrouperLiteAppModel
     $args['conditions']['groupType'] = 'Optins';
     $args['conditions']['userId'] = $userId;
 
-    $returnsToJoinOrLeave = $this->grouperAPI->getGrouperGroups($args);
+    $joinOrLeave = $this->grouperAPI->getGrouperGroups($args);
     $userGroups = $this->userGroups($userId);
 
-    foreach ($returnsToJoinOrLeave as &$groupsJoL) {
+    //See if Optin group match any of the groups belong to already.
+    foreach ($joinOrLeave as &$groupsJoL) {
       foreach ($userGroups as $userGroup) {
         $groupsJoL['member'] = false;
         if ($groupsJoL['name'] == $userGroup['name']) {
@@ -119,7 +137,21 @@ class GrouperGroup extends GrouperLiteAppModel
       }
     }
 
-    return $returnsToJoinOrLeave;
+    //Now for each group need to pull in friendly name attribute.
+    foreach ($joinOrLeave as &$jol) {
+      $jol['friendlyName'] = $jol['displayName'];
+      $attributes = $this->grouperAPI->getGroupAttributes(array('conditions' => array('groupName' => $jol['displayName'])));
+      foreach ($attributes as $attribute) {
+        if ($attribute['attributeDefNameName'] == $this->friendly) {
+          if (isset($attribute['wsAttributeAssignValues']['valueSystem'])) {
+            $jol['friendlyName'] = $attribute['wsAttributeAssignValues']['valueSystem'];
+          }
+          break;
+        }
+      }
+    }
+
+    return $joinOrLeave;
   }
 
   public function createGroup($userId, $groupName, $stemName, $groupDesc)
@@ -167,21 +199,8 @@ class GrouperGroup extends GrouperLiteAppModel
 
     $returnResults = array();
 
-    //Will need to get attributes for each group
 
-    foreach ($pageResults as &$pageGroup) {
-      $pageGroup['friendlyName'] = 'unkown';
-      $groupResults = $this->grouperAPI->getGroupAttributes(array('conditions' => array('groupName' => $pageGroup['groupName'])));
-      //TODO This will need to be moved into the optinGroups and ownerGroups methods once attribute name decided on.
-      foreach ($groupResults as $groupResult) {
-        if ($groupResult['attributeDefNameName'] == $this->friendly) {
-          $pageGroup['friendlyName'] = $groupResults['wsAttributeAssignValues']['valueSystem'];
-          break;
-        }
-      }
-    }
-
-    //Now we can do a search on all the fields
+    //Now we can do a search on the fields
     //will search on friendly name, group, stem,
 
 

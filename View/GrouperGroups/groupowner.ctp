@@ -16,7 +16,7 @@
         <?php foreach ($groupergroupsowner as $group): ?>
             <tr>
                 <td><?php echo $this->Html->link(
-                    isset($group['name']) ? $group['name'] : "No Name",
+                    isset($group['friendlyName']) ? $group['friendlyName'] : "No Name",
                     array(
                         'controller' => 'groupergroups',
                         'action' => 'groupinfo',

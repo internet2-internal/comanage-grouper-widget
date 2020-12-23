@@ -261,7 +261,6 @@ class GrouperApiAccess
         "wsOwnerGroupLookups" => array(
           array(
             "groupName" => $groupName,
-
           )
         )
       )
