@@ -22,7 +22,8 @@ $(function() {
     <div>
         <div class="d-flex">
             <div class="input-group input-group-search">
-                <input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" />
+                <?php echo $this->Form->input("search", array('class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
+                <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
                 <div class="input-group-append">
                     <button class="btn btn-outline-secondary px-4" type="submit" value="Submit">
                         <i class="fa fa-search"></i>

@@ -199,11 +199,12 @@ class GrouperGroup extends GrouperLiteAppModel
 
     $returnResults = array();
 
-
-    //Now we can do a search on the fields
-    //will search on friendly name, group, stem,
-
-
+    foreach($pageResults as $result) {
+      $match = preg_grep("/$searchCriteria/i", $result);
+      if (!empty($match)) {
+        $returnResults[] = $result;
+      }
+    }
 
     return $returnResults;
   }
