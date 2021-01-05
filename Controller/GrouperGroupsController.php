@@ -40,6 +40,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     if (isset($this->request->data['search'])){
       $searchCriteria = urldecode($this->request->data['search']);
       $this->set('groupergroupsowner', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupOwner'));
+      $this->set('searchcriteria', $searchCriteria);
     } else {
       $this->set('groupergroupsowner', $this->GrouperGroup->ownerGroups($this->userId));
     }
