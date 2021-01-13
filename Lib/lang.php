@@ -1,6 +1,12 @@
 <?php
 
 $cm_grouper_lite_texts['en_US'] = array(
+    'pl.grouperlite.config.display.title' => 'Grouper Configuration Settings',
+    'pl.grouperlite.config.edit.title' => 'Edit Grouper Configuration Settings',
+    'pl.grouperlite.config.grouper-url' => 'Grouper URL',
+    'pl.grouperlite.config.grouper-version' => 'Grouper Version',
+    'pl.grouperlite.config.grouper-un' => 'Username',
+    'pl.grouperlite.config.grouper-pw' => 'Password',
 
     'pl.grouperlite.crumb.root' => 'Grouper groups',
     'pl.grouperlite.nav.groups' => 'Groups',

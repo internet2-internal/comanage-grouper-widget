@@ -14,11 +14,24 @@ class CoGrouperLitesController extends SDWController {
     "GrouperLite.CoGrouperLite"
   );
 
+  /**
+   * Callback after controller methods are invoked but before views are rendered.
+   *
+   * @since  COmanage Registry v3.2.0
+   */
+
+  function beforeRender()
+  {
+    $this->set('title_for_layout', _txt('pl.grouperlite.config.edit.title'));
+
+    parent::beforeRender();
+  }
+
   public function display($id)
   {
-    //$cfg = $this->CoGrouperLite->getConfig();
+    $cfg = $this->CoGrouperLite->getConfig();
 
-    $this->set('title', "Grouper Configuration Settings");
+    $this->set('title_for_layout', _txt('pl.grouperlite.config.display.title'));
     // Pass the config so we know which div to overwrite
     $this->set('vv_config', $cfg);
   }
@@ -32,8 +45,9 @@ class CoGrouperLitesController extends SDWController {
    * @since  COmanage Registry v3.2.0
    * @return Array Permissions
    */
-  /*
-  function isAuthorized() {
+
+  function isAuthorized()
+  {
     $roles = $this->Role->calculateCMRoles();
 
     // Determine what operations this user can perform
@@ -43,21 +57,16 @@ class CoGrouperLitesController extends SDWController {
     // Note that the display permission is set at the Dashboard, not Dashboard Widget level.
     $p = $this->calculateParentPermissions($roles);
 
-    // Delete an existing CO Services Widget?
+    // Delete an existing CO Announcements Widget?
     $p['delete'] = ($roles['cmadmin'] || $roles['coadmin']);
 
-    // Edit an existing CO Services Widget?
+    // Edit an existing CO Announcements Widget?
     $p['edit'] = ($roles['cmadmin'] || $roles['coadmin']);
 
-    // View an existing CO Services Widget?
+    // View an existing CO Announcements Widget?
     $p['view'] = ($roles['cmadmin'] || $roles['coadmin']);
 
     $this->set('permissions', $p);
-    return($p[$this->action]);
-  }*/
-
-  function isAuthorized()
-  {
-    return (true);
+    return ($p[$this->action]);
   }
 }
