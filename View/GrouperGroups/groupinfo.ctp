@@ -1,4 +1,5 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
+<?php $this->Html->addCrumb('Group configuration'); ?>
 <?php
 $baseUrl = 'https://grouper.staging.at.internet2.edu/grouper/';
 $path = 'grouperUi/app/UiV2Main.index';

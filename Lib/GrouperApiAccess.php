@@ -158,33 +158,6 @@ class GrouperApiAccess
     return array();
   }
 
-  public function searchGrouperGroups($queryData) {
-
-    $subjectID = $queryData['conditions']['userId'];
-    $search = $queryData['conditions']['search'];
-
-    $groupsFiltered = array(
-      "WsRestFindGroupsRequest" => array(
-        "actAsSubjectLookup" => array("subjectId" => $subjectID),
-        "wsQueryFilter" => array(
-          "queryFilterType" => "FIND_BY_GROUP_NAME_APPROXIMATE",
-          "groupName" => $search
-        )
-      )
-    );
-
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-
-    $connectionUrl = "{$this->config['fullUrl']}/groups";
-
-    $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($groupsFiltered));
-
-    if (isset($results['WsFindGroupsResults']['groupResults']) && $results['WsFindGroupsResults']['groupResults'] != NULL) {
-      return $results['WsFindGroupsResults']['groupResults'];
-    }
-
-    return array();
-  }
 
   public function getGrouperGroupDescription($queryData)
   {
@@ -287,7 +260,7 @@ class GrouperApiAccess
         "includeAssignmentsOnAssignments" => "T",
         "wsOwnerGroupLookups" => array(
           array(
-            "groupName" => $groupName
+            "groupName" => $groupName,
           )
         )
       )
@@ -298,8 +271,8 @@ class GrouperApiAccess
 
     $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($stemToFind));
 
-    if (isset($results['WsGetAttributeAssignmentsResults']['wsAttributeDefNames']) && $results['WsGetAttributeAssignmentsResults']['wsAttributeDefNames'] != NULL) {
-      return $results['WsGetAttributeAssignmentsResults']['wsAttributeDefNames'];
+    if (isset($results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns']) && $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'] != NULL) {
+      return $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'];
     }
     return array();
   }

@@ -85,7 +85,7 @@ a {
     min-width: 200px;
 }
 
-#grouper-plugin .table thead th.group.descr {
+#grouper-plugin .table thead th.group.description {
     width: auto;
 }
 
@@ -204,4 +204,12 @@ a {
 
 .tt-cursor {
     background-color: #EEE;
+}
+
+.input-group > .input.text {
+    position: relative;
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+    margin-bottom: 0;
 }
