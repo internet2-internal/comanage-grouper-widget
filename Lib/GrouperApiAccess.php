@@ -58,7 +58,7 @@ class GrouperApiAccess
   }
 
 
-  public function getGrouperUserGroups($queryData)
+  public function getGrouperMemberOfGroups($queryData)
   {
     $userId = $queryData['conditions']['userId'];
 
@@ -117,7 +117,19 @@ class GrouperApiAccess
     return false;
   }
 
-  public function getGrouperGroups($queryData)
+  public function getOptinGroups($queryData) {
+    $queryData['conditions']['groupType'] = 'Optins';
+    return $this->getGrouperGroups($queryData);
+
+  }
+
+  public function getOwnerGroups($queryData) {
+    $queryData['conditions']['groupType'] = 'Owner';
+    return $this->getGrouperGroups($queryData);
+
+  }
+
+  private function getGrouperGroups($queryData)
   {
     $groupType = $queryData['conditions']['groupType'];
     $subjectID = $queryData['conditions']['userId'];

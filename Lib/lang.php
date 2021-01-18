@@ -18,6 +18,7 @@ $cm_grouper_lite_texts['en_US'] = array(
     'pl.grouperlite.title.root' => 'Grouper Groups:',
     'pl.grouperlite.title.groupinfo' => 'Group configuration and attributes',
     'pl.grouperlite.title.groupowner' => 'Grouper Groups I Manage',
+    'pl.grouperlite.title.groupmember' => 'Grouper Groups I Belong To',
     'pl.grouperlite.title.groupoptin' => 'Grouper Groups I Can Join',
     'pl.grouperlite.title.emaillists' => 'Email lists',
     'pl.grouperlite.title.emaillistsmanaged' => 'Email lists I manage',
