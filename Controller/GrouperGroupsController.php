@@ -20,7 +20,7 @@ class GrouperGroupsController extends GrouperLiteAppController
   public function groupUser()
   {
     $this->set('title', _txt('pl.grouperlite.title.root'));
-    //TODO - Change to get userid somehow
+
     $this->set('groupergroupsmember', $this->GrouperGroup->optinGroups($this->userId));
   }
 
@@ -43,6 +43,19 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->set('searchcriteria', $searchCriteria);
     } else {
       $this->set('groupergroupsowner', $this->GrouperGroup->ownerGroups($this->userId));
+    }
+
+  }
+
+  public function groupMember()
+  {
+    $this->set('title', _txt('pl.grouperlite.title.groupmember'));
+    if (isset($this->request->data['search'])){
+      $searchCriteria = urldecode($this->request->data['search']);
+      $this->set('groupergroupsowner', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupMember'));
+      $this->set('searchcriteria', $searchCriteria);
+    } else {
+      $this->set('groupergroupsmember', $this->GrouperGroup->filteredMemberOfGroups($this->userId));
     }
 
   }
