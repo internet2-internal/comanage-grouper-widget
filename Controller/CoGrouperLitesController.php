@@ -30,7 +30,15 @@ class CoGrouperLitesController extends SDWController {
   public function display($id)
   {
     $cfg = $this->CoGrouperLite->getConfig();
+    $services_url = Router::url([
+      'plugin' => "grouper_lite",
+      'controller' => 'GrouperGroups',
+      'action' => 'groupoptin',
+      'co' => $this->cur_co['Co']['id'],
+      'gdId' => $id
+    ]);
 
+    $this->set('vv_services_url', $services_url);
     $this->set('title_for_layout', _txt('pl.grouperlite.config.display.title'));
     // Pass the config so we know which div to overwrite
     $this->set('vv_config', $cfg);

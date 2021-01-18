@@ -5,7 +5,7 @@ App::uses('GrouperAttribute', 'GrouperLite.Model/');
 
 class GrouperGroup extends GrouperLiteAppModel
 {
-  //TODO - Add input validation
+  //TODO - Add input validation, possibly???
 
   public $name = "GrouperGroup";
   public $grouperAPI;
