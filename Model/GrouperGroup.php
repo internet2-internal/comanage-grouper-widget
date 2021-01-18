@@ -5,32 +5,10 @@ App::uses('GrouperAttribute', 'GrouperLite.Model/');
 
 class GrouperGroup extends GrouperLiteAppModel
 {
-  //TODO - Add input validation
+  //TODO - Add input validation, possibly???
 
   public $name = "GrouperGroup";
   public $grouperAPI;
-  public $validate = array(
-    'userId' => array(
-      'rule' => 'alphaNumeric',
-      'required' => true,
-      'message' => 'No UserId was given, please try again.'
-    ),
-    'groupName' => array(
-      'rule' => 'alphaNumeric',
-      'required' => true,
-      'message' => 'No Group Name was given, please try again.'
-    ),
-    'groupDesc' => array(
-      'rule' => 'alphaNumeric',
-      'required' => false,
-      'message' => 'There is an error with the Group Description, please try again.'
-    ),
-    'stemName' => array(
-      'rule' => 'alphaNumeric',
-      'required' => false,
-      'message' => 'Stem Name is incorrect, please try again.'
-    ),
-  );
 
   /**
    * @var string
@@ -39,23 +17,41 @@ class GrouperGroup extends GrouperLiteAppModel
   private $friendly = 'sandbox:testAttributeName';
 
 
-  public function __construct()
-  {
+  public function __construct() {
     parent::__construct();
     $this->grouperAPI = new GrouperApiAccess();
 
   }
 
-  public function userGroups($userId)
-  {
+  private function memberOfGroups($userId) {
     $args = array();
     $args['conditions']['userId'] = $userId;
 
-    return $this->grouperAPI->getGrouperUserGroups($args);
+    return $this->grouperAPI->getGrouperMemberOfGroups($args);
   }
 
-  public function groupDescriptions($groupName)
-  {
+
+  public function filteredMemberOfGroups($userId) {
+    //Need to filter out the optin joined groups
+
+    $memberOfGroups = $this->memberOfGroups($userId);
+
+    $args = array();
+    $args['conditions']['userId'] = $userId;
+    $optInGroups = $this->grouperAPI->getOptinGroups($args);
+
+    foreach($memberOfGroups as $key => $value) {
+      foreach($optInGroups as $optInGroup) {
+        if ($optInGroup['name'] == $value['name']) {
+          unset($memberOfGroups[$key]);
+        }
+      }
+    }
+
+    return $memberOfGroups;
+  }
+
+  public function groupDescriptions($groupName) {
     $args = array();
     $args['conditions']['groupName'] = $groupName;
 
@@ -70,8 +66,7 @@ class GrouperGroup extends GrouperLiteAppModel
     return $groupDescription;
   }
 
-  public function leaveGroup($userId, $groupName)
-  {
+  public function leaveGroup($userId, $groupName) {
     $args = array();
     $args['conditions']['LeaveJoin'] = 'Leave';
     $args['conditions']['userId'] = $userId;
@@ -80,8 +75,7 @@ class GrouperGroup extends GrouperLiteAppModel
     return $this->grouperAPI->grouperGroupLeaveOrJoin($args);
   }
 
-  public function joinGroup($userId, $groupName)
-  {
+  public function joinGroup($userId, $groupName) {
     $args = array();
     $args['conditions']['LeaveJoin'] = 'Join';
     $args['conditions']['userId'] = $userId;
@@ -90,13 +84,11 @@ class GrouperGroup extends GrouperLiteAppModel
     return $this->grouperAPI->grouperGroupLeaveOrJoin($args);
   }
 
-  public function ownerGroups($userId)
-  {
+  public function ownerGroups($userId) {
     $args = array();
-    $args['conditions']['groupType'] = 'Owner';
     $args['conditions']['userId'] = $userId;
 
-    $ownGroups = $this->grouperAPI->getGrouperGroups($args);
+    $ownGroups = $this->grouperAPI->getOwnerGroups($args);
 
     //Now for each group need to pull in friendly name attribute.
     foreach ($ownGroups as &$ownGroup) {
@@ -111,27 +103,26 @@ class GrouperGroup extends GrouperLiteAppModel
         }
       }
     }
-
     return $ownGroups;
 
   }
 
-  public function optinGroups($userId)
-  {
+  public function optinGroups($userId) {
     $args = array();
-    $args['conditions']['groupType'] = 'Optins';
     $args['conditions']['userId'] = $userId;
 
-    $joinOrLeave = $this->grouperAPI->getGrouperGroups($args);
-    $userGroups = $this->userGroups($userId);
+    $joinOrLeave = $this->grouperAPI->getOptinGroups($args);
+    $userGroups = $this->memberOfGroups($userId);
 
     //See if Optin group match any of the groups belong to already.
     foreach ($joinOrLeave as &$groupsJoL) {
-      foreach ($userGroups as $userGroup) {
+      foreach ($userGroups as $key => $value) {
         $groupsJoL['member'] = false;
-        if ($groupsJoL['name'] == $userGroup['name']) {
+        if ($groupsJoL['name'] == $value['name']) {
           //Match!!
           $groupsJoL['member'] = true;
+          //I am removing entry for faster processing of loop
+          unset($userGroups[$key]);
           break;
         }
       }
@@ -154,8 +145,7 @@ class GrouperGroup extends GrouperLiteAppModel
     return $joinOrLeave;
   }
 
-  public function createGroup($userId, $groupName, $stemName, $groupDesc)
-  {
+  public function createGroup($userId, $groupName, $stemName, $groupDesc) {
     $args = array();
     $args['conditions']['groupType'] = 'Optins';
     $args['conditions']['userId'] = $userId;
@@ -193,6 +183,8 @@ class GrouperGroup extends GrouperLiteAppModel
       $pageResults = $this->optinGroups($userId);
     } elseif ($page == 'groupOwner') {
       $pageResults = $this->ownerGroups($userId);
+    } elseif ($page == 'groupMember') {
+      $pageResults = $this->filteredMemberOfGroups($userId);
     } else {
       $pageResults = array();
     }
@@ -208,6 +200,5 @@ class GrouperGroup extends GrouperLiteAppModel
 
     return $returnResults;
   }
-
 
 }
