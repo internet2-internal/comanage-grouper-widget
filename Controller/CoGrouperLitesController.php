@@ -27,8 +27,7 @@ class CoGrouperLitesController extends SDWController {
     parent::beforeRender();
   }
 
-  public function display($id)
-  {
+  public function display($id) {
     $cfg = $this->CoGrouperLite->getConfig();
     $services_url = Router::url([
       'plugin' => "grouper_lite",
@@ -54,8 +53,7 @@ class CoGrouperLitesController extends SDWController {
    * @return Array Permissions
    */
 
-  function isAuthorized()
-  {
+  function isAuthorized() {
     $roles = $this->Role->calculateCMRoles();
 
     // Determine what operations this user can perform
@@ -65,14 +63,18 @@ class CoGrouperLitesController extends SDWController {
     // Note that the display permission is set at the Dashboard, not Dashboard Widget level.
     $p = $this->calculateParentPermissions($roles);
 
-    // Delete an existing CO Announcements Widget?
+    $p['add'] = ($roles['cmadmin'] || $roles['coadmin']);
+
+    // Delete an existing Grouper Widget
     $p['delete'] = ($roles['cmadmin'] || $roles['coadmin']);
 
-    // Edit an existing CO Announcements Widget?
+    // Edit an existing Grouper Widget
     $p['edit'] = ($roles['cmadmin'] || $roles['coadmin']);
 
-    // View an existing CO Announcements Widget?
-    $p['view'] = ($roles['cmadmin'] || $roles['coadmin']);
+    // View an existing Grouper Widget
+    //Not sure the difference between view and index, so will open both to comembers.
+    $p['view'] = ($roles['cmadmin'] || $roles['coadmin'] || $roles['comember']);
+    $p['index'] = ($roles['cmadmin'] || $roles['coadmin'] || $roles['comember']);
 
     $this->set('permissions', $p);
     return ($p[$this->action]);
