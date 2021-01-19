@@ -62,7 +62,7 @@ $args['action'] = 'index';
 $args['codashboard'] = $co_grouper_lites[0]['CoDashboardWidget']['co_dashboard_id'];
 $this->Html->addCrumb(_txt('ct.co_dashboard_widgets.1'), $args);
 
-$crumbTxt = _txt('op.' . $this->action . '-a', array(filter_var($co_grouper_widgets[0]['CoDashboardWidget']['description'], FILTER_SANITIZE_SPECIAL_CHARS)));
+$crumbTxt = _txt('op.' . $this->action . '-a', array(filter_var($co_grouper_lites[0]['CoDashboardWidget']['description'], FILTER_SANITIZE_SPECIAL_CHARS)));
 $this->Html->addCrumb($crumbTxt);
 
 print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)) . "\n";
