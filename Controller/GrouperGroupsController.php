@@ -1,6 +1,7 @@
 <?php
 
 App::uses('Validator', 'Vendor/cakephp/Validation');
+App::uses('CoGrouperLite', 'GrouperLite.Model/');
 
 
 class GrouperGroupsController extends GrouperLiteAppController
@@ -10,23 +11,54 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   public $name = 'GrouperGroups';
 
+  public function beforeFilter() {
+    parent::beforeFilter();
+
+    //Need to find which plugin instance choosing, if more than one from cm_co_grouper_lites
+    // table being used in COmanage.
+    $grouperConnData = $this->Session->read('Plugin.Grouper');
+    if ($this->Session->check('Plugin.Grouper.id') && count($grouperConnData) == 5) {
+      if (isset($this->passedArgs['glid'])) {
+        if ($this->Session->read('Plugin.Grouper.id') !== $this->passedArgs['glid']) {
+          $this->setConnection();
+        }
+      }
+    } else {
+      if (!isset($this->passedArgs['glid'])) {
+        //If user goes directly to GrouperLite url, will be sent to main index since they did not choose an
+        //appropriate Dashboard Widget.
+        return $this->redirect('/');
+      }
+      $this->setConnection();
+    }
+  }
+
+  private function setConnection() {
+    $this->Session->write('Plugin.Grouper.id', $this->passedArgs['glid']);
+
+    //Now get the setup Dasboard instance from db for connection info.
+    $getConnInfo = new CoGrouperLite();
+    $connectionInfo = $getConnInfo->findById($this->passedArgs['glid']);
+    $this->Session->write('Plugin.Grouper.url', $connectionInfo['CoGrouperLite']['connUrl']);
+    $this->Session->write('Plugin.Grouper.version', $connectionInfo['CoGrouperLite']['connVer']);
+    $this->Session->write('Plugin.Grouper.user', $connectionInfo['CoGrouperLite']['connUser']);
+    $this->Session->write('Plugin.Grouper.pass', $connectionInfo['CoGrouperLite']['connPass']);
+  }
+
   public function index() {
     return $this->redirect(
-        array('controller' => 'GrouperGroups', 'action' => 'groupoptin')
+      array('controller' => 'GrouperGroups', 'action' => 'groupoptin')
     );
   }
 
-
-  public function groupUser()
-  {
+  public function groupUser() {
     //TODO - Not being used, can delete?
     $this->set('title', _txt('pl.grouperlite.title.root'));
 
     $this->set('groupergroupsmember', $this->GrouperGroup->optinGroups($this->userId));
   }
 
-  public function groupInfo()
-  {
+  public function groupInfo() {
     $name = urldecode($this->request->query['groupname']);
     $details = $this->GrouperGroup->groupDescriptions($name);
 
@@ -35,8 +67,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('groupergroupsdetail', $details[0]);
   }
 
-  public function groupOwner()
-  {
+  public function groupOwner() {
     $this->set('title', _txt('pl.grouperlite.title.groupowner'));
     if (isset($this->request->data['search'])){
       $searchCriteria = urldecode($this->request->data['search']);
@@ -48,8 +79,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   }
 
-  public function groupMember()
-  {
+  public function groupMember() {
     $this->set('title', _txt('pl.grouperlite.title.groupmember'));
     if (isset($this->request->data['search'])){
       $searchCriteria = urldecode($this->request->data['search']);
@@ -61,8 +91,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   }
 
-  public function groupOptin()
-  {
+  public function groupOptin() {
     $this->set('title', _txt('pl.grouperlite.title.groupoptin'));
 
     if (isset($this->request->data['search'])){
@@ -74,8 +103,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
   }
 
-  public function emailListsOptin()
-  {
+  public function emailListsOptin() {
     $this->set('title', _txt('pl.grouperlite.title.emaillists'));
     // mock data
     $this->set('group', array(
@@ -86,8 +114,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     ));
   }
 
-  public function emailListsManaged()
-  {
+  public function emailListsManaged() {
     $this->set('title', _txt('pl.grouperlite.title.emaillistsmanaged'));
     // mock data
     $this->set('group', array(
@@ -98,8 +125,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     ));
   }
 
-  public function emailListInfo()
-  {
+  public function emailListInfo() {
     $this->set('title', _txt('pl.grouperlite.title.emaillistsinfo'));
     // mock data
     $this->set('groupergroupsdetail', array(
@@ -120,8 +146,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
   }
 
-  public function groupCreate()
-  {
+  public function groupCreate() {
     $name = urldecode($this->request->data['name']);
     $set = urldecode($this->request->data['set']);
     $descr = urldecode($this->request->data['description']);
@@ -129,8 +154,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('groupergroupadded', $this->GrouperGroup->createGroup($this->userId, $name, $set, $descr));
   }
 
-  public function joinGroup()
-  {
+  public function joinGroup() {
     if ($this->request->is('post')) {
       $name = $this->request->data['GroupName'];
       if($this->GrouperGroup->joinGroup($this->userId, $name)) {
@@ -144,8 +168,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   }
 
-  public function leaveGroup()
-  {
+  public function leaveGroup() {
     if ($this->request->is('post')) {
       $name = $this->request->data['GroupName'];
       if($this->GrouperGroup->leaveGroup($this->userId, $name)) {
@@ -180,7 +203,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     // Determine what operations this user can perform
 
     // Construct the permission set for this user, which will also be passed to the view.
-    //Note: Leaving in this format, in case need to restrict certain pages, can just remove true and add params.
+    //Note: Leaving in current format, in case need to restrict certain pages, can just remove true and add params.
     $p = array();
 
     $p['index'] = true;

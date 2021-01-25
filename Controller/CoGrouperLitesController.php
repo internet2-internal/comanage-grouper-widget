@@ -20,8 +20,7 @@ class CoGrouperLitesController extends SDWController {
    * @since  COmanage Registry v3.2.0
    */
 
-  function beforeRender()
-  {
+  function beforeRender() {
     $this->set('title_for_layout', _txt('pl.grouperlite.config.edit.title'));
 
     parent::beforeRender();
@@ -32,9 +31,9 @@ class CoGrouperLitesController extends SDWController {
     $services_url = Router::url([
       'plugin' => "grouper_lite",
       'controller' => 'GrouperGroups',
-      'action' => 'groupoptin',
+      'action' => 'index',
       'co' => $this->cur_co['Co']['id'],
-      'gdId' => $id
+      'glid' => $id
     ]);
 
     $this->set('vv_services_url', $services_url);

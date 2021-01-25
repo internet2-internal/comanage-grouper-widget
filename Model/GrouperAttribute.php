@@ -9,19 +9,15 @@ class GrouperAttribute extends GrouperLiteAppModel
   public $name = "GrouperAttribute";
   public $grouperAPI;
 
-  public function __construct()
-  {
+  public function __construct() {
     $this->grouperAPI = new GrouperApiAccess();
   }
 
-  public function groupAttributes($groupName)
-  {
+  public function groupAttributes($groupName) {
     $args = array();
     $args['conditions']['groupName'] = $groupName;
 
     return $this->grouperAPI->getGroupAttributes($args);
   }
-
-
 
 }

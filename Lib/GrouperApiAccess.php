@@ -10,24 +10,41 @@ class GrouperApiAccess
 
   private $_urlServlet = '/grouper-ws/servicesRest/';
 
-  public function __construct()
-  {
+  /**
+   * GrouperApiAccess constructor.
+   * Setting up connection saved in Session from the GrouperLite record being
+   * used to access this plugin via Dashboard Widget
+   *
+   */
+  public function __construct() {
     $this->http = new GrouperHTTPWrapper();
+
+    if (!CakeSession::check('Plugin.Grouper.id')) {
+      //TODO throw error of some sort
+    }
+
+    $connUrl = CakeSession::read('Plugin.Grouper.url');
+    $connVer = CakeSession::read('Plugin.Grouper.version');
+
+    $this->config['fullUrl'] = $connUrl. $this->_urlServlet . $connVer;
+
+    $this->http->setUser(CakeSession::read('Plugin.Grouper.user'));
+    $this->http->setPassword(CakeSession::read('Plugin.Grouper.pass'));
 
     //$connections = ConnectionManager::enumConnectionObjects();
     //var_dump($connections);
     //$this->config = $connections['grouperapi'];
-    $connUrl = Configure::read('GrouperLite.connUrl');
-    $connVer = Configure::read('GrouperLite.connVer');
+    //$connUrl = Configure::read('GrouperLite.connUrl');
+    //$connVer = Configure::read('GrouperLite.connVer');
 
-    $this->config['fullUrl'] = $connUrl. $this->_urlServlet . $connVer;
+    //$this->config['fullUrl'] = $connUrl. $this->_urlServlet . $connVer;
 
-    $this->http->setUser(Configure::read('GrouperLite.connUser'));
-    $this->http->setPassword(Configure::read('GrouperLite.connPass'));
+    //$this->http->setUser(Configure::read('GrouperLite.connUser'));
+    //$this->http->setPassword(Configure::read('GrouperLite.connPass'));
+
   }
 
-  public function getGrouperUser($queryData)
-  {
+  public function getGrouperUser($queryData) {
     $userId = $queryData['conditions']['userId'];
 
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
@@ -58,8 +75,7 @@ class GrouperApiAccess
   }
 
 
-  public function getGrouperMemberOfGroups($queryData)
-  {
+  public function getGrouperMemberOfGroups($queryData) {
     $userId = $queryData['conditions']['userId'];
 
     $connectionUrl = "{$this->config['fullUrl']}/subjects/{$userId}/groups";
@@ -73,8 +89,7 @@ class GrouperApiAccess
     return array();
   }
 
-  public function grouperGroupLeaveOrJoin($queryData)
-  {
+  public function grouperGroupLeaveOrJoin($queryData) {
     $groupName = $queryData['conditions']['groupName'];
     $subjectId = $queryData['conditions']['userId'];
     $groupLeaveOrJoin = $queryData['conditions']['LeaveJoin'];
@@ -129,8 +144,7 @@ class GrouperApiAccess
 
   }
 
-  private function getGrouperGroups($queryData)
-  {
+  private function getGrouperGroups($queryData) {
     $groupType = $queryData['conditions']['groupType'];
     $subjectID = $queryData['conditions']['userId'];
 
@@ -171,8 +185,7 @@ class GrouperApiAccess
   }
 
 
-  public function getGrouperGroupDescription($queryData)
-  {
+  public function getGrouperGroupDescription($queryData) {
     $groupName = $queryData['conditions']['groupName'];
 
     $groupName = urlencode($groupName);
