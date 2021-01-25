@@ -9,35 +9,29 @@ class GrouperHTTPWrapper extends HttpSocket
   private $_user;
   private $_password;
 
-  public function __construct($config = array())
-  {
+  public function __construct($config = array()) {
     parent::__construct($config);
     //Setting to default to false, can change with the setter below
     $this->config['ssl_verify_peer'] = false;
   }
 
-  public function setSSLVerify($val)
-  {
+  public function setSSLVerify($val) {
     $this->config['ssl_verify_peer'] = $val;
   }
 
-  public function setUser($user)
-  {
+  public function setUser($user) {
     $this->_user = $user;
   }
 
-  public function setPassword($password)
-  {
+  public function setPassword($password) {
     $this->_password = $password;
   }
 
-  public function setHeader($headerSetting)
-  {
+  public function setHeader($headerSetting) {
     $this->_request['header'] = $headerSetting;
   }
 
-  public function sendRequest($method, $uri, $body = '')
-  {
+  public function sendRequest($method, $uri, $body = '') {
     $this->_request['method'] = $method;
     $this->_request['uri'] = $this->_parseUri($uri);
     $this->_request['uri']['user'] = $this->_user;
@@ -58,8 +52,7 @@ class GrouperHTTPWrapper extends HttpSocket
     return $this->_verifyResults($results);
   }
 
-  private function _verifyResults($apiResults)
-  {
+  private function _verifyResults($apiResults) {
     $resBody = array();
     if ($apiResults->isOk()) {
       $resBody = json_decode($apiResults->body(), true);

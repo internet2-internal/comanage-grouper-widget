@@ -30,7 +30,7 @@ class CoGrouperLite extends CoDashboardWidgetBackend {
       'rule' => 'numeric',
       'required' => true,
       'allowEmpty' => false
-    )/*,
+    ),
     'connUrl' => array(
       'rule' => 'alphaNumeric',
       'required' => true,
@@ -50,7 +50,7 @@ class CoGrouperLite extends CoDashboardWidgetBackend {
       'rule' => 'alphaNumeric',
       'required' => true,
       'allowEmpty' => false
-    ),*/
+    ),
   );
 
 }
