@@ -1,11 +1,9 @@
 <?php
-print $this->Html->css('GrouperLite.bootstrap') . "\n    ";
 print $this->Html->css('GrouperLite.co-grouper-base') . "\n    ";
 print $this->Html->css('GrouperLite.co-grouper-plugin') . "\n    ";
 ?>
     <!-- Load JavaScript -->
 <?php /* only JQuery here - other scripts at bottom */
-print $this->Html->script('GrouperLite.bootstrap.bundle.js') . "\n    ";
 print $this->Html->script('GrouperLite.typeahead.bundle.js') . "\n    ";
 
 $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => 'groupergroups', 'action' => 'groupoptin'), array('prepend' => true));

@@ -83,10 +83,10 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('title', _txt('pl.grouperlite.title.groupmember'));
     if (isset($this->request->data['search'])){
       $searchCriteria = urldecode($this->request->data['search']);
-      $this->set('groupergroupsowner', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupMember'));
+      $this->set('groupergroupmemberships', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupMember'));
       $this->set('searchcriteria', $searchCriteria);
     } else {
-      $this->set('groupergroupsmember', $this->GrouperGroup->filteredMemberOfGroups($this->userId));
+      $this->set('groupergroupmemberships', $this->GrouperGroup->filteredMemberOfGroups($this->userId));
     }
 
   }

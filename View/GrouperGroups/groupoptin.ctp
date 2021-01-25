@@ -1,6 +1,6 @@
 
 <?php $this->extend('/GrouperGroups/base'); ?>
-<?php $this->Html->addCrumb('Groups I can join'); ?>
+<?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.groups-can-join')); ?>
 <?php echo $this->element('GrouperLite.Components/navigation', array('active' => 'groupoptin')); ?>
 <?php echo $this->element('GrouperLite.Components/search', array('active' => 'groupoptin')); ?>
 <div class="">
