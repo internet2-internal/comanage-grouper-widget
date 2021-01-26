@@ -70,7 +70,6 @@ class GrouperApiAccess
     if (isset($results['WsGetSubjectsResults']['wsSubjects'][0]['id']) && $results['WsGetSubjectsResults']['wsSubjects'][0]['id'] != NULL) {
       return $results['WsGetSubjectsResults']['wsSubjects'][0]['id'];
     }
-
     return array();
   }
 
@@ -91,7 +90,7 @@ class GrouperApiAccess
 
   public function grouperGroupLeaveOrJoin($queryData) {
     $groupName = $queryData['conditions']['groupName'];
-    $subjectId = $queryData['conditions']['userId'];
+    $userId = $queryData['conditions']['userId'];
     $groupLeaveOrJoin = $queryData['conditions']['LeaveJoin'];
     $groupName = urlencode($groupName);
 
@@ -107,11 +106,11 @@ class GrouperApiAccess
     $groupToLeave = array(
       $memberRequest => array(
         "actAsSubjectLookup" => array(
-          "subjectId" => $subjectId
+          "subjectId" => $userId
         ),
         "replaceAllExisting" => "F",
         "subjectLookups" => array(
-          array("subjectId" => $subjectId)
+          array("subjectId" => $userId)
         )
       )
     );
@@ -134,54 +133,69 @@ class GrouperApiAccess
 
   public function getOptinGroups($queryData) {
     $queryData['conditions']['groupType'] = 'Optins';
-    return $this->getGrouperGroups($queryData);
-
-  }
-
-  public function getOwnerGroups($queryData) {
-    $queryData['conditions']['groupType'] = 'Owner';
-    return $this->getGrouperGroups($queryData);
-
-  }
-
-  private function getGrouperGroups($queryData) {
-    $groupType = $queryData['conditions']['groupType'];
-    $subjectID = $queryData['conditions']['userId'];
-
-    if ($groupType == 'Optins') {
-      $groupsToShow = array(
-        "WsRestGetMembershipsRequest" => array(
-          "fieldName" => "optins",
-          "wsSubjectLookups" => array(
-            array("subjectId" => "GrouperAll")
-          )
-        )
-      );
-    } elseif ($groupType == 'Owner') {
-      $groupsToShow = array(
-        "WsRestGetMembershipsRequest" => array(
-          "fieldName" => "admin",
-          "wsSubjectLookups" => array(
-            array("subjectId" => $subjectID)
-          )
-        )
-      );
-    } else {
-      $groupsToShow = array();
-      //TODO - Throw error
-    }
-
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-
-    $connectionUrl = "{$this->config['fullUrl']}/memberships";
-
-    $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($groupsToShow));
+    $results = $this->useMembershipUrl($queryData);
 
     if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
       return $results['WsGetMembershipsResults']['wsGroups'];
     }
 
     return array();
+  }
+
+  public function getOwnerGroups($queryData) {
+    $queryData['conditions']['groupType'] = 'Owner';
+    $results = $this->useMembershipUrl($queryData);
+
+    if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
+      return $results['WsGetMembershipsResults']['wsGroups'];
+    }
+
+    return array();
+  }
+
+  public function getOwnerStems($queryData) {
+    $queryData['conditions']['groupType'] = 'StemOwner';
+    $results = $this->useMembershipUrl($queryData);
+
+    if (isset($results['WsGetMembershipsResults']['wsStems']) && $results['WsGetMembershipsResults']['wsStems'] != NULL) {
+      return $results['WsGetMembershipsResults']['wsStems'];
+    }
+
+    return array();
+  }
+
+  private function useMembershipUrl($queryData) {
+    $groupType = $queryData['conditions']['groupType'];
+    $userId = $queryData['conditions']['userId'];
+
+    if ($groupType == 'Optins') {
+      $fieldName = "optins";
+      $subjectId = "GrouperAll";
+    } elseif ($groupType == 'Owner') {
+      $fieldName = "admin";
+      $subjectId = $userId;
+    } elseif ($groupType == 'StemOwner') {
+      $fieldName = "stemAdmin";
+      $subjectId = $userId;
+    } else {
+      return array();
+      //TODO - Throw error
+    }
+
+    $groupsToShow = array(
+      "WsRestGetMembershipsRequest" => array(
+        "fieldName" => $fieldName,
+        "wsSubjectLookups" => array(
+          array("subjectId" => $subjectId)
+        )
+      )
+    );
+
+    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+
+    $connectionUrl = "{$this->config['fullUrl']}/memberships";
+
+    return $this->http->sendRequest('POST', $connectionUrl, json_encode($groupsToShow));
   }
 
 
@@ -207,7 +221,7 @@ class GrouperApiAccess
 
     $groupName = $queryData['conditions']['groupName'];
     $stemName = $queryData['conditions']['stemName'];
-    $subjectId = $queryData['conditions']['userId'];
+    $userId = $queryData['conditions']['userId'];
     $groupDescription = $queryData['conditions']['groupDescription'];
 
     $newGroupToSave = $stemName . $groupName;
@@ -215,7 +229,7 @@ class GrouperApiAccess
     $groupToSave = array(
       "WsRestGroupSaveRequest" => array(
         "actAsSubjectLookup" => array(
-          "subjectId" => $subjectId
+          "subjectId" => $userId
         ),
         "wsGroupToSaves" => array(
           array(
@@ -243,36 +257,6 @@ class GrouperApiAccess
       }
     }
     return false;
-  }
-
-  public function getStemGroups($queryData) {
-    //Tried using UUID query but only returned me the specific stem that the UUID asked for, no children
-
-    // Need to pass in the full stem path, so thing like sandbox:app:sympa are good!
-    $stemName = $queryData['conditions']['stemName'];
-    $subjectId = $queryData['conditions']['userId'];
-
-    $stemToFind = array(
-      "WsRestFindStemsRequest" => array(
-        "actAsSubjectLookup" => array(
-          "subjectId" => $subjectId
-        ),
-        "wsStemQueryFilter" => array(
-          "stemQueryFilterType" => "FIND_BY_STEM_NAME_APPROXIMATE",
-          "stemName" => $stemName
-        )
-      )
-    );
-
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-    $connectionUrl = "{$this->config['fullUrl']}/stems";
-
-    $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($stemToFind));
-
-    if (isset($results['WsFindStemsResults']['stemResults']) && $results['WsFindStemsResults']['stemResults'] != NULL) {
-      return $results['WsFindStemsResults']['stemResults'];
-    }
-    return array();
   }
 
   public function getGroupAttributes($queryData) {
