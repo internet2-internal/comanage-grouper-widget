@@ -90,20 +90,9 @@ class GrouperGroup extends GrouperLiteAppModel
 
     $ownGroups = $this->grouperAPI->getOwnerGroups($args);
 
-    //Now for each group need to pull in friendly name attribute.
-    foreach ($ownGroups as &$ownGroup) {
-      $ownGroup['friendlyName'] = $ownGroup['displayName'];
-      $attributes = $this->grouperAPI->getGroupAttributes(array('conditions' => array('groupName' => $ownGroup['displayName'])));
-      foreach ($attributes as $attribute) {
-        if ($attribute['attributeDefNameName'] == $this->friendly) {
-          if (isset($attribute['wsAttributeAssignValues'][0]['valueSystem'])) {
-            $ownGroup['friendlyName'] = $attribute['wsAttributeAssignValues'][0]['valueSystem'];
-          }
-          break;
-        }
-      }
-    }
-    return $ownGroups;
+    $ownerGroups = $this->getFriendlyName($ownGroups);
+
+    return $ownerGroups;
 
   }
 
@@ -127,22 +116,9 @@ class GrouperGroup extends GrouperLiteAppModel
         }
       }
     }
+    $groupsToOptin = $this->getFriendlyName($joinOrLeave);
 
-    //Now for each group need to pull in friendly name attribute.
-    foreach ($joinOrLeave as &$jol) {
-      $jol['friendlyName'] = $jol['displayName'];
-      $attributes = $this->grouperAPI->getGroupAttributes(array('conditions' => array('groupName' => $jol['displayName'])));
-      foreach ($attributes as $attribute) {
-        if ($attribute['attributeDefNameName'] == $this->friendly) {
-          if (isset($attribute['wsAttributeAssignValues']['valueSystem'])) {
-            $jol['friendlyName'] = $attribute['wsAttributeAssignValues']['valueSystem'];
-          }
-          break;
-        }
-      }
-    }
-
-    return $joinOrLeave;
+    return $groupsToOptin;
   }
 
   public function createGroup($userId, $groupName, $stemName, $groupDesc) {
@@ -156,12 +132,29 @@ class GrouperGroup extends GrouperLiteAppModel
     return $this->grouperAPI->createUpdateGroup($args);
   }
 
-  public function getStemGroup($userId, $stemName) {
+  public function getOwnerStems($userId) {
     $args = array();
     $args['conditions']['userId'] = $userId;
-    $args['conditions']['stemName'] = $stemName;
 
-    return $this->grouperAPI->getStemGroups($args);
+    return $this->grouperAPI->getOwnerStems($args);
+  }
+
+  private function getFriendlyName($groups) {
+
+    foreach ($groups as &$group) {
+      $group['friendlyName'] = $group['displayName'];
+      $attributes = $this->grouperAPI->getGroupAttributes(array('conditions' => array('groupName' => $group['displayName'])));
+      foreach ($attributes as $attribute) {
+        if ($attribute['attributeDefNameName'] == $this->friendly) {
+          if (isset($attribute['wsAttributeAssignValues']['valueSystem'])) {
+            $group['friendlyName'] = $attribute['wsAttributeAssignValues']['valueSystem'];
+          }
+          break;
+        }
+      }
+    }
+
+    return $groups;
   }
 
   /**

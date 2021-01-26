@@ -142,8 +142,10 @@ class GrouperGroupsController extends GrouperLiteAppController
     ));
   }
 
+  //TODO - Need to combine this form with code below for groupCreate
   public function groupCreateForm() {
     $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
+    $this->set('grouperstems', $this->GrouperGroup->getOwnerStems($this->userId));
   }
 
   public function groupCreate() {
