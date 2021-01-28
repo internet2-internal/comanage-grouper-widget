@@ -1,7 +1,7 @@
 <table class="table table-striped w-100">
     <thead>
         <tr>
-            <th class="attr descr">Attribute name</th>
+            <th class="attr">Attribute name</th>
             <th class="attr definition">Attribute description</th>
             <th class="attr action">Action</th>
         </tr>

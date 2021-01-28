@@ -32,54 +32,56 @@
 // Figure out the widget ID so we can overwrite the dashboard's widget div
 $divid = $vv_config['CoGrouperLite']['co_dashboard_widget_id'];
 ?>
-<div class="row">
-    <div class="col-12 col-lg-6 col-xl-4">
-        <div class="list-group" style="border-radius: 0px">
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="<?php print $this->Html->url(
-                                                                                                                            array(
-                                                                                                                                'plugin' => "grouper_lite",
-                                                                                                                                'controller' => 'GrouperGroups',
-                                                                                                                                'action' => 'groupoptin',
-                                                                                                                                'co' => $coid,
-                                                                                                                                'glid' => $glid
-                                                                                                                            )
-                                                                                                                        ); ?>">
-                <?php echo _txt('pl.grouperlite.nav.groups-can-join'); ?>
-                <i class="fa fa-arrow-right" aria-hidden="true"></i>
+<div class="container-fluid p-0">
+    <div class="row no-gutters">
+        <div class="col-12 col-lg-6 col-xl-3">
+            <div class="list-group list-group-flush" style="">
+                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="<?php print $this->Html->url(
+                                                                                                                                array(
+                                                                                                                                    'plugin' => "grouper_lite",
+                                                                                                                                    'controller' => 'GrouperGroups',
+                                                                                                                                    'action' => 'groupoptin',
+                                                                                                                                    'co' => $coid,
+                                                                                                                                    'glid' => $glid
+                                                                                                                                )
+                                                                                                                            ); ?>">
+                    <?php echo _txt('pl.grouperlite.nav.groups-can-join'); ?>
+                    <i class="fa fa-arrow-right" aria-hidden="true"></i>
 
-            </a>
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="<?php print $this->Html->url(
-                                                                                                                            array(
-                                                                                                                                'plugin' => "grouper_lite",
-                                                                                                                                'controller' => 'GrouperGroups',
-                                                                                                                                'action' => 'groupowner',
-                                                                                                                                'co' => $coid,
-                                                                                                                                'glid' => $glid
-                                                                                                                            )
-                                                                                                                        ); ?>">
-                <?php echo _txt('pl.grouperlite.nav.groups-presided'); ?>
-                <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="<?php print $this->Html->url(
+                                                                                                                                array(
+                                                                                                                                    'plugin' => "grouper_lite",
+                                                                                                                                    'controller' => 'GrouperGroups',
+                                                                                                                                    'action' => 'groupowner',
+                                                                                                                                    'co' => $coid,
+                                                                                                                                    'glid' => $glid
+                                                                                                                                )
+                                                                                                                            ); ?>">
+                    <?php echo _txt('pl.grouperlite.nav.groups-presided'); ?>
+                    <i class="fa fa-arrow-right" aria-hidden="true"></i>
 
-            </a>
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="<?php print $this->Html->url(
-                                                                                                                            array(
-                                                                                                                                'plugin' => "grouper_lite",
-                                                                                                                                'controller' => 'GrouperGroups',
-                                                                                                                                'action' => 'groupmember',
-                                                                                                                                'co' => $coid,
-                                                                                                                                'glid' => $glid
-                                                                                                                            )
-                                                                                                                        ); ?>">
-                <?php echo _txt('pl.grouperlite.nav.memberships'); ?>
-                <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="<?php print $this->Html->url(
+                                                                                                                                array(
+                                                                                                                                    'plugin' => "grouper_lite",
+                                                                                                                                    'controller' => 'GrouperGroups',
+                                                                                                                                    'action' => 'groupmember',
+                                                                                                                                    'co' => $coid,
+                                                                                                                                    'glid' => $glid
+                                                                                                                                )
+                                                                                                                            ); ?>">
+                    <?php echo _txt('pl.grouperlite.nav.memberships'); ?>
+                    <i class="fa fa-arrow-right" aria-hidden="true"></i>
 
-            </a>
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="#" tabindex="-1" aria-disabled="true">
-                <?php echo _txt('pl.grouperlite.nav.email-lists'); ?>
-            </a>
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="#" tabindex="-1" aria-disabled="true">
-                <?php echo _txt('pl.grouperlite.nav.email-lists-managed'); ?>
-            </a>
+                </a>
+                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="#" tabindex="-1" aria-disabled="true">
+                    <?php echo _txt('pl.grouperlite.nav.email-lists'); ?>
+                </a>
+                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="#" tabindex="-1" aria-disabled="true">
+                    <?php echo _txt('pl.grouperlite.nav.email-lists-managed'); ?>
+                </a>
+            </div>
         </div>
     </div>
 </div>

@@ -4,17 +4,21 @@
 $baseUrl = 'https://grouper.staging.at.internet2.edu/grouper/';
 $path = 'grouperUi/app/UiV2Main.index';
 $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
-$groupUrlBase = $baseUrl.$path.$groupOperation;
+$groupUrlBase = $baseUrl . $path . $groupOperation;
 $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
-$attrUrlBase = $baseUrl.$path.$attrOperation;
+$attrUrlBase = $baseUrl . $path . $attrOperation;
 ?>
 
 <div>
     <div class="border-bottom py-4 mb-4 d-flex justify-content-between">
         <h2><strong>Group: </strong><?php echo $groupergroupsdetail['displayName']; ?></h2>
-        <div>
-            <a href="<?php echo $groupUrlBase.$groupergroupsdetail['uuid']; ?>" class="btn btn-primary btn-raised" target="_blank" role="button">
-                View Group in Grouper &nbsp;
+        <div class="d-flex align-items-center">
+            <button class="btn btn-primary mr-2">
+                Edit Group
+                <i class="fa fa-pencil fa-sm"></i>
+            </button>
+            <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-success mt-0" target="_blank" role="button">
+                View in Grouper &nbsp;
                 <i class="fa fa-external-link"></i>
             </a>
         </div>
@@ -37,7 +41,7 @@ $attrUrlBase = $baseUrl.$path.$attrOperation;
         </div>
         <div class="col-xl-6 col-xs-12">
             <h3>Subscribers</h3>
-            <hr class="m-0" />
+            <hr class="mb-0" />
             <?php echo $this->element('Components/subscriberList', array('subscribers' => array(
                 array(
                     "name" => "Galena Munoz",

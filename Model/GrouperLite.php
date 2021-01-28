@@ -21,12 +21,12 @@ class GrouperLite extends AppModel {
 
   public function cmPluginMenus() {
     return array(
-      "cogroups" => array(
+      /*"cogroups" => array(
         'Grouper groups' => array(
           'controller' => "groupergroups",
           'action'     => "groupoptin"
         )
-      )
+      )*/
     );
   }
 

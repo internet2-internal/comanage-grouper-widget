@@ -28,7 +28,7 @@
                     <span class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
                         <button class="btn btn-raised btn-primary w-50 mr-1">
                             <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
-                            <i class="fa fa-edit fa-sm"></i>
+                            <i class="fa fa-pencil fa-sm"></i>
                         </button>
                         <button class="btn btn-raised btn-danger w-50 ml-1">
                             <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;

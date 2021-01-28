@@ -36,11 +36,11 @@
                     <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
                     <td class="text-right">
                         <span class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
-                            <button class="btn btn-raised btn-primary w-50 mr-1">
+                            <button class="btn btn-primary btn-block">
                                 <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
-                                <i class="fa fa-edit fa-sm"></i>
+                                <i class="fa fa-pencil fa-sm"></i>
                             </button>
-                            <button class="btn btn-raised btn-danger w-50 ml-1">
+                            <button class="btn btn-danger btn-block ml-1 mt-0">
                                 <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
                                 <i class="fa fa-ban fa-sm"></i>
                             </button>
