@@ -8,7 +8,7 @@ $cm_grouper_lite_texts['en_US'] = array(
     'pl.grouperlite.config.grouper-un' => 'Username',
     'pl.grouperlite.config.grouper-pw' => 'Password',
 
-    'pl.grouperlite.crumb.root' => 'Groups',
+    'pl.grouperlite.crumb.root' => 'Grouper',
     'pl.grouperlite.nav.groups-can-join' => 'Groups I can join',
     'pl.grouperlite.nav.groups-presided' => 'Groups I manage',
     'pl.grouperlite.nav.memberships' => 'My memberships',

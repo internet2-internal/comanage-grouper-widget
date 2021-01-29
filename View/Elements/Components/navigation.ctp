@@ -1,4 +1,4 @@
-<nav id="grouper-plugin-tabs" class="nav nav-tabs mb-4 justify-content-between">
+<nav id="grouper-plugin-tabs" class="nav nav-tabs mb-4 justify-content-start">
     <div class="d-flex nav-tab-group">
         <div class="nav-item">
             <?php
@@ -36,6 +36,7 @@
             )
             ?>
         </div>
+        <?php /*
         <div class="nav-item">
             <?php
             print $this->Html->link(
@@ -60,6 +61,7 @@
             )
             ?>
         </div>
+        */ ?>
     </div>
     <div class="align-self">
         <?php

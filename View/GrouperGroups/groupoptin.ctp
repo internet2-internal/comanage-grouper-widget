@@ -9,7 +9,6 @@
             <tr>
                 <th class="group name"><?php echo _txt('pl.grouperlite.table.name'); ?></th>
                 <th class="group description"><?php echo _txt('pl.grouperlite.table.description'); ?></th>
-                <th class="group status"><?php echo _txt('pl.grouperlite.table.status'); ?></th>
                 <th class="group action"><?php echo _txt('pl.grouperlite.table.action'); ?></th>
             </tr>
         </thead>
@@ -25,11 +24,10 @@
                     )
                 ) ?></td>
                 <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
-                <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? _txt('pl.grouperlite.value.enabled') : _txt('pl.grouperlite.value.disabled'); ?></td>
                 <td>
                     <?php echo $this->element('GrouperLite.Components/optAction', array(
                         'member' => $group['member'],
-                        'action' => $group['member'] ? 'leavegroup' : 'joingroup',
+                        'joingroup',
                         'group' => $group['name']
                     )); ?>
                 </td>
