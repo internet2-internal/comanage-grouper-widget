@@ -99,7 +99,20 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->set('groupergroupoptin', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupOptin'));
       $this->set('searchcriteria', $searchCriteria);
     } else {
-      $this->set('groupergroupoptin', $this->GrouperGroup->optinGroups($this->userId));
+      try {
+        $optin = $this->GrouperGroup->optinGroups($this->userId);
+        if (isset($optin['errorMessage'])){
+          $this->Flash->error($optin['errorMessage']);
+          $this->set('groupergroupoptin', array());
+        } else {
+          $this->set('groupergroupoptin', $optin);
+        }
+
+      } catch (Exception $e) {
+        CakeLog::write('error', 'GrouperLite Controller: Seeing is believing');
+        $this->Flash->error($e->getMessage());
+        $this->set('groupergroupoptin', array());
+      }
     }
   }
 
