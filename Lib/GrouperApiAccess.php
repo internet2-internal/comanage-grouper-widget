@@ -1,53 +1,89 @@
 <?php
+/**
+ * COmanage Registry Grouper Lite Widget Grouper API Access
+ *
+ * Portions licensed to the University Corporation for Advanced Internet
+ * Development, Inc. ("UCAID") under one or more contributor license agreements.
+ * See the NOTICE file distributed with this work for additional information
+ * regarding copyright ownership.
+ *
+ * UCAID licenses this file to you under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with the
+ * License. You may obtain a copy of the License at:
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @link          http://www.internet2.edu/comanage COmanage Project
+ * @package       registry-plugin
+ * @since         COmanage Registry v3.2.0
+ * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+ */
 
 App::uses('GrouperHTTPWrapper', 'GrouperLite.Lib/');
-App::uses('GrouperAPIException', 'GrouperLite.Lib/');
+App::uses('GrouperLiteException', 'GrouperLite.Lib/');
 
+/**
+ * Class GrouperApiAccess
+ *
+ * Used to access Grouper Web Services for CRUD functionality of groups associated to user
+ */
 class GrouperApiAccess
 {
+  // Array for storing settings needed in call to Grouper
   private $config;
+
+  // Instance of Grouper HTTP Wrapper class
   private $http;
 
+  // String used to build out Grouper WS URL
   private $_urlServlet = '/grouper-ws/servicesRest/';
 
   /**
    * GrouperApiAccess constructor.
-   * Setting up connection saved in Session from the GrouperLite record being
-   * used to access this plugin via Dashboard Widget
    *
+   * Setting up connection variables that are passed from Dashboard Widget via Session settings
+   * These setting are captured from when user clicks to access Plugin screens from Dashboard Widget to Controller
+   *
+   * @throws GrouperLiteException If issue with Grouper WS connection
    */
   public function __construct() {
+
     $this->http = new GrouperHTTPWrapper();
 
     if (!CakeSession::check('Plugin.Grouper.id')) {
-      //TODO throw error of some sort
+      CakeLog::write('error', 'GrouperLite API: No Widget record in Session');
+      throw new GrouperLiteException("No GrouperLite instance captured");
     }
 
     $connUrl = CakeSession::read('Plugin.Grouper.url');
     $connVer = CakeSession::read('Plugin.Grouper.version');
 
-    $this->config['fullUrl'] = $connUrl. $this->_urlServlet . $connVer;
+    $this->config['fullUrl'] = $connUrl . $this->_urlServlet . $connVer;
 
     $this->http->setUser(CakeSession::read('Plugin.Grouper.user'));
     $this->http->setPassword(CakeSession::read('Plugin.Grouper.pass'));
-
-    //$connections = ConnectionManager::enumConnectionObjects();
-    //var_dump($connections);
-    //$this->config = $connections['grouperapi'];
-    //$connUrl = Configure::read('GrouperLite.connUrl');
-    //$connVer = Configure::read('GrouperLite.connVer');
-
-    //$this->config['fullUrl'] = $connUrl. $this->_urlServlet . $connVer;
-
-    //$this->http->setUser(Configure::read('GrouperLite.connUser'));
-    //$this->http->setPassword(Configure::read('GrouperLite.connPass'));
-
   }
 
-  public function getGrouperUser($queryData) {
-    $userId = $queryData['conditions']['userId'];
+  /**
+   * NOT BEING USED
+   * Get User information from Grouper Web Service
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array
+   * @throws Exception
+   */
+  public function getGrouperUser(array $queryData) {
 
+    $userId = $queryData['conditions']['userId'];
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+
+    // Create attributes want returned from call to Grouper WS
     $formArray = array(
       'WsRestGetSubjectsRequest' => array(
         'subjectAttributeNames' => array(
@@ -63,32 +99,63 @@ class GrouperApiAccess
       )
     );
     $formData = json_encode($formArray);
-
     $connectionUrl = $this->config['fullUrl'] . '/subjects';
-    $results = $this->http->sendRequest('GET', $connectionUrl, $formData);
 
-    if (isset($results['WsGetSubjectsResults']['wsSubjects'][0]['id']) && $results['WsGetSubjectsResults']['wsSubjects'][0]['id'] != NULL) {
-      return $results['WsGetSubjectsResults']['wsSubjects'][0]['id'];
+    try {
+      $results = $this->http->sendRequest('GET', $connectionUrl, $formData);
+
+      // Parse out relevant records to send front end
+      if (isset($results['WsGetSubjectsResults']['wsSubjects'][0]['id']) && $results['WsGetSubjectsResults']['wsSubjects'][0]['id'] != NULL) {
+        return $results['WsGetSubjectsResults']['wsSubjects'][0]['id'];
+      }
+
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - getGrouperUser: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
     }
+
     return array();
   }
 
+  /**
+   * Get Groups that User is a member of from Grouper.
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Membership records that User is a member of in Grouper
+   * @throws GrouperLiteException
+   */
+  public function getGrouperMemberOfGroups(array $queryData) {
 
-  public function getGrouperMemberOfGroups($queryData) {
+    //Build request logic
     $userId = $queryData['conditions']['userId'];
-
     $connectionUrl = "{$this->config['fullUrl']}/subjects/{$userId}/groups";
 
-    $results = $this->http->sendRequest('GET', $connectionUrl);
+    try {
+      $results = $this->http->sendRequest('GET', $connectionUrl);
 
-    if (isset($results['WsGetGroupsLiteResult']['wsGroups']) && $results['WsGetGroupsLiteResult']['wsGroups'] != NULL) {
-      return $results['WsGetGroupsLiteResult']['wsGroups'];
+      // Parse out relevant records to send front end
+      if (isset($results['WsGetGroupsLiteResult']['wsGroups']) && $results['WsGetGroupsLiteResult']['wsGroups'] != NULL) {
+        return $results['WsGetGroupsLiteResult']['wsGroups'];
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - getGrouperMemberOfGroups: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
     }
 
     return array();
   }
 
-  public function grouperGroupLeaveOrJoin($queryData) {
+  /**
+   * For Optin groups, calls Grouper WS to join or leave a group
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return bool True if join or leave successful, False if not
+   * @throws GrouperLiteException
+   */
+  public function grouperGroupLeaveOrJoin(array $queryData) {
+
     $groupName = $queryData['conditions']['groupName'];
     $userId = $queryData['conditions']['userId'];
     $groupLeaveOrJoin = $queryData['conditions']['LeaveJoin'];
@@ -99,10 +166,12 @@ class GrouperApiAccess
     } elseif ($groupLeaveOrJoin == "Join") {
       $memberRequest = "WsRestAddMemberRequest";
     } else {
-      $memberRequest = '';
-      //TODO Log and throw error
+      CakeLog::write('error',
+        "GrouperLite API - grouperGroupLeaveOrJoin: Option of $groupLeaveOrJoin is not supported");
+      throw new GrouperLiteException("Receved option of $groupLeaveOrJoin  which is not supported");
     }
 
+    //Build request logic
     $groupToLeave = array(
       $memberRequest => array(
         "actAsSubjectLookup" => array(
@@ -114,57 +183,115 @@ class GrouperApiAccess
         )
       )
     );
-
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-
     $connectionUrl = "{$this->config['fullUrl']}/groups/{$groupName}/members";
 
-    $results = $this->http->sendRequest('PUT', $connectionUrl, json_encode($groupToLeave));
+    try {
+      $results = $this->http->sendRequest('PUT', $connectionUrl, json_encode($groupToLeave));
 
-    if (isset($results['WsAddMemberResults']['wsGroupAssigned']) && $results['WsAddMemberResults']['wsGroupAssigned'] != NULL) {
-      $groupAssigned = $results['WsAddMemberResults']['wsGroupAssigned']['name'];
-      if ($groupAssigned == urldecode($groupName)) {
-        return true;
+      if (isset($results['WsAddMemberResults']['wsGroupAssigned']) && $results['WsAddMemberResults']['wsGroupAssigned'] != NULL) {
+        $groupAssigned = $results['WsAddMemberResults']['wsGroupAssigned']['name'];
+        if ($groupAssigned == urldecode($groupName)) {
+          return true;
+        }
       }
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - grouperGroupLeaveOrJoin: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
     }
 
     return false;
   }
 
-  public function getOptinGroups($queryData) {
+  /**
+   * Gets all available Optin groups in Grouper
+   * Checks to see which Optin groups the user is already a member of
+   * Returns Optin groups that can be joined and ones that the user is already joined
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Optin groups from Grouper
+   * @throws GrouperLiteException
+   *
+   */
+  public function getOptinGroups(array $queryData) {
     $queryData['conditions']['groupType'] = 'Optins';
-    $results = $this->useMembershipUrl($queryData);
 
-    if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
-      return $results['WsGetMembershipsResults']['wsGroups'];
+    try {
+      $results = $this->useMembershipUrl($queryData);
+
+      if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
+        return $results['WsGetMembershipsResults']['wsGroups'];
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - getOptinGroups: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
     }
-
     return array();
   }
 
-  public function getOwnerGroups($queryData) {
+  /**
+   * Gets all groups in Grouper where user is an admin/owner
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Array of groups from Grouper
+   * @throws GrouperLiteException
+   *
+   */
+  public function getOwnerGroups(array $queryData) {
     $queryData['conditions']['groupType'] = 'Owner';
-    $results = $this->useMembershipUrl($queryData);
 
-    if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
-      return $results['WsGetMembershipsResults']['wsGroups'];
+    try {
+      $results = $this->useMembershipUrl($queryData);
+
+      if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
+        return $results['WsGetMembershipsResults']['wsGroups'];
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - getOwnerGroups: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
     }
-
     return array();
   }
 
-  public function getOwnerStems($queryData) {
+  /**
+   * Gets all Stems/Folders where User is admin/owner
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Array of Stems/Folders from Grouper
+   * @throws GrouperLiteException
+   */
+  public function getOwnerStems(array $queryData) {
     $queryData['conditions']['groupType'] = 'StemOwner';
-    $results = $this->useMembershipUrl($queryData);
 
-    if (isset($results['WsGetMembershipsResults']['wsStems']) && $results['WsGetMembershipsResults']['wsStems'] != NULL) {
-      return $results['WsGetMembershipsResults']['wsStems'];
+    try {
+      $results = $this->useMembershipUrl($queryData);
+
+      if (isset($results['WsGetMembershipsResults']['wsStems']) && $results['WsGetMembershipsResults']['wsStems'] != NULL) {
+        return $results['WsGetMembershipsResults']['wsStems'];
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - getOwnerStems: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
     }
-
     return array();
   }
 
-  private function useMembershipUrl($queryData) {
+  /**
+   * Used for requests made to Membership endpoint in Grouper WS
+   *
+   * @see getOptinGroups()
+   * @see getOwnerGroups()
+   * @see getOwnerStems()
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Group records associated to calling method
+   * @throws GrouperLiteException
+   */
+  private function useMembershipUrl(array $queryData) {
     $groupType = $queryData['conditions']['groupType'];
     $userId = $queryData['conditions']['userId'];
 
@@ -178,10 +305,12 @@ class GrouperApiAccess
       $fieldName = "stemAdmin";
       $subjectId = $userId;
     } else {
-      return array();
-      //TODO - Throw error
+      CakeLog::write('error',
+        "GrouperLite API - useMembershipUrl: Option of $groupType is not supported");
+      throw new GrouperLiteException("Option of $groupType is not supported");
     }
 
+    //Build request logic
     $groupsToShow = array(
       "WsRestGetMembershipsRequest" => array(
         "fieldName" => $fieldName,
@@ -190,34 +319,58 @@ class GrouperApiAccess
         )
       )
     );
-
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-
     $connectionUrl = "{$this->config['fullUrl']}/memberships";
 
-    return $this->http->sendRequest('POST', $connectionUrl, json_encode($groupsToShow));
+    try {
+      return $this->http->sendRequest('POST', $connectionUrl, json_encode($groupsToShow));
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - useMembershipUrl: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
+    }
   }
 
-
-  public function getGrouperGroupDescription($queryData) {
+  /**
+   * Returns a Distinct Grouper Group with its associated attributes and values
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Array of attributes for a Group
+   * @throws GrouperLiteException
+   */
+  public function getGrouperGroupDescription(array $queryData) {
     $groupName = $queryData['conditions']['groupName'];
 
+    //Build request logic
     $groupName = urlencode($groupName);
-
     $connectionUrl = "{$this->config['fullUrl']}/groups/{$groupName}/memberships";
 
-    $results = $this->http->sendRequest('GET', $connectionUrl);
+    try {
+      $results = $this->http->sendRequest('GET', $connectionUrl);
 
-    if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
-      return $results['WsGetMembershipsResults']['wsGroups'];
+      if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
+        return $results['WsGetMembershipsResults']['wsGroups'];
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - getGrouperGroupDescription: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
     }
-
     return array();
   }
 
-  public function createUpdateGroup($queryData) {
+  /**
+   * NOTE: This will probably changes once templates become available to use
+   *
+   * Create or Update a Group where User is Admin/Owner
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return bool True if added or updated successful
+   * @throws GrouperLiteException
+   */
+  public function createUpdateGroup(array $queryData) {
     //TODO - Need to add checking for missing ':'
-    //Currently only supporting create group, but can update a group with this call!
+    //Currently only supporting create group, need to test if update a group will work!
 
     $groupName = $queryData['conditions']['groupName'];
     $stemName = $queryData['conditions']['stemName'];
@@ -226,6 +379,7 @@ class GrouperApiAccess
 
     $newGroupToSave = $stemName . $groupName;
 
+    //Build request logic
     $groupToSave = array(
       "WsRestGroupSaveRequest" => array(
         "actAsSubjectLookup" => array(
@@ -244,25 +398,37 @@ class GrouperApiAccess
         )
       )
     );
-
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-
     $connectionUrl = "{$this->config['fullUrl']}/groups";
 
-    $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($groupToSave));
+    try {
+      $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($groupToSave));
 
-    if (isset($results['WsGroupSaveResults']['results']['resultMetadata']['resultCode'])) {
-      if (stripos($results['WsGroupSaveResults']['results']['resultMetadata']['resultCode'], "Success", 0) !== false) {
-        return true;
+      if (isset($results['WsGroupSaveResults']['results']['resultMetadata']['resultCode'])) {
+        if (stripos($results['WsGroupSaveResults']['results']['resultMetadata']['resultCode'], "Success", 0) !== false) {
+          return true;
+        }
       }
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - createUpdateGroup: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
     }
     return false;
   }
 
-  public function getGroupAttributes($queryData) {
+  /**
+   * Listing of attributes in Grouper for a given Group Name
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Record of Grouper attributes for given GroupName
+   * @throws GrouperLiteException
+   */
+  public function getGroupAttributes(array $queryData) {
     // Need to pass in the full stem path, so thing like sandbox:app:sympa are good!
     $groupName = $queryData['conditions']['groupName'];
 
+    //Build request logic
     $stemToFind = array(
       "WsRestGetAttributeAssignmentsRequest" => array(
         "attributeAssignType" => "group",
@@ -274,14 +440,19 @@ class GrouperApiAccess
         )
       )
     );
-
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
     $connectionUrl = "{$this->config['fullUrl']}/attributeAssignments";
 
-    $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($stemToFind));
+    try {
+      $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($stemToFind));
 
-    if (isset($results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns']) && $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'] != NULL) {
-      return $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'];
+      if (isset($results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns']) && $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'] != NULL) {
+        return $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'];
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite API - getGroupAttributes: An issue surfaced of ' . var_export($e->getMessage(), true));
+      throw $e;
     }
     return array();
   }
