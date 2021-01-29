@@ -69,26 +69,38 @@ class GrouperGroup extends GrouperLiteAppModel
     return $this->grouperAPI->getGrouperMemberOfGroups($args);
   }
 
-
-  public function filteredMemberOfGroups($userId) {
+  /**
+   * Return all Groups that a User belongs to in Grouper.
+   * Will also compare against  Optin Groups to determine if User given option to Optout of the Group
+   *
+   * @param string $userId Id of User
+   * @return array Records of Groups in Grouper that the User belongs to
+   * @throws GrouperLiteException
+   *
+   */
+  public function filteredMemberOfGroups(string $userId) {
     $this->initApi();
 
-    //Need to filter out the optin joined groups
     $memberOfGroups = $this->memberOfGroups($userId);
 
     $args = array();
     $args['conditions']['userId'] = $userId;
+    // Determine which groups can be left by user, if want.
     $optInGroups = $this->grouperAPI->getOptinGroups($args);
 
-    foreach($memberOfGroups as $key => $value) {
-      foreach($optInGroups as $optInGroup) {
-        if ($optInGroup['name'] == $value['name']) {
-          unset($memberOfGroups[$key]);
+    foreach($memberOfGroups as &$memberOfGroup) {
+      foreach($optInGroups as $key => $value) {
+        if ($value['name'] == $memberOfGroup['name']) {
+          //Match!
+          $memberOfGroup['member'] = true;
+          //Remove Optin group since already found and now less loops
+          unset($optInGroups[$key]);
+          break;
         }
       }
     }
 
-    return $memberOfGroups;
+    return $this->getFriendlyName($memberOfGroups);
   }
 
   public function groupDescriptions($groupName) {
