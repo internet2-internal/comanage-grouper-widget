@@ -79,16 +79,27 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   }
 
+  /**
+   * Returns all Groups that the User is a member of in Grouper.
+   * This includes Optin groups that the User joined
+   *
+   */
   public function groupMember() {
     $this->set('title', _txt('pl.grouperlite.title.groupmember'));
-    if (isset($this->request->data['search'])){
-      $searchCriteria = urldecode($this->request->data['search']);
-      $this->set('groupergroupmemberships', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupMember'));
-      $this->set('searchcriteria', $searchCriteria);
-    } else {
-      $this->set('groupergroupmemberships', $this->GrouperGroup->filteredMemberOfGroups($this->userId));
+    try {
+      if (isset($this->request->data['search'])){
+        $searchCriteria = urldecode($this->request->data['search']);
+        $this->set('groupergroupmemberships', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupMember'));
+        $this->set('searchcriteria', $searchCriteria);
+      } else {
+        $this->set('groupergroupmemberships', $this->GrouperGroup->filteredMemberOfGroups($this->userId));
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error',
+        'GrouperLite Controller - groupMember: ' . var_export($e->getMessage(), true));
+      $this->Flash->error("Your Membership Groups cannot be found currently, please try again later.");
+      $this->set('groupergroupmemberships', array());
     }
-
   }
 
   public function groupOptin() {
@@ -102,7 +113,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       try {
         $optin = $this->GrouperGroup->optinGroups($this->userId);
         if (isset($optin['errorMessage'])){
-          $this->Flash->error($optin['errorMessage']);
+          $this->Flash->error('Some error');
           $this->set('groupergroupoptin', array());
         } else {
           $this->set('groupergroupoptin', $optin);
