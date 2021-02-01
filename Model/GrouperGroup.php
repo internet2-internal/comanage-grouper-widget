@@ -35,7 +35,7 @@ App::uses('GrouperAttribute', 'GrouperLite.Model/');
  */
 class GrouperGroup extends GrouperLiteAppModel
 {
-  //TODO - Add input validation, possibly???
+
   /** @var string $name used by CakePHP for locating model */
   public $name = "GrouperGroup";
 
@@ -59,22 +59,12 @@ class GrouperGroup extends GrouperLiteAppModel
     }
   }
 
-
-  private function memberOfGroups($userId) {
-    $this->initApi();
-
-    $args = array();
-    $args['conditions']['userId'] = $userId;
-
-    return $this->grouperAPI->getGrouperMemberOfGroups($args);
-  }
-
   /**
    * Return all Groups that a User belongs to in Grouper.
-   * Will also compare against  Optin Groups to determine if User given option to Optout of the Group
+   * Will also add Optin Groups and flag them as joined so can display Optout option in UI.
    *
    * @param string $userId Id of User
-   * @return array Records of Groups in Grouper that the User belongs to
+   * @return array Records of Groups from Grouper that the User belongs to
    * @throws GrouperLiteException
    *
    */
@@ -103,6 +93,22 @@ class GrouperGroup extends GrouperLiteAppModel
     return $this->getFriendlyName($memberOfGroups);
   }
 
+  /**
+   * Internal process used by other functions to fetch Groups the User is a member of
+   *
+   * @param string $userId Id of User
+   * @return array Records of Groups from Grouper that the User belongs to
+   * @throws GrouperLiteException
+   *
+   */
+  private function memberOfGroups(string $userId) {
+
+    $args = array();
+    $args['conditions']['userId'] = $userId;
+
+    return $this->grouperAPI->getGrouperMemberOfGroups($args);
+  }
+
   public function groupDescriptions($groupName) {
     $this->initApi();
 
@@ -120,7 +126,16 @@ class GrouperGroup extends GrouperLiteAppModel
     return $groupDescription;
   }
 
-  public function leaveGroup($userId, $groupName) {
+  /**
+   * Process for User to Leave a Group
+   *
+   * @param string $userId Id of User
+   * @param string $groupName Name of Group Leaving
+   * @return bool True|False
+   * @throws GrouperLiteException
+   *
+   */
+  public function leaveGroup(string $userId, string $groupName) {
     $this->initApi();
 
     $args = array();
@@ -131,7 +146,16 @@ class GrouperGroup extends GrouperLiteAppModel
     return $this->grouperAPI->grouperGroupLeaveOrJoin($args);
   }
 
-  public function joinGroup($userId, $groupName) {
+  /**
+   * Process for User to Join a Group
+   *
+   * @param string $userId Id of User
+   * @param string $groupName Name of Group Leaving
+   * @return bool True|False
+   * @throws GrouperLiteException
+   *
+   */
+  public function joinGroup(string $userId, string $groupName) {
     $this->initApi();
 
     $args = array();
@@ -156,9 +180,9 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
-   * Get all Groups with Optin attribute set
-   * Will Match up with Groups User is a member of to determine which Optin groups the user is
-   * already a member of.
+   * Display all Groups the User can JOIN
+   * Get all Groups with Optin attribute set and display ones User can join.
+   * Will Match up with Groups User is already a member of to determine which Optin groups to not display
    *
    * @param string $userId Id of user
    * @return array Listing of Optin groups available in Grouper
@@ -172,25 +196,20 @@ class GrouperGroup extends GrouperLiteAppModel
 
     $joinOrLeave = $this->grouperAPI->getOptinGroups($args);
     $userGroups = $this->memberOfGroups($userId);
-    if(isset($joinOrLeave['errorMessage'])){
-      return $joinOrLeave;
-    }
 
-    //See if Optin group match any of the groups belong to already.
-    foreach ($joinOrLeave as &$groupsJoL) {
-      foreach ($userGroups as $key => $value) {
-        $groupsJoL['member'] = false;
-        if ($groupsJoL['name'] == $value['name']) {
+    //See if Optin group match any of the groups user already belongs to.
+    foreach ($joinOrLeave as $key => $value) {
+      foreach ($userGroups as $userGroup) {
+        if ($value['name'] == $userGroup['name']) {
           //Match!!
-          $groupsJoL['member'] = true;
-          //I am removing entry for faster processing of loop
-          unset($userGroups[$key]);
+          //Removing as already a member of.
+          unset($joinOrLeave[$key]);
           break;
         }
       }
     }
-    $groupsToOptin = $this->getFriendlyName($joinOrLeave);
-    return $groupsToOptin;
+
+    return $this->getFriendlyName($joinOrLeave);
   }
 
   public function createGroup($userId, $groupName, $stemName, $groupDesc) {
@@ -217,7 +236,7 @@ class GrouperGroup extends GrouperLiteAppModel
 
   /**
    * Search for Groups/Lists related to Search term.
-   * Will import all records the user can see and then do search here rather than call Grouper WS Search
+   * Will import all records the user can see and then do search in this code rather than call Grouper WS Search
    * functionality.  This is due to the fact that the grouperName is autogenerated and this app needs to search
    * attributes which the Grouper WS does not do.
    *
@@ -225,12 +244,10 @@ class GrouperGroup extends GrouperLiteAppModel
    * @param $searchCriteria
    * @param $page
    * @return array
+   * @throws GrouperLiteException Captured in Controller
    */
   public function getSearchedGroups($userId, $searchCriteria, $page) {
     $this->initApi();
-
-    $args = array();
-    $args['conditions']['userId'] = $userId;
 
     if($page == 'groupOptin') {
       $pageResults = $this->optinGroups($userId);
@@ -263,7 +280,6 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    */
   private function getFriendlyName(array $groups) {
-    $this->initApi();
 
     foreach ($groups as &$group) {
       $group['friendlyName'] = $group['displayName'];
