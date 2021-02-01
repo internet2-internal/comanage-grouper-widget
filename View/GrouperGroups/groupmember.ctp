@@ -24,11 +24,11 @@
                         ) ?></td>
                     <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                     <td>
-                        <?php echo $this->element('GrouperLite.Components/optAction', array(
-                            'member' => $group['member'],
+                        <?php echo $group['optedin'] ? $this->element('GrouperLite.Components/optAction', array(
+                            'member' => $group['optedin'],
                             'leavegroup',
                             'group' => $group['name']
-                        )); ?>
+                        )) : ''; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
