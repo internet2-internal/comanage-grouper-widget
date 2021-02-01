@@ -25,7 +25,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
     } else {
       if (!isset($this->passedArgs['glid'])) {
-        //If user goes directly to GrouperLite url, will be sent to main index since they did not choose an
+        //If user links directly to GrouperLite url, will be redirected to main index to choose an
         //appropriate Dashboard Widget.
         return $this->redirect('/');
       }
@@ -33,6 +33,9 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
   }
 
+  /**
+   * Adding Grouper Conn info to SESSION for use in Lib/GrouperApiAccess.php
+   */
   private function setConnection() {
     $this->Session->write('Plugin.Grouper.id', $this->passedArgs['glid']);
 
@@ -45,18 +48,17 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->Session->write('Plugin.Grouper.pass', $connectionInfo['CoGrouperLite']['connPass']);
   }
 
+  /**
+   * No true Index page, so sent to default page of Optin
+   *
+   * @return CakeResponse Redirect to Optin page
+   */
   public function index() {
     return $this->redirect(
       array('controller' => 'GrouperGroups', 'action' => 'groupoptin')
     );
   }
 
-  public function groupUser() {
-    //TODO - Not being used, can delete?
-    $this->set('title', _txt('pl.grouperlite.title.root'));
-
-    $this->set('groupergroupsmember', $this->GrouperGroup->optinGroups($this->userId));
-  }
 
   public function groupInfo() {
     $name = urldecode($this->request->query['groupname']);
@@ -80,8 +82,8 @@ class GrouperGroupsController extends GrouperLiteAppController
   }
 
   /**
-   * Returns all Groups that the User is a member of in Grouper.
-   * This includes Optin groups that the User joined
+   * Returns all Groups that the User is a member of in Grouper
+   * This includes self-joined Optin Groups, as well as required Groups User cannot leave
    *
    */
   public function groupMember() {
@@ -102,6 +104,9 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
   }
 
+  /**
+   * Display all Groups a User can Join
+   */
   public function groupOptin() {
     $this->set('title', _txt('pl.grouperlite.title.groupoptin'));
 
@@ -127,45 +132,6 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
   }
 
-  public function emailListsOptin() {
-    $this->set('title', _txt('pl.grouperlite.title.emaillists'));
-    // mock data
-    $this->set('group', array(
-        'member' => true,
-        'name' => 'Email List 1',
-        'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        'enabled' => 'T'
-    ));
-  }
-
-  public function emailListsManaged() {
-    $this->set('title', _txt('pl.grouperlite.title.emaillistsmanaged'));
-    // mock data
-    $this->set('group', array(
-        'member' => true,
-        'name' => 'Email List 1',
-        'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        'enabled' => 'T'
-    ));
-  }
-
-  public function emailListInfo() {
-    $this->set('title', _txt('pl.grouperlite.title.emaillistsinfo'));
-    // mock data
-    $this->set('groupergroupsdetail', array(
-        'member' => true,
-        'uuid' => 'abc123xyz789',
-        'displayExtension' => 'email-list-1',
-        'extension' => 'email-list-1',
-        'displayName' => 'Email List 1',
-        'typeOfGroup' => 'list',
-        'name' => 'Email List 1',
-        'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        'enabled' => 'T',
-        'attributes' => array()
-    ));
-  }
-
   //TODO - Need to combine this form with code below for groupCreate
   public function groupCreateForm() {
     $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
@@ -180,31 +146,47 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('groupergroupadded', $this->GrouperGroup->createGroup($this->userId, $name, $set, $descr));
   }
 
+  /**
+   * Process to join a group displayed on the "Optin" page
+   *
+   * @return CakeResponse Redirect back to "Optin" page
+   */
   public function joinGroup() {
     if ($this->request->is('post')) {
       $name = $this->request->data['GroupName'];
+
       if($this->GrouperGroup->joinGroup($this->userId, $name)) {
         $this->Flash->success(_txt('pl.grouperlite.message.flash.join-group-success'));
       } else {
         $this->Flash->error(_txt('pl.grouperlite.message.flash.join-group-failed'));
       }
-      return $this->redirect(array('action' => 'groupoptin'));
-    }
-    $this->Flash->error(_txt('pl.grouperlite.message.flash.join-group-error'));
 
+    } else {
+      $this->Flash->error(_txt('pl.grouperlite.message.flash.join-group-error'));
+    }
+
+    return $this->redirect(array('action' => 'groupoptin'));
   }
 
+  /**
+   * Process to leave a group displayed on the "Member Of" page
+   *
+   * @return CakeResponse Redirect back to "Member Of" page
+   */
   public function leaveGroup() {
     if ($this->request->is('post')) {
       $name = $this->request->data['GroupName'];
+
       if($this->GrouperGroup->leaveGroup($this->userId, $name)) {
         $this->Flash->success(_txt('pl.grouperlite.message.flash.leave-group-success'));
       } else {
         $this->Flash->error(_txt('pl.grouperlite.message.flash.leave-group-failed'));
       }
-      return $this->redirect(array('action' => 'groupoptin'));
+    } else {
+      $this->Flash->error(_txt('pl.grouperlite.message.flash.leave-group-error'));
     }
-    $this->Flash->error(_txt('pl.grouperlite.message.flash.leave-group-error'));
+
+    return $this->redirect(array('action' => 'groupmember'));
   }
 
   /**
@@ -248,6 +230,45 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('permissions', $p);
 
     return ($p[$this->action]);
+  }
+
+  public function emailListsOptin() {
+    $this->set('title', _txt('pl.grouperlite.title.emaillists'));
+    // mock data
+    $this->set('group', array(
+      'member' => true,
+      'name' => 'Email List 1',
+      'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+      'enabled' => 'T'
+    ));
+  }
+
+  public function emailListsManaged() {
+    $this->set('title', _txt('pl.grouperlite.title.emaillistsmanaged'));
+    // mock data
+    $this->set('group', array(
+      'member' => true,
+      'name' => 'Email List 1',
+      'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+      'enabled' => 'T'
+    ));
+  }
+
+  public function emailListInfo() {
+    $this->set('title', _txt('pl.grouperlite.title.emaillistsinfo'));
+    // mock data
+    $this->set('groupergroupsdetail', array(
+      'member' => true,
+      'uuid' => 'abc123xyz789',
+      'displayExtension' => 'email-list-1',
+      'extension' => 'email-list-1',
+      'displayName' => 'Email List 1',
+      'typeOfGroup' => 'list',
+      'name' => 'Email List 1',
+      'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+      'enabled' => 'T',
+      'attributes' => array()
+    ));
   }
 
 }
