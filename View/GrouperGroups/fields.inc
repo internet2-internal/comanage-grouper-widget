@@ -92,21 +92,21 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
     });
 </script>
 
-<div class="form-group row py-2 bg-lighter">
-    <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.group.template.label'), array(
+<!--<div class="form-group row py-2 bg-lighter">
+    <?php /* echo $this->Form->label(false, _txt('pl.grouperlite.form.group.template.label'), array(
         'for' => 'template-select',
         'class' => "col-sm-3 col-form-label"
-    )); ?>
+    )); */ ?>
     <div class="col-sm-9">
-        <?php echo $this->Form->input('grouptemplate', array(
+        <?php /*echo $this->Form->input('grouptemplate', array(
             'label' => false,
             'class' => 'custom-select',
             'id' => 'template-select',
             'options' => array('1' => 'Template', '2' => 'Another template', '3' => 'Yet another template'),
             'empty' => _txt('pl.grouperlite.form.group.template.empty')
-        )); ?>
+        )); */ ?>
     </div>
-</div>
+</div>-->
 <fieldset id="form" class="">
     <div class="form-group row py-2 bg-light">
         <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.group.name.label'), array(
@@ -181,8 +181,8 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
             </div>
         </div>
     </div>
-    <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.group.subs.label'), array(
+    <?php /* <div class="form-group row py-2 bg-light">
+        echo $this->Form->label(false, _txt('pl.grouperlite.form.group.subs.label'), array(
             'for' => 'subscribers',
             'class' => "col-sm-3 col-form-label"
         )); ?>
@@ -198,7 +198,7 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
             </small>
             <div id="subscriber-list" class="my-2"></div>
         </div>
-    </div>
+    </div> */ ?>
     <div class="form-group row py-2 bg-lighter">
         <div class="col-sm-9 offset-sm-3">
             <?php echo $this->Form->button(_txt('pl.grouperlite.form.group.action.save'), array(
