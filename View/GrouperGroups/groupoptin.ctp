@@ -27,7 +27,7 @@
                 <td>
                     <?php echo $this->element('GrouperLite.Components/optAction', array(
                         'member' => $group['member'],
-                        'joingroup',
+                        'action' => 'joingroup',
                         'group' => $group['name']
                     )); ?>
                 </td>
