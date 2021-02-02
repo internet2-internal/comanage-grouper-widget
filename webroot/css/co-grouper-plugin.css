@@ -140,32 +140,9 @@ a {
     color: white;
 }
 
-.flash-container {
-    top: 20px;
-    left: 805px;
-    position: fixed;
-    width: 310px;
+.logo-fluid {
+    max-width: 194px;
     height: auto;
-    margin: 0px;
-    padding: 0px;
-    list-style-type: none;
-    z-index: 10000000;
-}
-
-.flash-container .message {
-    overflow: hidden;
-    background: lightgreen url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAoCAYAAAAPOoFWAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAPZJREFUeNq81tsOgjAMANB2ov7/7ypaN7IlIwi9rGuT8QSc9EIDAsAznxvY4pXPKr05RUE5MEVB+TyWfCEl9LZApYopCmo9C4FKSMtYoI8Bwv79aQJU4l6hXXCZrQbokJEksxHo9KMOgc6w1atHXM8K9DVC7FQnJ0i8iK3QooGgbnyKgMDygBWyYFZoqx4qS27KqLZJjA1D0jK6QJcYEQEiWv9PGkTsbqxQ8oT+ZtZB6AkdsJnQDnMoHXHLGKOgDYuCWmYhEERCI5gaamW0bnHdA3k2ltlIN+2qKRyCND0bhqSYCyTB3CAOc4WusBEIpkeBuPgJMAAX8Hs1NfqHRgAAAABJRU5ErkJggg==") repeat-x scroll left top;
-    border-radius: 5px;
-    border: 1px solid rgb(80, 194, 78);
-    box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 4px;
-    color: darkgreen;
-    width: 310px;
-    cursor: pointer;
-    font-size: 13px;
-    line-height: 16px;
-    text-align: center;
-    padding: 8px 10px 9px;
-    position: relative;
 }
 
 .badge {

@@ -40,8 +40,8 @@ $divid = $vv_config['CoGrouperLite']['co_dashboard_widget_id'];
             <div class="card">
                 <div class="row no-gutters">
                     <div class="col-xs-5 col-md-5">
-                        <div class="p-4 h-100 d-flex flex-md-column justify-content-center flex-row">
-                            <?php print $this->Html->image('GrouperLite.grouper-logo.png', array('class' => 'img-fluid')); ?>
+                        <div class="p-4 h-100 d-flex flex-md-column justify-content-center flex-row align-items-center">
+                            <?php print $this->Html->image('GrouperLite.grouper-logo.png', array('class' => 'logo-fluid')); ?>
                         </div>
                     </div>
                     <div class="col-xs-7 col-md-7">

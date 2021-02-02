@@ -1,47 +1,52 @@
 <script type="text/javascript">
-$(function() {
-    var collapse = $(".collapse"),
-        btn = $(".adv-search-link"),
-        open = false;
+    $(function() {
+        var collapse = $(".collapse"),
+            btn = $(".adv-search-link"),
+            open = false;
 
-    btn.addClass("active");
-    collapse.hide();
-    btn.click(function(ev){
-        ev.preventDefault();
-        open = !open;
-        collapse.slideToggle();
-        btn.toggleClass('active');
-        btn.find('.fa').toggleClass('fa-caret-down').toggleClass('fa-caret-up');
+        btn.addClass("active");
+        collapse.hide();
+        btn.click(function(ev) {
+            ev.preventDefault();
+            open = !open;
+            collapse.slideToggle();
+            btn.toggleClass('active');
+            btn.find('.fa').toggleClass('fa-caret-down').toggleClass('fa-caret-up');
+        });
     });
-});
 </script>
 <?php echo $this->Form->create(false, array(
     'url' => array('controller' => 'groupergroups', 'action' => $active),
     'class' => 'search mb-4'
 )); ?>
-    <div>
-        <div class="d-flex">
-            <div class="input-group input-group-search">
-                <?php echo $this->Form->input("search", array('label' => false, 'class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
-                <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
-                <div class="input-group-append">
-                    <button class="btn btn-outline-secondary px-4" type="submit" value="Submit">
-                        <i class="fa fa-search"></i>
-                        <span class="ml-2"><?php echo _txt('pl.grouperlite.action.search'); ?></span>
+<div id="search-grouper-form">
+    <div class="d-flex">
+        <div class="input-group input-group-search">
+            <?php echo $this->Form->input("search", array('label' => false, 'class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
+            <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
+            <div class="input-group-append">
+                <?php if (isset($searchcriteria) && $searchcriteria !== '') { ?>
+                    <button class="btn btn-outline-secondary" type="button" value="Clear" id="reset-search">
+                        <i class="fa fa-times fa-lg"></i>
                     </button>
-                </div>
+                <?php } ?>
+                <button class="btn btn-primary px-4" type="submit" value="Submit">
+                    <i class="fa fa-search"></i>
+                    <span class="ml-2"><?php echo _txt('pl.grouperlite.action.search'); ?></span>
+                </button>
             </div>
         </div>
-        <?php if (isset($searchcriteria)) { ?>
-        <div class="d-flex px-2 pt-4">
-            <button class="btn btn-badge btn-primary badge badge-pill badge-primary">
-                <?php echo _txt('pl.grouperlite.search.tags.text').' '.$searchcriteria; ?>
-                <i class="fa fa-times"></i>
-            </button>
-        </div>
-        <?php } ?>
     </div>
-    <!--
+    <script>
+        $(function() {
+            $('#reset-search').on('click', function() {
+                $('input#search').val('');
+                $('#groupoptinForm').submit();
+            });
+        });
+    </script>
+</div>
+<!--
     <div id class="my-2 collapse bg-light border-light py-3 px-4">
         <div class="row">
             <div class="col col-lg-6 col-12">
