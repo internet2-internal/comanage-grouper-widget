@@ -42,9 +42,6 @@ class GrouperGroup extends GrouperLiteAppModel
   /** @var GrouperApiAccess $grouperAPI */
   public $grouperAPI = null;
 
-  //TODO - get name of Friendly name attribute that can be used for pulling the friendly name
-  private $friendly = 'sandbox:testAttributeName';
-
   /**
    * Used to instantiate API class
    *
@@ -56,6 +53,49 @@ class GrouperGroup extends GrouperLiteAppModel
   private function initApi() {
     if ($this->grouperAPI == null) {
       $this->grouperAPI = new GrouperApiAccess();
+    }
+  }
+
+  /**
+   * Verifies if user is an owner/admin of a group and then stores results in Session.
+   * Session variable is reset on Group Creation and Group Deletion
+   *
+   * @see GrouperGroup::resetUserOwner()
+   *
+   * @param string $userId Id of User
+   * @return String T or F
+   * @throws GrouperLiteException
+   *
+   */
+  public function isUserOwner(string $userId) {
+    if (CakeSession::check('Plugin.Grouper.isUserOwner')) {
+      return CakeSession::read('Plugin.Grouper.isUserOwner');
+    }
+
+    $this->initApi();
+
+    $args = array();
+    $args['conditions']['userId'] = $userId;
+
+    $ownGroups = $this->grouperAPI->getOwnerGroups($args);
+
+    if (count($ownGroups) > 0) {
+      CakeSession::write('Plugin.Grouper.isUserOwner', 'T');
+      return 'T';
+    }
+    CakeSession::write('Plugin.Grouper.isUserOwner', 'F');
+    return 'F';
+  }
+
+  /**
+   * Private function used to reset the IsUserOwner Session variable,
+   * that maintains the status of a user being an owner/admin of a group
+   *
+   * @see GrouperGroup::isUserOwner()
+   */
+  private function resetUserOwner() {
+    if (CakeSession::check('Plugin.Grouper.isUserOwner')) {
+      CakeSession::delete('Plugin.Grouper.isUserOwner');
     }
   }
 
@@ -118,7 +158,7 @@ class GrouperGroup extends GrouperLiteAppModel
     $groupDescription = $this->grouperAPI->getGrouperGroupDescription($args);
     //make call to get attributes for group
     $grouperAtt = new GrouperAttribute();
-    $groupAttributes = $grouperAtt->groupAttributes($groupName);
+    $groupAttributes = $grouperAtt->getGroupAttributes($groupName);
 
     $groupDescription[0]["attributes"] = $groupAttributes;
 
@@ -164,6 +204,7 @@ class GrouperGroup extends GrouperLiteAppModel
 
     return $this->grouperAPI->grouperGroupLeaveOrJoin($args);
   }
+
 
   public function ownerGroups($userId) {
     $this->initApi();
@@ -220,6 +261,9 @@ class GrouperGroup extends GrouperLiteAppModel
     $args['conditions']['groupName'] = $groupName;
     $args['conditions']['stemName'] = $stemName;
     $args['conditions']['groupDescription'] = $groupDesc;
+
+    // Reset Session variable holding if User is an owner
+    $this->resetUserOwner();
 
     return $this->grouperAPI->createUpdateGroup($args);
   }

@@ -57,7 +57,7 @@ class GrouperAttribute extends GrouperLiteAppModel
    * @return array Attributes in Grouper for this Group
    * @throws GrouperLiteException
    */
-  public function groupAttributes(string $groupName) {
+  public function getGroupAttributes(string $groupName) {
     $args = array();
     $args['conditions']['groupName'] = $groupName;
 

@@ -16,10 +16,10 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     //Need to find which plugin instance choosing, if more than one from cm_co_grouper_lites
     // table being used in COmanage.
-    $grouperConnData = $this->Session->read('Plugin.Grouper');
-    if ($this->Session->check('Plugin.Grouper.id') && count($grouperConnData) == 5) {
+    $grouperConnData = $this->Session->read('Plugin.Grouper.Api');
+    if ($this->Session->check('Plugin.Grouper.Api.id') && count($grouperConnData) == 5) {
       if (isset($this->passedArgs['glid'])) {
-        if ($this->Session->read('Plugin.Grouper.id') !== $this->passedArgs['glid']) {
+        if ($this->Session->read('Plugin.Grouper.Api.id') !== $this->passedArgs['glid']) {
           $this->setConnection();
         }
       }
@@ -37,15 +37,15 @@ class GrouperGroupsController extends GrouperLiteAppController
    * Adding Grouper Conn info to SESSION for use in Lib/GrouperApiAccess.php
    */
   private function setConnection() {
-    $this->Session->write('Plugin.Grouper.id', $this->passedArgs['glid']);
+    $this->Session->write('Plugin.Grouper.Api.id', $this->passedArgs['glid']);
 
     //Now get the setup Dasboard instance from db for connection info.
     $getConnInfo = new CoGrouperLite();
     $connectionInfo = $getConnInfo->findById($this->passedArgs['glid']);
-    $this->Session->write('Plugin.Grouper.url', $connectionInfo['CoGrouperLite']['connUrl']);
-    $this->Session->write('Plugin.Grouper.version', $connectionInfo['CoGrouperLite']['connVer']);
-    $this->Session->write('Plugin.Grouper.user', $connectionInfo['CoGrouperLite']['connUser']);
-    $this->Session->write('Plugin.Grouper.pass', $connectionInfo['CoGrouperLite']['connPass']);
+    $this->Session->write('Plugin.Grouper.Api.url', $connectionInfo['CoGrouperLite']['connUrl']);
+    $this->Session->write('Plugin.Grouper.Api.version', $connectionInfo['CoGrouperLite']['connVer']);
+    $this->Session->write('Plugin.Grouper.Api.user', $connectionInfo['CoGrouperLite']['connUser']);
+    $this->Session->write('Plugin.Grouper.Api.pass', $connectionInfo['CoGrouperLite']['connPass']);
   }
 
   /**
@@ -78,7 +78,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     } else {
       $this->set('groupergroupsowner', $this->GrouperGroup->ownerGroups($this->userId));
     }
-
+    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
   }
 
   /**
@@ -102,6 +102,8 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->Flash->set("Your Membership Groups cannot be found currently, please try again later.", array('key' => 'error'));
       $this->set('groupergroupmemberships', array());
     }
+    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
+
   }
 
   /**
@@ -130,6 +132,7 @@ class GrouperGroupsController extends GrouperLiteAppController
         $this->set('groupergroupoptin', array());
       }
     }
+    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
   }
 
   //TODO - Need to combine this form with code below for groupCreate
