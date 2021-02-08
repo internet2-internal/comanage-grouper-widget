@@ -56,18 +56,18 @@ class GrouperApiAccess
 
     $this->http = new GrouperHTTPWrapper();
 
-    if (!CakeSession::check('Plugin.Grouper.id')) {
+    if (!CakeSession::check('Plugin.Grouper.Api.id')) {
       CakeLog::write('error', 'GrouperLite API: No Widget record in Session');
       throw new GrouperLiteException("No GrouperLite instance captured");
     }
 
-    $connUrl = CakeSession::read('Plugin.Grouper.url');
-    $connVer = CakeSession::read('Plugin.Grouper.version');
+    $connUrl = CakeSession::read('Plugin.Grouper.Api.url');
+    $connVer = CakeSession::read('Plugin.Grouper.Api.version');
 
     $this->config['fullUrl'] = $connUrl . $this->_urlServlet . $connVer;
 
-    $this->http->setUser(CakeSession::read('Plugin.Grouper.user'));
-    $this->http->setPassword(CakeSession::read('Plugin.Grouper.pass'));
+    $this->http->setUser(CakeSession::read('Plugin.Grouper.Api.user'));
+    $this->http->setPassword(CakeSession::read('Plugin.Grouper.Api.pass'));
   }
 
   /**
