@@ -63,17 +63,19 @@
         </div>
         */ ?>
     </div>
-    <div class="align-self">
-        <?php
-        $createGroupUrl = $this->Html->url(
-            array(
-                'controller' => 'groupergroups',
-                'action' => 'groupcreateform'
-            )
-        );
-        ?>
-        <a href="<?php echo $createGroupUrl; ?>" class="btn btn-link px-3 py-2">
-            <i class="fa fa-plus-circle"></i>&nbsp; <?php echo _txt('pl.grouperlite.nav.create-group'); ?>
-        </a>
-    </div>
+    <?php if ($isuserowner === 'T') { ?>
+        <div class="align-self">
+            <?php
+            $createGroupUrl = $this->Html->url(
+                array(
+                    'controller' => 'groupergroups',
+                    'action' => 'groupcreateform'
+                )
+            );
+            ?>
+            <a href="<?php echo $createGroupUrl; ?>" class="btn btn-link px-3 py-2">
+                <i class="fa fa-plus-circle"></i>&nbsp; <?php echo _txt('pl.grouperlite.nav.create-group'); ?>
+            </a>
+        </div>
+    <?php } ?>
 </nav>

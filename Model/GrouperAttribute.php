@@ -58,6 +58,8 @@ class GrouperAttribute extends GrouperLiteAppModel
    * @throws GrouperLiteException
    */
   public function getGroupAttributes(string $groupName) {
+    $this->initApi();
+
     $args = array();
     $args['conditions']['groupName'] = $groupName;
 

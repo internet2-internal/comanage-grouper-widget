@@ -62,11 +62,14 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   public function groupInfo() {
     $name = urldecode($this->request->query['groupname']);
+
     $details = $this->GrouperGroup->groupDescriptions($name);
 
     $this->set('groupname', $name);
     $this->set('title', _txt('pl.grouperlite.title.groupinfo'));
     $this->set('groupergroupsdetail', $details[0]);
+
+    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
   }
 
   public function groupOwner() {
