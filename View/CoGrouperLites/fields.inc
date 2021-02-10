@@ -204,6 +204,6 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
 
 <div id="grouper-plugin" class="pt-2">
     <div class="d-flex align-items-center">
-        <h2><?php echo $title; ?></h2>
+        <h2><?php echo $params['title']; ?></h2>
     </div>
 </div>
