@@ -14,20 +14,22 @@
         <tbody>
             <?php foreach ($groupergroupmemberships as $group) : ?>
                 <tr>
-                    <td><?php echo $this->Html->link(
+                    <td>
+                        <?php echo $this->Html->link(
                             isset($group['friendlyName']) ? $group['friendlyName'] : "No Name",
                             array(
                                 'controller' => 'groupergroups',
                                 'action' => 'groupinfo',
                                 '?' => array('groupname' => urlencode($group['name']))
                             )
-                        ) ?></td>
+                        ) ?>
+                    </td>
                     <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                     <td>
                         <?php echo $group['optedin'] ? $this->element('GrouperLite.Components/optAction', array(
-                          'member' => $group['optedin'],
-                          'action' => 'leavegroup',
-                          'group' => $group['name']
+                            'member' => $group['optedin'],
+                            'action' => 'leavegroup',
+                            'group' => $group['name']
                         )) : ''; ?>
                     </td>
                 </tr>
