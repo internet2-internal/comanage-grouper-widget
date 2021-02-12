@@ -57,7 +57,7 @@ class GrouperApiAccess
     $this->http = new GrouperHTTPWrapper();
 
     if (!CakeSession::check('Plugin.Grouper.Api.id')) {
-      CakeLog::write('error', 'GrouperLite API: No Widget record in Session');
+      CakeLog::write('error', __METHOD__ . ': No Widget record in Session');
       throw new GrouperLiteException("No GrouperLite instance captured");
     }
 
@@ -110,8 +110,7 @@ class GrouperApiAccess
       }
 
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - getGrouperUser: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
@@ -139,8 +138,7 @@ class GrouperApiAccess
         return $results['WsGetGroupsLiteResult']['wsGroups'];
       }
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - getGrouperMemberOfGroups: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
       throw $e;
     }
 
@@ -170,8 +168,7 @@ class GrouperApiAccess
       $resultResponse = 'WsAddMemberResults';
       $resultGroup = 'wsGroupAssigned';
     } else {
-      CakeLog::write('error',
-        "GrouperLite API - grouperGroupLeaveOrJoin: Option of $groupLeaveOrJoin is not supported");
+      CakeLog::write('error',__METHOD__ .  ": Option of $groupLeaveOrJoin is not supported");
       throw new GrouperLiteException("Receved option of $groupLeaveOrJoin  which is not supported");
     }
 
@@ -187,6 +184,7 @@ class GrouperApiAccess
         )
       )
     );
+
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
     $connectionUrl = "{$this->config['fullUrl']}/groups/{$groupName}/members";
 
@@ -200,8 +198,7 @@ class GrouperApiAccess
         }
       }
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - grouperGroupLeaveOrJoin: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
       throw $e;
     }
 
@@ -228,8 +225,7 @@ class GrouperApiAccess
         return $results['WsGetMembershipsResults']['wsGroups'];
       }
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - getOptinGroups: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
     return array();
@@ -253,8 +249,7 @@ class GrouperApiAccess
         return $results['WsGetMembershipsResults']['wsGroups'];
       }
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - getOwnerGroups: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
       throw $e;
     }
     return array();
@@ -277,8 +272,7 @@ class GrouperApiAccess
         return $results['WsGetMembershipsResults']['wsStems'];
       }
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - getOwnerStems: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
       throw $e;
     }
     return array();
@@ -309,8 +303,7 @@ class GrouperApiAccess
       $fieldName = "stemAdmin";
       $subjectId = $userId;
     } else {
-      CakeLog::write('error',
-        "GrouperLite API - useMembershipUrl: Option of $groupType is not supported");
+      CakeLog::write('error', __METHOD__ .  ": Option of $groupType is not supported");
       throw new GrouperLiteException("Option of $groupType is not supported");
     }
 
@@ -329,14 +322,13 @@ class GrouperApiAccess
     try {
       return $this->http->sendRequest('POST', $connectionUrl, json_encode($groupsToShow));
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - useMembershipUrl: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
       throw $e;
     }
   }
 
   /**
-   * Returns a Distinct Grouper Group with its associated attributes and values
+   * Returns a Distinct Grouper Group with its associated values
    *
    * @param array $queryData Array of conditions for querying
    * @return array Array of attributes for a Group
@@ -356,8 +348,7 @@ class GrouperApiAccess
         return $results['WsGetMembershipsResults']['wsGroups'];
       }
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - getGrouperGroupDescription: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
       throw $e;
     }
     return array();
@@ -414,8 +405,7 @@ class GrouperApiAccess
         }
       }
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - createUpdateGroup: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
       throw $e;
     }
     return false;
@@ -454,8 +444,7 @@ class GrouperApiAccess
         return $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'];
       }
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API - getGroupAttributes: An issue surfaced of ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
       throw $e;
     }
     return array();
