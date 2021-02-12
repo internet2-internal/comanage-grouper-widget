@@ -115,8 +115,7 @@ class GrouperHTTPWrapper extends HttpSocket
     try {
       $results = $this->request($this->_request);
     } catch (Exception $e) {
-      CakeLog::write('error',
-        'GrouperLite API: An error occurred: ' . var_export($e->getMessage(), true));
+      CakeLog::write('error', __METHOD__ .  ': An error occurred: ' . var_export($e->getMessage(), true));
       throw new GrouperLiteException('An error occurred talking to Grouper WS');
     }
     return $this->_verifyResults($results);
@@ -139,15 +138,12 @@ class GrouperHTTPWrapper extends HttpSocket
       $apiSuccess = $resBody[$mainKey]['resultMetadata']['resultCode'];
 
       if ($apiSuccess != 'SUCCESS') {
-        CakeLog::write('error',
-          'GrouperLite: Result Code was not SUCCESS, it was: ' . var_export($apiSuccess, true));
-        CakeLog::write('error',
-          'GrouperLite: Error message: ' . var_export($apiResults->body(), true));
+        CakeLog::write('error', __METHOD__ .  ': Result Code was ' . var_export($apiSuccess, true));
+        CakeLog::write('error', __METHOD__ .  ': Error of ' . var_export($apiResults->body(), true));
         throw new GrouperLiteException('Result from Grouper WS was' . var_export($apiSuccess, true));
       }
     } else {
-      CakeLog::write('error',
-        'GrouperLite Verify: Error message = ' . var_export($apiResults->body(), true));
+      CakeLog::write('error', __METHOD__ .  ': Verify error of ' . var_export($apiResults->body(), true));
       throw new GrouperLiteException('An error occurred while talking to Grouper WS');
     }
     return $resBody;

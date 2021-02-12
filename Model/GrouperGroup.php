@@ -88,7 +88,7 @@ class GrouperGroup extends GrouperLiteAppModel
       return 'F';
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - isUserOwner: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
@@ -139,7 +139,7 @@ class GrouperGroup extends GrouperLiteAppModel
       return $this->getFriendlyName($memberOfGroups);
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - filteredMemberOfGroups: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
@@ -161,7 +161,7 @@ class GrouperGroup extends GrouperLiteAppModel
       return $this->grouperAPI->getGrouperMemberOfGroups($args);
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - memberOfGroups: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
@@ -181,15 +181,17 @@ class GrouperGroup extends GrouperLiteAppModel
       $args['conditions']['groupName'] = $groupName;
 
       $groupDescription = $this->grouperAPI->getGrouperGroupDescription($args);
+      $groupInfo = $this->getFriendlyName($groupDescription);
+
       //make call to get attributes for group
       $grouperAtt = new GrouperAttribute();
       $groupAttributes = $grouperAtt->getGroupAttributes($groupName);
 
-      $groupDescription[0]["attributes"] = $groupAttributes;
-      return $groupDescription;
+      $groupInfo[0]["attributes"] = $groupAttributes;
+      return $groupInfo;
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - groupDescriptions: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
@@ -216,7 +218,7 @@ class GrouperGroup extends GrouperLiteAppModel
       return $this->grouperAPI->grouperGroupLeaveOrJoin($args);
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - leaveGroup: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
@@ -242,7 +244,7 @@ class GrouperGroup extends GrouperLiteAppModel
       return $this->grouperAPI->grouperGroupLeaveOrJoin($args);
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - joinGroup: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
@@ -263,12 +265,10 @@ class GrouperGroup extends GrouperLiteAppModel
       $args['conditions']['userId'] = $userId;
 
       $ownGroups = $this->grouperAPI->getOwnerGroups($args);
-      $ownerGroups = $this->getFriendlyName($ownGroups);
-
-      return $ownerGroups;
+      return $this->getFriendlyName($ownGroups);
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - ownerGroups: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
@@ -306,7 +306,7 @@ class GrouperGroup extends GrouperLiteAppModel
       return $this->getFriendlyName($joinOrLeave);
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - optinGroups: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
@@ -339,7 +339,7 @@ class GrouperGroup extends GrouperLiteAppModel
       return $this->grouperAPI->createUpdateGroup($args);
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - createGroup: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
@@ -361,7 +361,7 @@ class GrouperGroup extends GrouperLiteAppModel
       return $this->grouperAPI->getOwnerStems($args);
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - getOwnerStems: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
@@ -405,7 +405,7 @@ class GrouperGroup extends GrouperLiteAppModel
       return $returnResults;
 
     } catch (Exception $e) {
-      CakeLog::write('error', 'GrouperLite Model - getSearchedGroups: An error occurred');
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
   }
