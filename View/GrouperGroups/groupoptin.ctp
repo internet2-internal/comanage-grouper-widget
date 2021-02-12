@@ -1,4 +1,3 @@
-
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.groups-can-join')); ?>
 <?php echo $this->element('GrouperLite.Components/navigation', array('active' => 'groupoptin')); ?>
@@ -13,26 +12,25 @@
             </tr>
         </thead>
         <tbody>
-        <?php foreach ($groupergroupoptin as $group): ?>
-            <tr>
-                <td><?php echo $this->Html->link(
-                    isset($group['friendlyName']) ? $group['friendlyName'] : "No Name",
-                    array(
-                        'controller' => 'groupergroups',
-                        'action' => 'groupinfo',
-                        '?' => array('groupname' => urlencode($group['name']))
-                    )
-                ) ?></td>
-                <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
-                <td>
-                    <?php echo $this->element('GrouperLite.Components/optAction', array(
-                        'member' => $group['member'],
-                        'action' => 'joingroup',
-                        'group' => $group['name']
-                    )); ?>
-                </td>
-            </tr>
-        <?php endforeach; ?>
+            <?php foreach ($groupergroupoptin as $group) : ?>
+                <tr>
+                    <td><a href="<?php echo $this->Html->url(
+                                        array(
+                                            'controller' => 'groupergroups',
+                                            'action' => 'groupinfo',
+                                            '?' => array('groupname' => urlencode($group['name']))
+                                        )
+                                    ) ?>" title="<?php echo $group['name']; ?>"><?php echo isset($group['friendlyName']) ? $group['friendlyName'] : "No Name"; ?></a></td>
+                    <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                    <td>
+                        <?php echo $this->element('GrouperLite.Components/optAction', array(
+                            'member' => $group['member'],
+                            'action' => 'joingroup',
+                            'group' => $group['name']
+                        )); ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>

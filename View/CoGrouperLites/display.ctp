@@ -37,7 +37,7 @@ $divid = $vv_config['CoGrouperLite']['co_dashboard_widget_id'];
 <div class="container-fluid p-0">
     <div class="row no-gutters">
         <div class="col-12 col-lg-8 col-xl-6">
-            <div class="card">
+            <div class="border rounded">
                 <div class="row no-gutters">
                     <div class="col-xs-5 col-md-5">
                         <div class="p-4 h-100 d-flex flex-md-column justify-content-center flex-row align-items-center">
@@ -45,7 +45,7 @@ $divid = $vv_config['CoGrouperLite']['co_dashboard_widget_id'];
                         </div>
                     </div>
                     <div class="col-xs-7 col-md-7">
-                        <div class="card-body d-flex flex-column">
+                        <div class="p-4 h-100 d-flex flex-column justify-content-center">
                             <a class="btn btn-primary" href="<?php print $this->Html->url(
                                                                     array(
                                                                         'plugin' => "grouper_lite",
