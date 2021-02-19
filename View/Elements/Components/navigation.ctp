@@ -36,7 +36,6 @@
             )
             ?>
         </div>
-        <?php /*
         <div class="nav-item">
             <?php
             print $this->Html->link(
@@ -61,7 +60,6 @@
             )
             ?>
         </div>
-        */ ?>
     </div>
     <?php if ($isuserowner === 'T') { ?>
         <div class="align-self">

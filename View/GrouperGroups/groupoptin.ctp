@@ -33,4 +33,5 @@
             <?php endforeach; ?>
         </tbody>
     </table>
+    <?php echo $this->Paginator->numbers(array('first' => 1, 'last' => 1)); ?>
 </div>
