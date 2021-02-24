@@ -1,17 +1,17 @@
 <script type="text/javascript">
     $(function() {
         var collapse = $(".collapse"),
-            btn btn-grouper = $(".adv-search-link"),
+            btn = $(".adv-search-link"),
             open = false;
 
-        btn btn-grouper.addClass("active");
+        btn.addClass("active");
         collapse.hide();
-        btn btn-grouper.click(function(ev) {
+        btn.click(function(ev) {
             ev.preventDefault();
             open = !open;
             collapse.slideToggle();
-            btn btn-grouper.toggleClass('active');
-            btn btn-grouper.find('.fa').toggleClass('fa-caret-down').toggleClass('fa-caret-up');
+            btn.toggleClass('active');
+            btn.find('.fa').toggleClass('fa-caret-down').toggleClass('fa-caret-up');
         });
     });
 </script>
