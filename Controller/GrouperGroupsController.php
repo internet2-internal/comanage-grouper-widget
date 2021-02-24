@@ -36,9 +36,19 @@ App::uses('CoGrouperLite', 'GrouperLite.Model/');
 class GrouperGroupsController extends GrouperLiteAppController
 {
   public $helpers = array('Html', 'Form', 'Flash');
-  public $components = array('Flash');
+  public $components = array('Flash', 'Paginator');
 
   public $name = 'GrouperGroups';
+
+  //Unfortunately we cannot go below 20 since that is the default and if change to below 20 will not show
+  //page navigation unless change record count and go back to lower number on Display record selection!!  Sucks!
+  public $paginate = array(
+    //Default records per page.
+    'limit' => 20,
+    'maxlimit' => 60,
+    'page' => 1
+  );
+
 
   /**
    * Overrides parent beforeFilter to verify that Session contains the correct API settings.
@@ -121,12 +131,25 @@ class GrouperGroupsController extends GrouperLiteAppController
   public function groupOwner() {
     $this->set('title', _txt('pl.grouperlite.title.groupowner'));
 
+    //Set initial settings for pagination
+    $scope = [
+      'userId' => $this->userId,
+      'page' => ($this->passedArgs['page'] ? $this->passedArgs['page']: $this->paginate['page']),
+      'limit' => ($this->passedArgs['limit'] ? $this->passedArgs['limit']: $this->paginate['limit']),
+    ];
+
     if (isset($this->request->data['search'])) {
       $searchCriteria = urldecode($this->request->data['search']);
       $this->set('searchcriteria', $searchCriteria);
 
       try {
-        $this->set('groupergroupsowner', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupOwner'));
+        //Add settings for search Owned Groups
+        $scope['method'] = 'getSearchedGroups';
+        $scope['searchcriteria'] = $searchCriteria;
+        $scope['searchpage'] = 'ownerGroups';
+
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
+        $this->set('groupergroupsowner', $data);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
@@ -137,7 +160,11 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
     } else {
       try {
-        $this->set('groupergroupsowner', $this->GrouperGroup->ownerGroups($this->userId));
+        $scope['method'] = 'ownerGroups';
+
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
+        $this->set('groupergroupsowner', $data);
+
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
 
@@ -158,12 +185,25 @@ class GrouperGroupsController extends GrouperLiteAppController
   public function groupMember() {
     $this->set('title', _txt('pl.grouperlite.title.groupmember'));
 
+    //Set initial settings for pagination
+    $scope = [
+      'userId' => $this->userId,
+      'page' => ($this->passedArgs['page'] ? $this->passedArgs['page']: $this->paginate['page']),
+      'limit' => ($this->passedArgs['limit'] ? $this->passedArgs['limit']: $this->paginate['limit']),
+    ];
+
     if (isset($this->request->data['search'])) {
       $searchCriteria = urldecode($this->request->data['search']);
       $this->set('searchcriteria', $searchCriteria);
 
       try {
-        $this->set('groupergroupmemberships', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupMember'));
+        //Add settings for search Member Groups
+        $scope['method'] = 'getSearchedGroups';
+        $scope['searchcriteria'] = $searchCriteria;
+        $scope['searchpage'] = 'filteredMemberOfGroups';
+
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
+        $this->set('groupergroupmemberships', $data);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
@@ -174,7 +214,11 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
     } else {
       try {
-        $this->set('groupergroupmemberships', $this->GrouperGroup->filteredMemberOfGroups($this->userId));
+        //Add setting for Group Membership
+        $scope['method'] = 'filteredMemberOfGroups';
+
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
+        $this->set('groupergroupmemberships', $data);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -193,12 +237,25 @@ class GrouperGroupsController extends GrouperLiteAppController
   public function groupOptin() {
     $this->set('title', _txt('pl.grouperlite.title.groupoptin'));
 
+    //Set initial settings for pagination
+    $scope = [
+      'userId' => $this->userId,
+      'page' => ($this->passedArgs['page'] ? $this->passedArgs['page']: $this->paginate['page']),
+      'limit' => ($this->passedArgs['limit'] ? $this->passedArgs['limit']: $this->paginate['limit']),
+    ];
+
     if (isset($this->request->data['search'])) {
       $searchCriteria = urldecode($this->request->data['search']);
       $this->set('searchcriteria', $searchCriteria);
 
       try {
-        $this->set('groupergroupoptin', $this->GrouperGroup->getSearchedGroups($this->userId, $searchCriteria, 'groupOptin'));
+        //Add settings for search Optin's
+        $scope['method'] = 'getSearchedGroups';
+        $scope['searchcriteria'] = $searchCriteria;
+        $scope['searchpage'] = 'optinGroups';
+
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
+        $this->set('groupergroupoptin', $data);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . 'Search: ' . var_export($e->getMessage(), true));
@@ -209,7 +266,11 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
     } else {
       try {
-        $this->set('groupergroupoptin', $this->GrouperGroup->optinGroups($this->userId));
+        //Add settings for optinGroups
+        $scope['method'] = 'optinGroups';
+
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
+        $this->set('groupergroupoptin', $data);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
