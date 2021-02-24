@@ -62,7 +62,7 @@ class GrouperAttribute extends GrouperLiteAppModel
 
     try {
       $args = array();
-      $args['conditions']['groupName'] = $groupName;
+      $args['groupName'] = $groupName;
 
       return $this->grouperAPI->getGroupAttributes($args);
 

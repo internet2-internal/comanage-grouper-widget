@@ -42,29 +42,17 @@ class GrouperGroup extends GrouperLiteAppModel
   /** @var GrouperApiAccess $grouperAPI */
   public $grouperAPI = null;
 
-  /**
-   * Used to instantiate API class
-   *
-   * Tried to use the constructor for GrouperGroup to set this but it was triggering the GrouperAPIAccess class
-   * to instantiate before the Controller was able populate the connection settings from the DB into the Session,
-   * so error was being thrown.
-   * Now will call this before each function call to verify set.
-   */
-  private function initApi() {
-    if ($this->grouperAPI == null) {
-      $this->grouperAPI = new GrouperApiAccess();
-    }
-  }
+  private $totalRecords = 0;
 
   /**
    * Verifies if user is an owner/admin of a group and then stores results in Session.
    * Session variable is reset on Group Creation and Group Deletion
    *
-   * @see GrouperGroup::resetUserOwner()
-   *
    * @param string $userId Id of User
    * @return String T or F
    * @throws GrouperLiteException
+   *
+   * @see GrouperGroup::resetUserOwner()
    *
    */
   public function isUserOwner(string $userId) {
@@ -76,7 +64,7 @@ class GrouperGroup extends GrouperLiteAppModel
 
     try {
       $args = array();
-      $args['conditions']['userId'] = $userId;
+      $args['userId'] = $userId;
 
       $ownGroups = $this->grouperAPI->getOwnerGroups($args);
 
@@ -94,14 +82,16 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
-   * Private function used to reset the IsUserOwner Session variable,
-   * that maintains the status of a user being an owner/admin of a group
+   * Used to instantiate API class
    *
-   * @see GrouperGroup::isUserOwner()
+   * Tried to use the constructor for GrouperGroup to set this but it was triggering the GrouperAPIAccess class
+   * to instantiate before the Controller was able populate the connection settings from the DB into the Session,
+   * so error was being thrown.
+   * Now will call this before each function call to verify set.
    */
-  private function resetUserOwner() {
-    if (CakeSession::check('Plugin.Grouper.isUserOwner')) {
-      CakeSession::delete('Plugin.Grouper.isUserOwner');
+  private function initApi() {
+    if ($this->grouperAPI == null) {
+      $this->grouperAPI = new GrouperApiAccess();
     }
   }
 
@@ -109,24 +99,22 @@ class GrouperGroup extends GrouperLiteAppModel
    * Return all Groups that a User belongs to in Grouper.
    * Will also add Optin Groups and flag them as joined so can display Optout option in UI.
    *
-   * @param string $userId Id of User
+   * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Records of Groups from Grouper that the User belongs to
    * @throws GrouperLiteException
    *
    */
-  public function filteredMemberOfGroups(string $userId) {
+  public function filteredMemberOfGroups(array $conditions) {
     $this->initApi();
 
     try {
-      $memberOfGroups = $this->memberOfGroups($userId);
+      $memberOfGroups = $this->memberOfGroups($conditions);
 
-      $args = array();
-      $args['conditions']['userId'] = $userId;
       // Determine which groups can be left by user, if want.
-      $optInGroups = $this->grouperAPI->getOptinGroups($args);
+      $optInGroups = $this->grouperAPI->getOptinGroups($conditions);
 
-      foreach($memberOfGroups as &$memberOfGroup) {
-        foreach($optInGroups as $key => $value) {
+      foreach ($memberOfGroups as &$memberOfGroup) {
+        foreach ($optInGroups as $key => $value) {
           if ($value['name'] == $memberOfGroup['name']) {
             //Match!
             $memberOfGroup['optedin'] = true;
@@ -136,6 +124,7 @@ class GrouperGroup extends GrouperLiteAppModel
           }
         }
       }
+
       return $this->getFriendlyName($memberOfGroups);
 
     } catch (Exception $e) {
@@ -147,23 +136,63 @@ class GrouperGroup extends GrouperLiteAppModel
   /**
    * Internal process used by other functions to fetch Groups the User is a member of
    *
-   * @param string $userId Id of User
+   * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Records of Groups from Grouper that the User belongs to
    * @throws GrouperLiteException
    *
    */
-  private function memberOfGroups(string $userId) {
+  private function memberOfGroups(array $conditions) {
 
     try {
-      $args = array();
-      $args['conditions']['userId'] = $userId;
-
-      return $this->grouperAPI->getGrouperMemberOfGroups($args);
+      return $this->grouperAPI->getGrouperMemberOfGroups($conditions);
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+  }
+
+  /**
+   * Determine if result set contains friendly name, if so add as a new attribute in result set
+   *
+   * @param array $groups Current result set of Groups
+   * @return array Same result set with added param for friendly name
+   *
+   */
+  private function getFriendlyName(array $groups) {
+
+    //NOT fetching attributes now, just using name display name as friendly name, if different from name field
+    foreach ($groups as &$group) {
+      //$group['friendlyName'] = $group['displayName'];
+      $nameSections = explode(':', $group['name']);
+      $friendlySections = explode(':', $group['displayName']);
+      $numberNameSections = count($nameSections);
+      for ($x = 0; $x < $numberNameSections; $x++) {
+        if ($nameSections[$x] == $friendlySections[$x]) {
+          unset($friendlySections[$x]);
+        }
+      }
+      $group['friendlyName'] = implode(':', $friendlySections);
+      if (strlen($group['friendlyName']) == 0) {
+        $group['friendlyName'] = $group['name'];
+      }
+    }
+
+    return $groups;
+
+    /* Old Process, keeping in case changes back!
+    foreach ($groups as &$group) {
+      $group['friendlyName'] = $group['displayName'];
+      $attributes = $this->grouperAPI->getGroupAttributes(array('conditions' => array('groupName' => $group['displayName'])));
+      foreach ($attributes as $attribute) {
+        if ($attribute['attributeDefNameName'] == $this->friendly) {
+          if (isset($attribute['wsAttributeAssignValues']['valueSystem'])) {
+            $group['friendlyName'] = $attribute['wsAttributeAssignValues']['valueSystem'];
+          }
+          break;
+        }
+      }
+    }*/
   }
 
   /**
@@ -178,7 +207,7 @@ class GrouperGroup extends GrouperLiteAppModel
 
     try {
       $args = array();
-      $args['conditions']['groupName'] = $groupName;
+      $args['groupName'] = $groupName;
 
       $groupDescription = $this->grouperAPI->getGrouperGroupDescription($args);
       $groupInfo = $this->getFriendlyName($groupDescription);
@@ -211,9 +240,9 @@ class GrouperGroup extends GrouperLiteAppModel
 
     try {
       $args = array();
-      $args['conditions']['LeaveJoin'] = 'Leave';
-      $args['conditions']['userId'] = $userId;
-      $args['conditions']['groupName'] = $groupName;
+      $args['LeaveJoin'] = 'Leave';
+      $args['userId'] = $userId;
+      $args['groupName'] = $groupName;
 
       return $this->grouperAPI->grouperGroupLeaveOrJoin($args);
 
@@ -237,9 +266,9 @@ class GrouperGroup extends GrouperLiteAppModel
 
     try {
       $args = array();
-      $args['conditions']['LeaveJoin'] = 'Join';
-      $args['conditions']['userId'] = $userId;
-      $args['conditions']['groupName'] = $groupName;
+      $args['LeaveJoin'] = 'Join';
+      $args['userId'] = $userId;
+      $args['groupName'] = $groupName;
 
       return $this->grouperAPI->grouperGroupLeaveOrJoin($args);
 
@@ -252,19 +281,17 @@ class GrouperGroup extends GrouperLiteAppModel
   /**
    * Return all Grouper Groups that the User has a role of owner/admin
    *
-   * @param string $userId
+   * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array
    * @throws GrouperLiteException
    *
    */
-  public function ownerGroups(string $userId) {
+  public function ownerGroups(array $conditions) {
     $this->initApi();
 
     try {
-      $args = array();
-      $args['conditions']['userId'] = $userId;
+      $ownGroups = $this->grouperAPI->getOwnerGroups($conditions);
 
-      $ownGroups = $this->grouperAPI->getOwnerGroups($args);
       return $this->getFriendlyName($ownGroups);
 
     } catch (Exception $e) {
@@ -278,31 +305,30 @@ class GrouperGroup extends GrouperLiteAppModel
    * Get all Groups with Optin attribute set and display ones User can join.
    * Will Match up with Groups User is already a member of to determine which Optin groups to not display
    *
-   * @param string $userId Id of user
+   * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Listing of Optin groups available in Grouper
    * @throws GrouperLiteException Captured in Controller
    */
-  public function optinGroups(string $userId) {
+  public function optinGroups(array $conditions) {
     $this->initApi();
 
     try {
-      $args = array();
-      $args['conditions']['userId'] = $userId;
-
-      $joinOrLeave = $this->grouperAPI->getOptinGroups($args);
-      $userGroups = $this->memberOfGroups($userId);
+      $joinOrLeave = $this->grouperAPI->getOptinGroups($conditions);
+      $userGroups = $this->memberOfGroups($conditions);
 
       //See if Optin group match any of the groups user already belongs to.
       foreach ($joinOrLeave as $key => $value) {
         foreach ($userGroups as $userGroup) {
           if ($value['name'] == $userGroup['name']) {
             //Match!!
-            //Removing as already a member of.
+            //Removing from array since already a member of.
             unset($joinOrLeave[$key]);
             break;
           }
         }
       }
+      //$finalSet = $this->paginateRecords($joinOrLeave, $conditions);
+
       return $this->getFriendlyName($joinOrLeave);
 
     } catch (Exception $e) {
@@ -327,11 +353,11 @@ class GrouperGroup extends GrouperLiteAppModel
 
     try {
       $args = array();
-      $args['conditions']['groupType'] = 'Optins';
-      $args['conditions']['userId'] = $userId;
-      $args['conditions']['groupName'] = $groupName;
-      $args['conditions']['stemName'] = $stemName;
-      $args['conditions']['groupDescription'] = $groupDesc;
+      $args['groupType'] = 'Optins';
+      $args['userId'] = $userId;
+      $args['groupName'] = $groupName;
+      $args['stemName'] = $stemName;
+      $args['groupDescription'] = $groupDesc;
 
       // Reset Session variable that shows if User is an owner or not
       $this->resetUserOwner();
@@ -341,6 +367,18 @@ class GrouperGroup extends GrouperLiteAppModel
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
+    }
+  }
+
+  /**
+   * Private function used to reset the IsUserOwner Session variable,
+   * that maintains the status of a user being an owner/admin of a group
+   *
+   * @see GrouperGroup::isUserOwner()
+   */
+  private function resetUserOwner() {
+    if (CakeSession::check('Plugin.Grouper.isUserOwner')) {
+      CakeSession::delete('Plugin.Grouper.isUserOwner');
     }
   }
 
@@ -356,7 +394,7 @@ class GrouperGroup extends GrouperLiteAppModel
 
     try {
       $args = array();
-      $args['conditions']['userId'] = $userId;
+      $args['userId'] = $userId;
 
       return $this->grouperAPI->getOwnerStems($args);
 
@@ -372,30 +410,22 @@ class GrouperGroup extends GrouperLiteAppModel
    * functionality.  This is due to the fact that the grouperName is autogenerated and this app needs to search
    * attributes which the Grouper WS does not do.
    *
-   * @param string $userId Id of User
-   * @param string $searchCriteria Search term entered by user
-   * @param string $page Page where search was executed, so can search correct criteria
+   * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Records that meet search criteria
-   * @throws GrouperLiteException Captured in Controller
+   * @throws Exception Captured in Controller
    */
-  public function getSearchedGroups(string $userId, string $searchCriteria, string $page) {
+  public function getSearchedGroups(array $conditions) {
     $this->initApi();
 
     try {
-      // Current list of views that search can be executed from
-      if($page == 'groupOptin') {
-        $pageResults = $this->optinGroups($userId);
-      } elseif ($page == 'groupOwner') {
-        $pageResults = $this->ownerGroups($userId);
-      } elseif ($page == 'groupMember') {
-        $pageResults = $this->filteredMemberOfGroups($userId);
-      } else {
-        $pageResults = array();
-      }
+      //Breakout page where search was called and forward to appropriate method for processing
+      $page = $conditions['searchpage'];
+      $pageResults = $this->$page($conditions);
 
       $returnResults = array();
+      $searchCriteria = $conditions['searchcriteria'];
 
-      foreach($pageResults as $result) {
+      foreach ($pageResults as $result) {
         $match = preg_grep("/$searchCriteria/i", $result);
         if (!empty($match)) {
           $returnResults[] = $result;
@@ -411,46 +441,60 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
-   * Determine if result set contains friendly name, if so add as a new attribute in result set
+   * Method needed to support Pagination
+   * Adjusted to fit the data source being the Grouper API vs DB calls
    *
-   * @param array $groups Current result set of Groups
-   * @return array Same result set with added param for friendly name
+   * @param $conditions Listing of conditions for display of records with pagination
+   * @return array Records requested by user with pagination support
    *
    */
-  private function getFriendlyName(array $groups) {
+  public function paginate($conditions) {
 
-    //NOT fetching attributes now, just using name display name as friendly name, if different from name field
-    foreach ($groups as &$group) {
-      //$group['friendlyName'] = $group['displayName'];
-      $nameSections = explode(':', $group['name']);
-      $friendlySections = explode(':', $group['displayName']);
-      $numberNameSections = count($nameSections);
-      for($x = 0; $x < $numberNameSections; $x++){
-        if ($nameSections[$x] == $friendlySections[$x]) {
-          unset($friendlySections[$x]);
-        }
-      }
-      $group['friendlyName'] = implode(':', $friendlySections);
-      if(strlen($group['friendlyName']) == 0 ){
-        $group['friendlyName'] = $group['name'];
-      }
-    }
+    //Pull out the method that should be run.
+    $method = $conditions['method'];
 
-    return $groups;
+    $resultSet = $this->$method($conditions);
 
-    /* Old Process, keeping in case changes back!
-    foreach ($groups as &$group) {
-      $group['friendlyName'] = $group['displayName'];
-      $attributes = $this->grouperAPI->getGroupAttributes(array('conditions' => array('groupName' => $group['displayName'])));
-      foreach ($attributes as $attribute) {
-        if ($attribute['attributeDefNameName'] == $this->friendly) {
-          if (isset($attribute['wsAttributeAssignValues']['valueSystem'])) {
-            $group['friendlyName'] = $attribute['wsAttributeAssignValues']['valueSystem'];
-          }
-          break;
-        }
-      }
-    }*/
+    return $this->paginateRecords($resultSet, $conditions);
   }
 
+  /**
+   * Parses returned records to display only requested records for pagination.
+   *
+   * @param array $recSet All Grouper Records associated to User's request
+   * @param array $conditions Listing of conditions for display of records with pagination
+   * @return array Records requested by user with pagination support
+   *
+   */
+  private function paginateRecords(array $recSet, array $conditions) {
+
+    //set for pagination record count
+    $this->totalRecords = count($recSet);
+
+    //Now slice recordset to return correct set of records.
+    $page = $conditions['page'] - 1;
+    $limit = $conditions['limit'];
+    if ($page == 0) {
+      $start = 0;
+    } else {
+      $start = $page * $limit;
+    }
+    $end = $start + $limit;
+
+    return array_slice($recSet, $start, $end);
+  }
+
+  /**
+   * Needed method to support Cake's pagination in the views
+   *
+   * @param null $conditions Listing of conditions for display of records with pagination
+   * @param int $recursive
+   * @param array $extra
+   * @return int Total number of Grouper Records returned by Grouper API call
+   *
+   */
+  public function paginateCount($conditions = null, $recursive = 0,
+                                $extra = array()) {
+    return $this->totalRecords;
+  }
 }

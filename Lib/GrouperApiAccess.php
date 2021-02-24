@@ -80,7 +80,7 @@ class GrouperApiAccess
    */
   public function getGrouperUser(array $queryData) {
 
-    $userId = $queryData['conditions']['userId'];
+    $userId = $queryData['userId'];
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
 
     // Create attributes want returned from call to Grouper WS
@@ -127,7 +127,7 @@ class GrouperApiAccess
   public function getGrouperMemberOfGroups(array $queryData) {
 
     //Build request logic
-    $userId = $queryData['conditions']['userId'];
+    $userId = $queryData['userId'];
     $connectionUrl = "{$this->config['fullUrl']}/subjects/{$userId}/groups";
 
     try {
@@ -154,9 +154,9 @@ class GrouperApiAccess
    */
   public function grouperGroupLeaveOrJoin(array $queryData) {
 
-    $groupName = $queryData['conditions']['groupName'];
-    $userId = $queryData['conditions']['userId'];
-    $groupLeaveOrJoin = $queryData['conditions']['LeaveJoin'];
+    $groupName = $queryData['groupName'];
+    $userId = $queryData['userId'];
+    $groupLeaveOrJoin = $queryData['LeaveJoin'];
     $groupName = urlencode($groupName);
 
     if ($groupLeaveOrJoin == "Leave") {
@@ -216,7 +216,7 @@ class GrouperApiAccess
    *
    */
   public function getOptinGroups(array $queryData) {
-    $queryData['conditions']['groupType'] = 'Optins';
+    $queryData['groupType'] = 'Optins';
 
     try {
       $results = $this->useMembershipUrl($queryData);
@@ -240,7 +240,7 @@ class GrouperApiAccess
    *
    */
   public function getOwnerGroups(array $queryData) {
-    $queryData['conditions']['groupType'] = 'Owner';
+    $queryData['groupType'] = 'Owner';
 
     try {
       $results = $this->useMembershipUrl($queryData);
@@ -263,7 +263,7 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    */
   public function getOwnerStems(array $queryData) {
-    $queryData['conditions']['groupType'] = 'StemOwner';
+    $queryData['groupType'] = 'StemOwner';
 
     try {
       $results = $this->useMembershipUrl($queryData);
@@ -290,8 +290,8 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    */
   private function useMembershipUrl(array $queryData) {
-    $groupType = $queryData['conditions']['groupType'];
-    $userId = $queryData['conditions']['userId'];
+    $groupType = $queryData['groupType'];
+    $userId = $queryData['userId'];
 
     if ($groupType == 'Optins') {
       $fieldName = "optins";
@@ -335,7 +335,7 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    */
   public function getGrouperGroupDescription(array $queryData) {
-    $groupName = $queryData['conditions']['groupName'];
+    $groupName = $queryData['groupName'];
 
     //Build request logic
     $groupName = urlencode($groupName);
@@ -367,10 +367,10 @@ class GrouperApiAccess
     //TODO - Need to add checking for missing ':'
     //Currently only supporting create group, need to test if update a group will work!
 
-    $groupName = $queryData['conditions']['groupName'];
-    $stemName = $queryData['conditions']['stemName'];
-    $userId = $queryData['conditions']['userId'];
-    $groupDescription = $queryData['conditions']['groupDescription'];
+    $groupName = $queryData['groupName'];
+    $stemName = $queryData['stemName'];
+    $userId = $queryData['userId'];
+    $groupDescription = $queryData['groupDescription'];
 
     $newGroupToSave = $stemName . $groupName;
 
@@ -420,7 +420,7 @@ class GrouperApiAccess
    */
   public function getGroupAttributes(array $queryData) {
     // Need to pass in the full stem path, so thing like sandbox:app:sympa are good!
-    $groupName = $queryData['conditions']['groupName'];
+    $groupName = $queryData['groupName'];
 
     //Build request logic
     $stemToFind = array(

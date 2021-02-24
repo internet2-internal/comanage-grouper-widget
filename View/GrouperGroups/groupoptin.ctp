@@ -32,6 +32,12 @@
                 </tr>
             <?php endforeach; ?>
         </tbody>
+        <tfoot>
+        <tr>
+            <th colspan="5">
+              <?php print $this->element("pagination"); ?>
+            </th>
+        </tr>
+        </tfoot>
     </table>
-    <?php echo $this->Paginator->numbers(array('first' => 1, 'last' => 1)); ?>
 </div>
