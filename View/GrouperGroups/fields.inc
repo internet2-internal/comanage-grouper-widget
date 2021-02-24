@@ -71,7 +71,7 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
             list.html(subscribers.map(function(s) {
 
                 var button = [
-                    '<button class="btn btn-text btn-icon ml-2 typeahead-remove" type="button" data-subscriber="' + s.email + '">',
+                    '<button class="btn btn-grouper btn btn-grouper-text btn btn-grouper-icon ml-2 typeahead-remove" type="button" data-subscriber="' + s.email + '">',
                     '<span class="sr-only">',
                     '<?php echo _txt('pl.grouperlite.action.remove') ?>',
                     '</span>',
@@ -203,7 +203,7 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
         <div class="col-sm-9 offset-sm-3">
             <?php echo $this->Form->button(_txt('pl.grouperlite.form.group.action.save'), array(
                 'type' => 'submit',
-                'class' => 'btn btn-primary btn-lg btn-raised'
+                'class' => 'btn btn-grouper btn-primary btn-lg btn-raised'
             )); ?>
         </div>
     </div>

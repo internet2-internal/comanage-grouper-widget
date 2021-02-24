@@ -12,7 +12,7 @@ $attrUrlBase = $baseUrl.$path.$attrOperation;
     <div class="border-bottom py-4 mb-4 d-flex justify-content-between">
         <h2><strong>Group: </strong><?php echo $groupergroupsdetail['displayName']; ?></h2>
         <div>
-            <a href="<?php echo $groupUrlBase.$groupergroupsdetail['uuid']; ?>" class="btn btn-primary btn-raised" target="_blank" role="button">
+            <a href="<?php echo $groupUrlBase.$groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn btn-primary btn btn-raised" target="_blank" role="button">
                 View Group in Grouper &nbsp;
                 <i class="fa fa-external-link"></i>
             </a>
@@ -81,7 +81,7 @@ $attrUrlBase = $baseUrl.$path.$attrOperation;
                                 <td><a href="/"><?php echo $attr['displayName']; ?></a></td>
                                 <td><?php echo $attr['description'] ?></td>
                                 <td>
-                                    <a href="<?php echo $attrUrlBase.$attr['uuid']; ?>" class="btn btn-primary btn-raised btn-block" target="_blank" role="button">
+                                    <a href="<?php echo $attrUrlBase.$attr['uuid']; ?>" class="btn btn-grouper btn btn-primary btn btn-raised btn btn-block" target="_blank" role="button">
                                         View <i class="fa fa-external-link"></i>
                                     </a>
                                 </td>

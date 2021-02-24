@@ -1,6 +1,6 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
-<?php echo $this->element('GrouperLite.Components/navigation', array('active' => 'groupmember')); ?>
+<?php echo $this->element('GrouperLite.Components/navigation-groups', array('active' => 'groupmember')); ?>
 <?php echo $this->element('GrouperLite.Components/search', array('active' => 'groupmember')); ?>
 <div class="">
     <table class="table table-striped w-100">
@@ -8,7 +8,7 @@
             <tr>
                 <th class="group name"><?php echo _txt('pl.grouperlite.table.name'); ?></th>
                 <th class="group description"><?php echo _txt('pl.grouperlite.table.description'); ?></th>
-                <th class="group action"><?php echo _txt('pl.grouperlite.table.action'); ?></th>
+                <th class="group action text-center"><?php echo _txt('pl.grouperlite.table.action'); ?></th>
             </tr>
         </thead>
         <tbody>

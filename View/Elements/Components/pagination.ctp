@@ -6,7 +6,7 @@
             <option>100</option>
         </select>
         records
-        <button className="btn btn-light btn-sm ml-2">Go</button>
+        <button className="btn btn-grouper btn btn-light btn btn-sm ml-2">Go</button>
     </div>
     <div>
         Page 1 of 1, Viewing 1-23 of 23

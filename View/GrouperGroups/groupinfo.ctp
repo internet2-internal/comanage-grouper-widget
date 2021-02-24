@@ -16,9 +16,9 @@ $isuserowner = 'T';
         <h2><strong>Group: </strong><?php echo $groupergroupsdetail['friendlyName']; ?></h2>
         <div class="d-flex align-items-center">
             <?php if ($isuserowner === 'T') { ?>
-                <button class="btn btn-primary mr-2" data-toggle="modal" data-target="#subscribers">View Subscribers <i class="fa fa-group"></i></button>
+                <button class="btn btn-grouper btn btn-primary mr-2" data-toggle="modal" data-target="#subscribers">View Subscribers <i class="fa fa-group"></i></button>
             <?php } ?>
-            <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-success mt-0" target="_blank" role="button">
+            <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn btn-success mt-0" target="_blank" role="button">
                 View in Grouper &nbsp;
                 <i class="fa fa-external-link"></i>
             </a>
@@ -29,7 +29,7 @@ $isuserowner = 'T';
             <div class="d-flex align-items-center mb-3">
                 <h3 class="mb-1">Group Properties</h3>
                 <?php if ($isuserowner === 'T') { ?>
-                    <button class="btn btn-primary btn-sm ml-4">
+                    <button class="btn btn-grouper btn btn-primary btn btn-sm ml-4">
                         Edit Group
                         <i class="fa fa-pencil fa-sm"></i>
                     </button>
@@ -673,7 +673,7 @@ $json_a = json_decode($string, true);
                 <?php echo $this->element('Components/subscriberList', array('subscribers' => $json_a)); ?>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-link" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-grouper btn btn-link" data-dismiss="modal">Close</button>
             </div>
         </div>
     </div>

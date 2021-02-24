@@ -381,7 +381,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     $p['groupmember'] = true;
     $p['groupoptin'] = true;
     $p['emaillistsoptin'] = true;
-    $p['emaillistsmanaged'] = true;
+    $p['emaillistsmember'] = true;
+    $p['emaillistsmanage'] = true;
     $p['emaillistsinfo'] = true;
     $p['groupcreateform'] = true;
     $p['groupcreate'] = true;
@@ -393,8 +394,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     return ($p[$this->action]);
   }
 
-  public function emailListsOptin() {
-    $this->set('title', _txt('pl.grouperlite.title.emaillists'));
+  public function emaillistsOptin() {
+    $this->set('title', _txt('pl.grouperlite.title.emaillists-join'));
     // mock data
     $this->set('group', array(
       'member' => true,
@@ -402,24 +403,45 @@ class GrouperGroupsController extends GrouperLiteAppController
       'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
       'enabled' => 'T'
     ));
+
+    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
   }
 
-  public function emailListsManaged() {
-    $this->set('title', _txt('pl.grouperlite.title.emaillistsmanaged'));
+  public function emaillistsMember()
+  {
+    $this->set('title', _txt('pl.grouperlite.title.emaillists-member'));
     // mock data
     $this->set('group', array(
       'member' => true,
       'name' => 'Email List 1',
+      'domain' => 'internet2',
       'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
       'enabled' => 'T'
     ));
+
+    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
   }
 
-  public function emailListInfo() {
+  public function emaillistsManage() {
+    $this->set('title', _txt('pl.grouperlite.title.emaillists-manage'));
+    // mock data
+    $this->set('group', array(
+      'member' => true,
+      'name' => 'Email List 1',
+      'domain' => 'internet2',
+      'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+      'enabled' => 'T'
+    ));
+
+    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
+  }
+
+  public function emaillistInfo() {
     $this->set('title', _txt('pl.grouperlite.title.emaillistsinfo'));
     // mock data
     $this->set('groupergroupsdetail', array(
       'member' => true,
+      'domain' => 'internet2',
       'uuid' => 'abc123xyz789',
       'displayExtension' => 'email-list-1',
       'extension' => 'email-list-1',

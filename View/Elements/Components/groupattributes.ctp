@@ -12,7 +12,7 @@
                 <td><?php echo $attr['displayName']; ?></td>
                 <td><?php echo $attr['description'] ?></td>
                 <td>
-                    <a href="<?php echo $baseUrl.$attr['uuid']; ?>" class="btn btn-primary btn-raised btn-block" target="_blank" role="button">
+                    <a href="<?php echo $baseUrl.$attr['uuid']; ?>" class="btn btn-grouper btn btn-primary btn btn-raised btn btn-block" target="_blank" role="button">
                         View <i class="fa fa-external-link"></i>
                     </a>
                 </td>

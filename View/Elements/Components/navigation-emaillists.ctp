@@ -1,0 +1,55 @@
+<nav id="grouper-plugin-tabs" class="nav nav-tabs mb-4 justify-content-start">
+    <div class="d-flex nav-tab-group">
+        <div class="nav-item">
+            <?php
+            print $this->Html->link(
+                _txt('pl.grouperlite.nav.emaillists-join'),
+                array(
+                    'controller' => 'GrouperGroups',
+                    'action' => 'emaillistsoptin'
+                ),
+                array('class' => array('nav-link', $active == 'emaillistsoptin' ? 'active' : ''))
+            )
+            ?>
+        </div>
+        <div class="nav-item">
+            <?php
+            print $this->Html->link(
+                _txt('pl.grouperlite.nav.emaillists-member'),
+                array(
+                    'controller' => 'GrouperGroups',
+                    'action' => 'emaillistsmember'
+                ),
+                array('class' => array('nav-link', $active == 'emaillistsmember' ? 'active' : ''))
+            )
+            ?>
+        </div>
+        <div class="nav-item">
+            <?php
+            print $this->Html->link(
+                _txt('pl.grouperlite.nav.emaillists-manage'),
+                array(
+                    'controller' => 'GrouperGroups',
+                    'action' => 'emaillistsmanage'
+                ),
+                array('class' => array('nav-link', $active == 'emaillistsmanage' ? 'active' : ''))
+            )
+            ?>
+        </div>
+    </div>
+    <?php if ($isuserowner === 'T') { ?>
+        <div class="align-self">
+            <?php
+            $createGroupUrl = $this->Html->url(
+                array(
+                    'controller' => 'groupergroups',
+                    'action' => 'groupcreateform'
+                )
+            );
+            ?>
+            <a href="<?php echo $createGroupUrl; ?>" class="btn btn-grouper btn btn-link px-3 py-2">
+                <i class="fa fa-plus-circle"></i>&nbsp; <?php echo _txt('pl.grouperlite.nav.create-email'); ?>
+            </a>
+        </div>
+    <?php } ?>
+</nav>

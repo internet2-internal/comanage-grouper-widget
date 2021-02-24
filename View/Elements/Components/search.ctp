@@ -1,17 +1,17 @@
 <script type="text/javascript">
     $(function() {
         var collapse = $(".collapse"),
-            btn = $(".adv-search-link"),
+            btn btn-grouper = $(".adv-search-link"),
             open = false;
 
-        btn.addClass("active");
+        btn btn-grouper.addClass("active");
         collapse.hide();
-        btn.click(function(ev) {
+        btn btn-grouper.click(function(ev) {
             ev.preventDefault();
             open = !open;
             collapse.slideToggle();
-            btn.toggleClass('active');
-            btn.find('.fa').toggleClass('fa-caret-down').toggleClass('fa-caret-up');
+            btn btn-grouper.toggleClass('active');
+            btn btn-grouper.find('.fa').toggleClass('fa-caret-down').toggleClass('fa-caret-up');
         });
     });
 </script>
@@ -26,11 +26,11 @@
             <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
             <div class="input-group-append">
                 <?php if (isset($searchcriteria) && $searchcriteria !== '') { ?>
-                    <button class="btn btn-outline-secondary" type="button" value="Clear" id="reset-search">
+                    <button class="btn btn-grouper btn-outline-secondary" type="button" value="Clear" id="reset-search">
                         <i class="fa fa-times fa-lg"></i>
                     </button>
                 <?php } ?>
-                <button class="btn btn-primary px-4" type="submit" value="Submit">
+                <button class="btn btn-grouper btn-primary px-4" type="submit" value="Submit">
                     <i class="fa fa-search"></i>
                     <span class="ml-2"><?php echo _txt('pl.grouperlite.action.search'); ?></span>
                 </button>
@@ -97,12 +97,12 @@
                 <input type="text" name="" class="form-control" id="adv-search-users" />
             </div>
             <div class="col col-lg-6 col-12 d-flex justify-content-end align-items-end">
-                <button class="btn btn-primary btn-raised">Filter Groups</button>
+                <button class="btn btn-grouper btn btn-primary btn btn-raised">Filter Groups</button>
             </div>
         </div>
     </div>
     <div class="d-flex justify-content-end align-items-end my-2">
-        <button class="btn btn-link adv-search-link">
+        <button class="btn btn-grouper btn btn-link adv-search-link">
             <i class="fa fa-caret-down"></i>
             &nbsp;advanced search
         </button>
