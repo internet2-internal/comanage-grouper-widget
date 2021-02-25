@@ -17,6 +17,8 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.nav.emaillists-manage' => 'Email lists I manage',
   'pl.grouperlite.nav.create-group' => 'Create group',
   'pl.grouperlite.nav.create-email' => 'Create email list',
+  'pl.grouperlite.nav.emaillists' => 'Email Lists',
+  'pl.grouperlite.nav.groups' => 'Groups',
 
   'pl.grouperlite.title.root' => 'Grouper Collaborations:',
   'pl.grouperlite.title.groupinfo' => 'Group configuration and attributes',
@@ -46,7 +48,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.table.description'  => 'Description',
   'pl.grouperlite.table.status'  => 'Status',
   'pl.grouperlite.table.action'  => 'Action',
-  'pl.grouperlite.table.open' => 'Open?',
+  'pl.grouperlite.table.open' => 'Access',
   'pl.grouperlite.table.groups' => 'Groups',
 
   'pl.grouperlite.value.descr.zerostate' => 'No Description',

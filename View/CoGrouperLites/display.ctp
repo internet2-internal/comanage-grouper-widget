@@ -48,7 +48,7 @@ echo $this->element('GrouperLite.base-styles');
                         </div>
                     </div>
                     <div class="col-xs-4 col-md-4">
-                        <h6 class="text-center mb-2 mt-2">Groups</h6>
+                        <h6 class="text-center mb-2 mt-2"><i class="fa fa-users"></i>&nbsp; Groups</h6>
                         <div class="px-4 d-flex flex-column justify-content-center">
                             <a class="btn btn-primary" href="<?php print $this->Html->url(
                                                                     array(
@@ -88,7 +88,7 @@ echo $this->element('GrouperLite.base-styles');
                         </div>
                     </div>
                     <div class="col-xs-4 col-md-4 border-left">
-                        <h6 class="text-center mb-2 mt-2">Email Lists</h6>
+                        <h6 class="text-center mb-2 mt-2"><i class="fa fa-envelope"></i>&nbsp; Email Lists</h6>
                         <div class="px-4 d-flex flex-column justify-content-center">
                             <a class="btn btn-secondary" href="<?php print $this->Html->url(
                                                                     array(

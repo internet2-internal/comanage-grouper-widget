@@ -38,7 +38,7 @@
         </div>
     </div>
     <?php if ($isuserowner === 'T') { ?>
-        <div class="align-self">
+        <div class="align-self-center">
             <?php
             $createGroupUrl = $this->Html->url(
                 array(
@@ -52,4 +52,17 @@
             </a>
         </div>
     <?php } ?>
+    <div class="align-self-center ml-auto">
+        <?php
+        $gotoGroupsUrl = $this->Html->url(
+            array(
+                'controller' => 'groupergroups',
+                'action' => 'groupoptin'
+            )
+        );
+        ?>
+        <a href="<?php echo $gotoGroupsUrl; ?>" class="btn btn-grouper btn btn-link px-3 py-2">
+            <i class="fa fa-users"></i>&nbsp; <?php echo _txt('pl.grouperlite.nav.groups'); ?>
+        </a>
+    </div>
 </nav>
