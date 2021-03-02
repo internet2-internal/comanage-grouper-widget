@@ -115,9 +115,9 @@
         onsubmit="limitPage(this.pageLimit.value,recordCount,currentPage,currentPath,currentAction); return false;">
     <label for="pageLimit"><?php print _txt('fd.page.limit.display'); ?></label>
     <select name="pageLimit" id="pageLimit">
-      <option value="5">20</option>
-      <option value="10">40</option>
-      <option value="100">60</option>
+      <option value="20">20</option>
+      <option value="40">40</option>
+      <option value="60">60</option>
     </select>
     <?php print _txt('fd.page.limit.records'); ?>
     <input type="submit" value="<?php print _txt('op.go'); ?>"/>
