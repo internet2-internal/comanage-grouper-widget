@@ -43,6 +43,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.message.flash.member-group-failed' => 'Error occurred in viewing groups you are a member, please try again later.',
   'pl.grouperlite.message.flash.optin-group-failed' => 'Error occurred in viewing Optin groups, please try again later.',
 
+  'pl.grouperlite.message.flash.group-detail-members-failed' => 'Error in viewing the members of this group, please try again later.',
 
   'pl.grouperlite.table.name'  => 'Name',
   'pl.grouperlite.table.description'  => 'Description',

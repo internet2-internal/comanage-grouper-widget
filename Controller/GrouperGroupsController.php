@@ -126,6 +126,32 @@ class GrouperGroupsController extends GrouperLiteAppController
   }
 
   /**
+   * Show all members of group in Grouper Group detail page
+   * Called from method GroupInfo
+   *
+   */
+  public function membersInGroup() {
+    $groupName = urldecode($this->request->query['groupname']);
+
+    //Set initial
+    $scope = [
+      'groupName' => $groupName
+    ];
+
+    try {
+      $details = $this->GrouperGroup->membersInGroup($scope);
+      $this->set('membersingroup', $details);
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+
+      $this->set('membersingroup', array());
+      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
+    }
+  }
+
+
+  /**
    * Listing of all Grouper Groups owned/admin by User Or search those Grouper Groups
    */
   public function groupOwner() {
@@ -285,7 +311,7 @@ class GrouperGroupsController extends GrouperLiteAppController
   //TODO - Need to combine this form with code below for groupCreate
   public function groupCreateForm() {
     $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
-    $this->set('grouperstems', $this->GrouperGroup->getOwnerStems($this->userId));
+    $this->set('grouperstems', $this->GrouperGroup->getOwnedStems($this->userId));
   }
 
   public function groupCreate() {
@@ -377,6 +403,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     $p['index'] = true;
     $p['groupinfo'] = true;
+    $p['membersInGroup'] = true;
     $p['groupowner'] = true;
     $p['groupmember'] = true;
     $p['groupoptin'] = true;
