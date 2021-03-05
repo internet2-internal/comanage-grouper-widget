@@ -44,8 +44,8 @@ class GrouperGroupsController extends GrouperLiteAppController
   //page navigation unless change record count and go back to lower number on Display record selection!!  Sucks!
   public $paginate = array(
     //Default records per page.
-    'limit' => 20,
-    'maxlimit' => 60,
+    'limit' => 2,
+    'maxlimit' => 4,
     'page' => 1
   );
 

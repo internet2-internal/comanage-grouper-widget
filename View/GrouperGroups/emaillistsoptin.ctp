@@ -15,13 +15,13 @@
         <tbody>
             <tr>
                 <td><?php echo $this->Html->link(
-                    isset($group['name']) ? $group['domain'].':'.$group['name'] : "No Name",
-                    array(
-                        'controller' => 'groupergroups',
-                        'action' => 'emaillistinfo',
-                        '?' => array('groupname' => urlencode($group['name']))
-                    )
-                ) ?></td>
+                        isset($group['name']) ? $group['domain'] . ':' . $group['name'] : "No Name",
+                        array(
+                            'controller' => 'groupergroups',
+                            'action' => 'emaillistinfo',
+                            '?' => array('groupname' => urlencode($group['name']))
+                        )
+                    ) ?></td>
                 <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                 <td class="text-center">
                     <button class="btn btn-raised btn-success" type="submit">

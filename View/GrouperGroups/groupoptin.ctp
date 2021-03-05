@@ -35,7 +35,12 @@
         <tfoot>
             <tr>
                 <th colspan="5">
-                    <?php print $this->element("pagination"); ?>
+                    <?php print $this->element( "pagination", array(
+                        'goto' => false,
+                        'limit' => true,
+                        'numbers' => true,
+                        'counter' => true
+                    )); ?>
                 </th>
             </tr>
         </tfoot>

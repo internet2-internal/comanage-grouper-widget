@@ -205,10 +205,58 @@ a.list-group-item-action:hover .fa {
     opacity: 1;
 }
 
-.grouper #pagination {
-    background: var(--primary);
-}
-
 .grouper #pagination label {
     margin-bottom: 0;
+}
+
+.grouper .pagination {
+    margin: 0;
+    background-color: var(--primary);
+    color: white;
+    padding: 2px;
+}
+
+.grouper .pagination a {
+    color: white;
+}
+
+.grouper .pagination .pagination-element:not(.pagination-numbers):not(.pagination-limit) {
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 0.5rem 3rem;
+}
+
+.grouper .pagination .pagination-element.pagination-limit {
+    padding: 0 3rem;
+}
+
+.grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-list>span {
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 0.5rem 1rem;
+}
+
+.grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-link:not(:empty) {
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 0.5rem 1rem;
+}
+
+.grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-list .current.pagination-numbers-item {
+    background: white;
+    color: var(--primary);
+}
+
+.grouper .pagination .pagination-element.pagination-form * {
+    margin: 0 0.5rem 0 0;
+}
+
+.grouper .pagination .btn {
+    padding: 0.2rem 1rem;
+    filter: brightness(120%);
+}
+
+.grouper .pagination label {
+    margin: 0;
+}
+
+.grouper .pagination .muted {
+    color: rgba(255, 255, 255, 0.8);
 }

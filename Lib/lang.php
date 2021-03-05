@@ -84,4 +84,6 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.form.group.action.save' => 'Save Group',
 
   'pl.grouperlite.search.tags.text' => 'Search',
+
+  'pl.grouperlite.pagination.counter' => 'Viewing {:start}-{:end} of {:count}'
 );
