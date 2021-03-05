@@ -239,7 +239,7 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    *
    */
-  public function getOwnerGroups(array $queryData) {
+  public function getOwnedGroups(array $queryData) {
     $queryData['groupType'] = 'Owner';
 
     try {
@@ -256,13 +256,52 @@ class GrouperApiAccess
   }
 
   /**
+   * Get members associated to a specific Grouper Group
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Listing of Members belonging to Grouper Group
+   * @throws GrouperLiteException
+   */
+  public function getMembersInGroup(array $queryData) {
+
+    //Build request logic
+    $usersToShow = array(
+      "WsRestGetMembersRequest" => array(
+        "wsGroupLookups" => array(
+          array("groupName" => $queryData['groupName'])
+        ),
+        "subjectAttributeNames" => array(
+          "name"
+        )
+      )
+    );
+
+    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+    $connectionUrl = "{$this->config['fullUrl']}/groups";
+
+    try {
+      $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($usersToShow));
+
+      // Parse out relevant records to send front end
+      if (isset($results['WsGetMembersResults']['results'][0]['wsSubjects']) && $results['WsGetMembersResults']['results'][0]['wsSubjects'] != NULL) {
+        return $results['WsGetMembersResults']['results'][0]['wsSubjects'];
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
+      throw $e;
+    }
+
+    return array();
+  }
+
+  /**
    * Gets all Stems/Folders where User is admin/owner
    *
    * @param array $queryData Array of conditions for querying
    * @return array Array of Stems/Folders from Grouper
    * @throws GrouperLiteException
    */
-  public function getOwnerStems(array $queryData) {
+  public function getOwnedStems(array $queryData) {
     $queryData['groupType'] = 'StemOwner';
 
     try {
@@ -282,8 +321,8 @@ class GrouperApiAccess
    * Used for requests made to Membership endpoint in Grouper WS
    *
    * @see getOptinGroups()
-   * @see getOwnerGroups()
-   * @see getOwnerStems()
+   * @see getOwnedGroups()
+   * @see getOwnedStems()
    *
    * @param array $queryData Array of conditions for querying
    * @return array Group records associated to calling method

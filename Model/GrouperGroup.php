@@ -66,7 +66,7 @@ class GrouperGroup extends GrouperLiteAppModel
       $args = array();
       $args['userId'] = $userId;
 
-      $ownGroups = $this->grouperAPI->getOwnerGroups($args);
+      $ownGroups = $this->grouperAPI->getOwnedGroups($args);
 
       if (count($ownGroups) > 0) {
         CakeSession::write('Plugin.Grouper.isUserOwner', 'T');
@@ -290,9 +290,29 @@ class GrouperGroup extends GrouperLiteAppModel
     $this->initApi();
 
     try {
-      $ownGroups = $this->grouperAPI->getOwnerGroups($conditions);
+      $ownGroups = $this->grouperAPI->getOwnedGroups($conditions);
 
       return $this->getFriendlyName($ownGroups);
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+  }
+
+  /**
+   * Get members associated to a specific Grouper Group
+   *
+   * @param array $conditions Listing of conditions for display of records
+   * @return array Listing of members in requested Grouper Group
+   * @throws GrouperLiteException Captured in Controller
+   *
+   */
+  public function membersInGroup(array $conditions) {
+    $this->initApi();
+
+    try {
+      return $this->grouperAPI->getMembersInGroup($conditions);
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -389,14 +409,14 @@ class GrouperGroup extends GrouperLiteAppModel
    * @return array Stem records
    * @throws GrouperLiteException
    */
-  public function getOwnerStems(string $userId) {
+  public function getOwnedStems(string $userId) {
     $this->initApi();
 
     try {
       $args = array();
       $args['userId'] = $userId;
 
-      return $this->grouperAPI->getOwnerStems($args);
+      return $this->grouperAPI->getOwnedStems($args);
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
