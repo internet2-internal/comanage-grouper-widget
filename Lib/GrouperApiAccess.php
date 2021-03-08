@@ -256,6 +256,30 @@ class GrouperApiAccess
   }
 
   /**
+   * Gets all groups in Grouper where user is an admin/owner
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Array of groups from Grouper
+   * @throws GrouperLiteException
+   *
+   */
+  public function getUserTemplateAuth(array $queryData) {
+    $queryData['groupType'] = 'Owner';
+
+    try {
+      $results = $this->useMembershipUrl($queryData);
+
+      if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
+        return $results['WsGetMembershipsResults']['wsGroups'];
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
+      throw $e;
+    }
+    return array();
+  }
+
+  /**
    * Get members associated to a specific Grouper Group
    *
    * @param array $queryData Array of conditions for querying
