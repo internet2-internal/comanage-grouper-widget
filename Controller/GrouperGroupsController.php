@@ -76,6 +76,8 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
       $this->setConnection();
     }
+
+    //Need to verify if user is part of
   }
 
   /**
@@ -217,6 +219,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     }
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
+    $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
 
   /**
@@ -271,6 +274,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
     }
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
+    $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
 
   /**
@@ -322,6 +326,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
     }
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
+    $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
 
   //TODO - Need to combine this form with code below for groupCreate
@@ -448,6 +453,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     ));
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
+    $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
 
   public function emaillistsMember()
@@ -463,6 +469,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     ));
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
+    $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
 
   public function emaillistsManage() {
@@ -477,6 +484,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     ));
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
+    $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
 
   public function emaillistInfo() {

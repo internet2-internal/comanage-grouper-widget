@@ -44,6 +44,8 @@ class GrouperGroup extends GrouperLiteAppModel
 
   private $totalRecords = 0;
 
+  private $templateGroup = 'ref:workinggroupadmins';
+
   /**
    * Verifies if user is an owner/admin of a group and then stores results in Session.
    * Session variable is reset on Group Creation and Group Deletion
@@ -79,6 +81,42 @@ class GrouperGroup extends GrouperLiteAppModel
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+  }
+
+  public function isTemplateUser() {
+    if (CakeSession::check('Plugin.Grouper.isTemplateUser')) {
+      return CakeSession::read('Plugin.Grouper.isTemplateUser');
+    }
+
+    $this->initApi();
+
+    try {
+      $args = array();
+      $args['userId'] = $userId;
+
+      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
+
+      //now cycle through and see if part of correct group to be able to use template
+      $member = 'F';
+      foreach ($memberOfGroups as $memberOfGroup) {
+        if ($memberOfGroup['name'] == $this->templateGroup) {
+          $member = 'T';
+          break;
+        }
+      }
+
+      if ($member == 'T') {
+        CakeSession::write('Plugin.Grouper.isTemplateUser', 'T');
+        return 'T';
+      }
+      CakeSession::write('Plugin.Grouper.isTemplateUser', 'F');
+      return 'F';
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
   }
 
   /**
