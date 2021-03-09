@@ -4,7 +4,7 @@
         <?php foreach ($subscribers as $sub) : ?>
             <tr>
                 <td><?php echo $sub['name']; ?></td>
-                <td><?php echo $sub['email']; ?></td>
+                <td><?php echo $sub['id']; ?></td>
             </tr>
         <?php endforeach; ?>
     </tbody>

@@ -111,6 +111,8 @@ class GrouperGroupsController extends GrouperLiteAppController
   public function groupInfo() {
     $name = urldecode($this->request->query['groupname']);
 
+    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
+
     $this->set('title', _txt('pl.grouperlite.title.groupinfo'));
 
     try {
@@ -122,6 +124,16 @@ class GrouperGroupsController extends GrouperLiteAppController
 
       $this->set('groupergroupsdetail', array());
       $this->Flash->set(_txt('pl.grouperlite.message.flash.info-group-failed'), array('key' => 'error'));
+    }
+
+    try {
+      $groupMembers = $this->membersInGroup();
+      $this->set('groupergroupssubscribers', $groupMembers);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+
+      $this->set('groupergroupssubscribers', array());
+      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
     }
   }
 
@@ -138,16 +150,20 @@ class GrouperGroupsController extends GrouperLiteAppController
       'groupName' => $groupName
     ];
 
+    $details = [];
+
     try {
       $details = $this->GrouperGroup->membersInGroup($scope);
-      $this->set('membersingroup', $details);
+      // $this->set('membersingroup', $details);
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
 
-      $this->set('membersingroup', array());
+      // $this->set('membersingroup', array());
       $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
     }
+
+    return $details;
   }
 
 

@@ -221,12 +221,16 @@ a.list-group-item-action:hover .fa {
 }
 
 .grouper .pagination .pagination-element:not(.pagination-numbers):not(.pagination-limit) {
-    border-right: 1px solid rgba(255, 255, 255, 0.5);
-    padding: 0.5rem 3rem;
+    padding: 0.5rem;
+    margin-right: 0.5rem;
 }
 
 .grouper .pagination .pagination-element.pagination-limit {
-    padding: 0 3rem;
+    padding: 0 1rem;
+}
+
+.grouper .pagination .pagination-element.pagination-numbers {
+    border-left: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 .grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-list>span {

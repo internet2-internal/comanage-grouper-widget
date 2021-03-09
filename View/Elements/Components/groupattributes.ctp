@@ -20,3 +20,8 @@
         <?php endforeach; ?>
     </tbody>
 </table>
+<?php if (count($attr) < 1) : ?>
+<div class="alert alert-info">
+    <p class="lead mb-0 text-center">No attributes defined.</p>
+</div>
+<?php endif; ?>
