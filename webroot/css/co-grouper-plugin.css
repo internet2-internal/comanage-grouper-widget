@@ -216,6 +216,11 @@ a.list-group-item-action:hover .fa {
     padding: 2px;
 }
 
+.grouper .counter {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
 .grouper .pagination a {
     color: white;
 }
@@ -230,6 +235,10 @@ a.list-group-item-action:hover .fa {
 }
 
 .grouper .pagination .pagination-element.pagination-numbers {
+    margin-right: 1rem;
+}
+
+.grouper .pagination .pagination-element.pagination-numbers-link:not(:first-child) {
     border-left: 1px solid rgba(255, 255, 255, 0.5);
 }
 

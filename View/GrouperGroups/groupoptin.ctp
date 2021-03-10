@@ -3,6 +3,13 @@
 <?php echo $this->element('GrouperLite.Components/navigation-groups', array('active' => 'groupoptin')); ?>
 <?php echo $this->element('GrouperLite.Components/search', array('active' => 'groupoptin')); ?>
 <div class="">
+    <?php print $this->element("pagination", array(
+        'goto' => false,
+        'limit' => false,
+        'numbers' => false,
+        'counter' => true,
+        'class' => 'counter'
+    )); ?>
     <table class="table table-striped w-100">
         <thead>
             <tr>
@@ -35,11 +42,11 @@
         <tfoot>
             <tr>
                 <th colspan="5">
-                    <?php print $this->element( "pagination", array(
+                    <?php print $this->element("pagination", array(
                         'goto' => false,
                         'limit' => true,
                         'numbers' => true,
-                        'counter' => true
+                        'counter' => false
                     )); ?>
                 </th>
             </tr>
