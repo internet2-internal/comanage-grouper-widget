@@ -396,6 +396,48 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
+   * Create a new Grouper Group using the Template methodology in Grouper
+   *
+   * @param string $userId Id of User
+   * @param array $groupData Data needed to create new Grouper Group via Template
+   * @return bool True if successfully created record
+   * @throws GrouperLiteException
+   *
+   */
+  public function createGroupFromTemplate(string $userId, array $groupData) {
+    $this->initApi();
+
+    try {
+      //Need to massage incoming data to meet Grouper Template requirements
+      $fields = array(
+        'gsh_input_isSympa',
+        'gsh_input_isSympaModerated',
+        'gsh_input_isOptin',
+        'gsh_input_isConfluence',
+        'gsh_input_isJira'
+      );
+      // Template does not except true/false, so convert to string and send that way
+      foreach($fields as $field) {
+        ($groupData[$field] == '0') ? $groupData[$field] = 'false' : $groupData[$field] = 'true';
+      }
+
+      $args = array();
+      $args['userId'] = $userId;
+      $args['data'] = $groupData;
+
+      // Reset Session variable that shows if User is an owner or not
+      $this->resetUserOwner();
+
+      return $this->grouperAPI->createGroupFromTemplate($args);
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+  }
+
+  /**
    * Creates a new Grouper Group
    *
    * @param string $userId Id of user
