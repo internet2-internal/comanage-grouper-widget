@@ -313,6 +313,25 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
 
+  /**
+   * Create a new Grouper Group via Grouper Template
+   * Note: This is tighly coupled code to requirements, so view is hardcoded to reflect current reqs. Will need
+   * to update when reqs change or are updated!!!
+   *
+   */
+  public function groupCreateTemplateForm() {
+    if ($this->request->is('post')){
+      if(!$this->GrouperGroup->createGroupFromTemplate($this->userId, $this->request->data)){
+        $this->Flash->set("Error in creating group!", array('key' => 'error'));
+        return $this->redirect(array('action' => 'groupoptin'));
+      }
+    }
+    //TODO - not sure if will be able to edit via Templates, so will need to fix once known.
+    $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
+    //$this->set('grouperstems', $this->GrouperGroup->getOwnedStems($this->userId));
+  }
+
+
   //TODO - Need to combine this form with code below for groupCreate
   public function groupCreateForm() {
     $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
@@ -420,6 +439,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $p['groupcreate'] = true;
     $p['joingroup'] = true;
     $p['leavegroup'] = true;
+    $p['groupcreatetemplateform'] = true;
 
     $this->set('permissions', $p);
 

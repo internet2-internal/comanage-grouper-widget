@@ -418,11 +418,69 @@ class GrouperApiAccess
   }
 
   /**
+   * Method used to create a new Group in Grouper via the Template method.
+   *
+   * @param array $queryData Array of conditions and data adding new Grouper Group
+   * @return bool True if added successfully
+   * @throws GrouperLiteException
+   *
+   */
+  public function createGroupFromTemplate(array $queryData) {
+    //Currently only supporting create group, need to test if update a group will work!
+
+    $data = $queryData['data'];
+    $userId = $queryData['userId'];
+
+
+    //Build request logic
+    $inputFields = array();
+    foreach($data as $key => $value) {
+      $inputFields[] = array('name' => $key, 'value' => $value);
+    }
+
+    $groupToSave = array(
+      "WsRestGshTemplateExecRequest" => array(
+        "gshTemplateActAsSubjectLookup" => array(
+          "subjectSourceId" => "ldap",
+          "subjectId" => $userId
+        ),
+        "ownerStemLookup" => array(
+          "stemName" => "ref:incommon-collab"
+        ),
+        "ownerType" => "stem",
+        "configId" => "createNewWorkingGroup",
+        "inputs" => $inputFields
+      )
+    );
+
+    echo json_encode($groupToSave);
+    exit();
+    //TODO - take out exit and finish by running an example through
+
+    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+    $connectionUrl = "{$this->config['fullUrl']}/gshTemplateExec";
+
+    try {
+      $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($groupToSave));
+
+      if (isset($results['WsGshTemplateExecResult']['resultMetadata']['resultCode'])) {
+        if (stripos($results['WsGshTemplateExecResult']['resultMetadata']['resultCode'], "SUCCESS", 0) !== false) {
+          return true;
+        }
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
+      throw $e;
+    }
+    return false;
+  }
+
+  /**
    * NOTE: This will probably changes once templates become available to use
    *
    * Create or Update a Group where User is Admin/Owner
    *
-   * @param array $queryData Array of conditions for querying
+   * @param array $queryData Array of conditions and data adding new Grouper Group
    * @return bool True if added or updated successful
    * @throws GrouperLiteException
    */
