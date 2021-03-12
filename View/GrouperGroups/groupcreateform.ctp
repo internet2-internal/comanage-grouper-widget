@@ -14,16 +14,17 @@ $model = $this->name;
                 )); ?>
                 <?php
                 if (!empty($this->plugin)) {
-                    if (file_exists(APP . "Plugin/" . $this->plugin . "/View/" . $model . "/fields.inc")) {
-                        include(APP . "Plugin/" . $this->plugin . "/View/" . $model . "/fields.inc");
-                    } elseif (file_exists(LOCAL . "Plugin/" . $this->plugin . "/View/" . $model . "/fields.inc")) {
-                        include(LOCAL . "Plugin/" . $this->plugin . "/View/" . $model . "/fields.inc");
+                    if (file_exists(APP . "Plugin/" . $this->plugin . "/View/" . $model . "/groupfields.inc")) {
+                        include(APP . "Plugin/" . $this->plugin . "/View/" . $model . "/groupfields.inc");
+                    } elseif (file_exists(LOCAL . "Plugin/" . $this->plugin . "/View/" . $model . "/groupfields.inc")) {
+                        include(LOCAL . "Plugin/" . $this->plugin . "/View/" . $model . "/groupfields.inc");
                     }
                 } else {
-                    include(APP . "View/" . $model . "/fields.inc");
+                    include(APP . "View/" . $model . "/groupfields.inc");
                 }
                 ?>
                 <?php $this->Form->end(); ?>
             </div>
         </div>
     </div>
+</div>

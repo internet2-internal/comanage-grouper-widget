@@ -122,9 +122,9 @@ $includeGoto = isset($goto) ? $goto : true;
         <form id="limit-page" class="pagination-form pagination-element pagination-limit d-flex align-items-center" method="get" onsubmit="limitPage(this.pageLimit.value,recordCount,currentPage,currentPath,currentAction); return false;">
             <label for="pageLimit"><?php print _txt('fd.page.limit.display'); ?></label>
             <select name="pageLimit" id="pageLimit">
-                <option value="2">2</option>
-                <option value="4">4</option>
-                <option value="6">6</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="all">all</option>
             </select>
             <p class=""><?php print _txt('fd.page.limit.records'); ?></p>
             <input type="submit" value="<?php print _txt('op.go'); ?>" class="btn btn-primary-light" />

@@ -1,0 +1,249 @@
+<fieldset id="form" class="">
+    <div class="form-group row py-2 bg-light">
+        <?php echo $this->Form->label(false, "Working Group Extension", array(
+            'for' => 'gsh_input_workingGroupExtension',
+            'class' => "col-sm-3 col-form-label"
+        )); ?>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input('gsh_input_workingGroupExtension', array(
+                'label' => false,
+                'class' => 'form-control',
+                'required' => true,
+                'maxlength' => '62',
+                'id' => 'gsh_input_workingGroupExtension'
+            )); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-light">
+        <?php echo $this->Form->label(false, "Working Group Display Extension", array(
+            'for' => 'gsh_input_workingGroupDisplayExtension',
+            'class' => "col-sm-3 col-form-label"
+        )); ?>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input('gsh_input_workingGroupDisplayExtension', array(
+                'label' => false,
+                'class' => 'form-control',
+                'maxlength' => '62',
+                'id' => 'gsh_input_workingGroupDisplayExtension'
+            )); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-light">
+        <?php echo $this->Form->label(false, "Working Group Description", array(
+            'for' => 'gsh_input_workingGroupDescription',
+            'class' => "col-sm-3 col-form-label"
+        )); ?>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input('gsh_input_workingGroupDescription', array(
+                'label' => false,
+                'class' => 'form-control',
+                'maxlength' => '62',
+                'id' => 'gsh_input_workingGroupDescription'
+            )); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-light">
+        <?php echo $this->Form->label(false, "Enable Sympa for Group?", array(
+            'for' => 'gsh_input_isSympa',
+            'class' => "col-sm-3 col-form-label"
+        )); ?>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input(
+                'gsh_input_isSympa',
+                array(
+                    'label' => false,
+                    'class' => 'form-check-input',
+                    'legend' => false,
+                    'id' => 'gsh_input_isSympa',
+                    'before' => '<div class="form-check form-check-inline">',
+                    'separator' => '</div><div class="form-check form-check-inline">',
+                    'after' => '</div>',
+                    'options' => array(
+                        true => 'Yes',
+                        false => 'No'
+                    ),
+                    'type' => 'radio',
+                    'default' => true
+                )
+            ); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-light sympa-option">
+        <legend class="col-form-label col-sm-3 pt-0">Sympa Domain:</legend>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input(
+                'gsh_input_sympaDomain',
+                array(
+                    'label' => false,
+                    'class' => 'form-check-input',
+                    'legend' => false,
+                    'id' => 'gsh_input_sympaDomain',
+                    'before' => '<div class="form-check form-check-inline">',
+                    'separator' => '</div><div class="form-check form-check-inline">',
+                    'after' => '</div>',
+                    'options' => array(
+                        'internet2' => 'Internet2',
+                        'incommon' => 'Incommon'
+                    ),
+                    'type' => 'radio'
+                )
+            ); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-light sympa-option">
+        <?php echo $this->Form->label(false, "Is Sympa Moderated?", array(
+            'for' => 'gsh_input_isSympaModerated',
+            'class' => "col-sm-3 col-form-label"
+        )); ?>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input(
+                'gsh_input_isSympaModerated',
+                array(
+                    'label' => false,
+                    'class' => 'form-check-input',
+                    'legend' => false,
+                    'id' => 'gsh_input_isSympaModerated',
+                    'before' => '<div class="form-check form-check-inline">',
+                    'separator' => '</div><div class="form-check form-check-inline">',
+                    'after' => '</div>',
+                    'options' => array(
+                        true => 'Yes',
+                        false => 'No'
+                    ),
+                    'type' => 'radio',
+                    'default' => false
+                )
+            ); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-light">
+        <?php echo $this->Form->label(false, "Is Group Optin?", array(
+            'for' => 'gsh_input_isOptin',
+            'class' => "col-sm-3 col-form-label"
+        )); ?>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input(
+                'gsh_input_isOptin',
+                array(
+                    'label' => false,
+                    'class' => 'form-check-input',
+                    'legend' => false,
+                    'id' => 'gsh_input_isOptin',
+                    'before' => '<div class="form-check form-check-inline">',
+                    'separator' => '</div><div class="form-check form-check-inline">',
+                    'after' => '</div>',
+                    'options' => array(
+                        true => 'Yes',
+                        false => 'No'
+                    ),
+                    'type' => 'radio',
+                    'default' => false
+                )
+            ); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-light">
+        <?php echo $this->Form->label(false, "Days for Attestation", array(
+            'for' => 'gsh_input_attestationDays',
+            'class' => "col-sm-3 col-form-label"
+        )); ?>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input('gsh_input_attestationDays', array(
+                'label' => false,
+                'class' => 'form-control',
+                'type' => 'number',
+                'default' => '30',
+                'min' => '30',
+                'max' => '365',
+                'id' => 'gsh_input_attestationDays'
+            )); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-light">
+        <?php echo $this->Form->label(false, "Add Confluence?", array(
+            'for' => 'gsh_input_isConfluence',
+            'class' => "col-sm-3 col-form-label"
+        )); ?>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input(
+                'gsh_input_isConfluence',
+                array(
+                    'label' => false,
+                    'class' => 'form-check-input',
+                    'legend' => false,
+                    'id' => 'gsh_input_isConfluence',
+                    'before' => '<div class="form-check form-check-inline">',
+                    'separator' => '</div><div class="form-check form-check-inline">',
+                    'after' => '</div>',
+                    'options' => array(
+                        true => 'Yes',
+                        false => 'No'
+                    ),
+                    'type' => 'radio',
+                    'default' => false
+                )
+            ); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-light">
+        <?php echo $this->Form->label(false, "Add Jira?", array(
+            'for' => 'gsh_input_isJira',
+            'class' => "col-sm-3 col-form-label"
+        )); ?>
+        <div class="col-sm-9">
+            <?php echo $this->Form->input(
+                'gsh_input_isJira',
+                array(
+                    'label' => false,
+                    'class' => 'form-check-input',
+                    'legend' => false,
+                    'id' => 'gsh_input_isJira',
+                    'before' => '<div class="form-check form-check-inline">',
+                    'separator' => '</div><div class="form-check form-check-inline">',
+                    'after' => '</div>',
+                    'options' => array(
+                        true => 'Yes',
+                        false => 'No'
+                    ),
+                    'type' => 'radio',
+                    'default' => false
+                )
+            ); ?>
+        </div>
+    </div>
+    <div class="form-group row py-2 bg-lighter">
+        <div class="col-sm-9 offset-sm-3">
+            <?php echo $this->Form->button(_txt('pl.grouperlite.form.group.action.save'), array(
+                'type' => 'submit',
+                'class' => 'btn btn-grouper btn-primary btn-lg btn-raised',
+                'id' => 'submit'
+            )); ?>
+        </div>
+    </div>
+</fieldset>
+<script type="text/javascript">
+    $(function() {
+        var sympaCheck = $('[name="data[gsh_input_isSympa]"]');
+
+        function isChecked(check) {
+            return check.filter(':checked').val() > 0 ? true : false;
+        }
+
+        function toggleSympaOptions(val) {
+            $('.sympa-option')[val ? 'fadeIn' : 'fadeOut'](250);
+        }
+
+        sympaCheck.change(function() {
+            var checked = isChecked(sympaCheck);
+            console.log(checked)
+            toggleSympaOptions(checked);
+        });
+
+        toggleSympaOptions(isChecked(sympaCheck));
+
+        $('#submit').on('click', function(ev) {
+            console.log($('#groupcreatetemplateformForm').serializeArray());
+            ev.preventDefault();
+        });
+    });
+</script>

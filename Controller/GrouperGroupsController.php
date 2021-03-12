@@ -343,7 +343,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
     }
     //TODO - not sure if will be able to edit via Templates, so will need to fix once known.
-    $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
+    $this->set('title', _txt('pl.grouperlite.title.templatecreate'));
     //$this->set('grouperstems', $this->GrouperGroup->getOwnedStems($this->userId));
   }
 

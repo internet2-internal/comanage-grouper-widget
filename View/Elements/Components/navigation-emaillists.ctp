@@ -40,14 +40,14 @@
     <?php if ($isuserowner === 'T') { ?>
         <div class="align-self-center">
             <?php
-            $createGroupUrl = $this->Html->url(
+            $createEmailUrl = $this->Html->url(
                 array(
                     'controller' => 'groupergroups',
-                    'action' => 'groupcreateform'
+                    'action' => 'groupcreatetemplateform'
                 )
             );
             ?>
-            <a href="<?php echo $createGroupUrl; ?>" class="btn btn-grouper btn btn-link px-3 py-2">
+            <a href="<?php echo $createEmailUrl; ?>" class="btn btn-grouper btn btn-link px-3 py-2">
                 <i class="fa fa-plus-circle"></i>&nbsp; <?php echo _txt('pl.grouperlite.nav.create-email'); ?>
             </a>
         </div>
