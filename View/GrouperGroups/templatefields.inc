@@ -241,9 +241,9 @@
 
         toggleSympaOptions(isChecked(sympaCheck));
 
-        $('#submit').on('click', function(ev) {
+        /*$('#submit').on('click', function(ev) {
             console.log($('#groupcreatetemplateformForm').serializeArray());
-            ev.preventDefault();
-        });
+            //ev.preventDefault();
+        });*/
     });
 </script>
