@@ -571,6 +571,11 @@ class GrouperGroup extends GrouperLiteAppModel
     //set for pagination record count
     $this->totalRecords = count($recSet);
 
+    //Return all, if requested
+    if (strtolower($conditions['limit']) == 'all') {
+      return $recSet;
+    }
+    
     //Now slice recordset to return correct set of records.
     $page = $conditions['page'] - 1;
     $limit = $conditions['limit'];
