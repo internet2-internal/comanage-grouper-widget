@@ -44,7 +44,8 @@ class GrouperGroup extends GrouperLiteAppModel
 
   private $totalRecords = 0;
 
-  private $templateGroup = 'ref:workinggroupadmins';
+  /** @var string  Group whose members can create Groups via Template process*/
+  private $templateCreationGroup = 'ref:workinggroupadmins';
 
   /**
    * Verifies if user is an owner/admin of a group and then stores results in Session.
@@ -81,42 +82,6 @@ class GrouperGroup extends GrouperLiteAppModel
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
-  }
-
-  public function isTemplateUser() {
-    if (CakeSession::check('Plugin.Grouper.isTemplateUser')) {
-      return CakeSession::read('Plugin.Grouper.isTemplateUser');
-    }
-
-    $this->initApi();
-
-    try {
-      $args = array();
-      $args['userId'] = $userId;
-
-      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
-
-      //now cycle through and see if part of correct group to be able to use template
-      $member = 'F';
-      foreach ($memberOfGroups as $memberOfGroup) {
-        if ($memberOfGroup['name'] == $this->templateGroup) {
-          $member = 'T';
-          break;
-        }
-      }
-
-      if ($member == 'T') {
-        CakeSession::write('Plugin.Grouper.isTemplateUser', 'T');
-        return 'T';
-      }
-      CakeSession::write('Plugin.Grouper.isTemplateUser', 'F');
-      return 'F';
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
   }
 
   /**
@@ -396,6 +361,50 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
+   * Determine if User can use the Grouper Template to create a suite of Groups including Email lists.
+   *
+   * @param string $userId Id of User
+   * @return string T for True and F for False
+   * @throws GrouperLiteException
+   */
+  public function isTemplateUser(string $userId) {
+    if (CakeSession::check('Plugin.Grouper.isTemplateUser')) {
+      return CakeSession::read('Plugin.Grouper.isTemplateUser');
+    }
+
+    $this->initApi();
+
+    try {
+      $args = array();
+      $args['userId'] = $userId;
+
+      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
+
+      //now cycle through and see if part of correct group to be able to use template
+      $member = 'F';
+      foreach ($memberOfGroups as $memberOfGroup) {
+        if ($memberOfGroup['name'] == $this->templateCreationGroup) {
+          $member = 'T';
+          break;
+        }
+      }
+
+      if ($member == 'T') {
+        CakeSession::write('Plugin.Grouper.isTemplateUser', 'T');
+        return 'T';
+      }
+      CakeSession::write('Plugin.Grouper.isTemplateUser', 'F');
+      return 'F';
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+  }
+
+
+  /**
    * Create a new Grouper Group using the Template methodology in Grouper
    *
    * @param string $userId Id of User
@@ -544,7 +553,7 @@ class GrouperGroup extends GrouperLiteAppModel
    * Method needed to support Pagination
    * Adjusted to fit the data source being the Grouper API vs DB calls
    *
-   * @param $conditions Listing of conditions for display of records with pagination
+   * @param array $conditions Listing of conditions for display of records with pagination
    * @return array Records requested by user with pagination support
    *
    */
