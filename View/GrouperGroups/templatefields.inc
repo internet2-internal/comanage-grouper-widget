@@ -1,6 +1,6 @@
 <fieldset id="form" class="container-fluid">
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Working Group Extension", array(
+        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.work-group-extension.label'), array(
             'for' => 'gsh_input_workingGroupExtension',
             'class' => "col-sm-3 col-form-label"
         )); ?>
@@ -15,7 +15,7 @@
         </div>
     </div>
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Working Group Display Extension", array(
+        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.work-group-disp-extension.label'), array(
             'for' => 'gsh_input_workingGroupDisplayExtension',
             'class' => "col-sm-3 col-form-label"
         )); ?>
@@ -29,7 +29,7 @@
         </div>
     </div>
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Working Group Description", array(
+        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.work-group-description.label'), array(
             'for' => 'gsh_input_workingGroupDescription',
             'class' => "col-sm-3 col-form-label"
         )); ?>
@@ -43,11 +43,11 @@
         </div>
     </div>
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Enable email list?", array(
+        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.enable-email-list.label'), array(
             'for' => 'gsh_input_isSympa',
             'class' => "col-sm-3 col-form-label"
         )); ?>
-        <div class="col-sm-9">
+        <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isSympa',
                 array(
@@ -59,8 +59,8 @@
                     'separator' => '</div><div class="form-check form-check-inline">',
                     'after' => '</div>',
                     'options' => array(
-                        true => 'Yes',
-                        false => 'No'
+                        true => _txt('pl.grouperlite.form.template.value.positive'),
+                        false => _txt('pl.grouperlite.form.template.value.negative')
                     ),
                     'type' => 'radio',
                     'default' => true
@@ -69,8 +69,8 @@
         </div>
     </div>
     <div class="form-group row py-2 bg-light sympa-option">
-        <legend class="col-form-label col-sm-3 pt-0">Sympa Domain:</legend>
-        <div class="col-sm-9">
+        <legend class="col-form-label col-sm-3 pt-0"><?php echo _txt('pl.grouperlite.form.template.domain.label'); ?></legend>
+        <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_sympaDomain',
                 array(
@@ -82,8 +82,8 @@
                     'separator' => '</div><div class="form-check form-check-inline">',
                     'after' => '</div>',
                     'options' => array(
-                        'internet2' => 'Internet2',
-                        'incommon' => 'Incommon'
+                        'internet2' => _txt('pl.grouperlite.form.template.value.internet2'),
+                        'incommon' => _txt('pl.grouperlite.form.template.value.incommon')
                     ),
                     'type' => 'radio'
                 )
@@ -91,11 +91,11 @@
         </div>
     </div>
     <div class="form-group row py-2 bg-light sympa-option">
-        <?php echo $this->Form->label(false, "Is Sympa Moderated?", array(
+        <?php echo $this->Form->label(false, "Is moderated?", array(
             'for' => 'gsh_input_isSympaModerated',
             'class' => "col-sm-3 col-form-label"
         )); ?>
-        <div class="col-sm-9">
+        <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isSympaModerated',
                 array(
@@ -107,8 +107,8 @@
                     'separator' => '</div><div class="form-check form-check-inline">',
                     'after' => '</div>',
                     'options' => array(
-                        true => 'Yes',
-                        false => 'No'
+                        true => _txt('pl.grouperlite.form.template.value.positive'),
+                        false => _txt('pl.grouperlite.form.template.value.negative')
                     ),
                     'type' => 'radio',
                     'default' => false
@@ -117,11 +117,11 @@
         </div>
     </div>
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Is Group Optin?", array(
+        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.is-optin.label'), array(
             'for' => 'gsh_input_isOptin',
             'class' => "col-sm-3 col-form-label"
         )); ?>
-        <div class="col-sm-9">
+        <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isOptin',
                 array(
@@ -133,8 +133,8 @@
                     'separator' => '</div><div class="form-check form-check-inline">',
                     'after' => '</div>',
                     'options' => array(
-                        true => 'Yes',
-                        false => 'No'
+                        true => _txt('pl.grouperlite.form.template.value.positive'),
+                        false => _txt('pl.grouperlite.form.template.value.negative')
                     ),
                     'type' => 'radio',
                     'default' => false
@@ -160,11 +160,11 @@
         </div>
     </div>-->
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Add wiki?", array(
+        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.add-wiki.label'), array(
             'for' => 'gsh_input_isConfluence',
             'class' => "col-sm-3 col-form-label"
         )); ?>
-        <div class="col-sm-9">
+        <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isConfluence',
                 array(
@@ -176,8 +176,8 @@
                     'separator' => '</div><div class="form-check form-check-inline">',
                     'after' => '</div>',
                     'options' => array(
-                        true => 'Yes',
-                        false => 'No'
+                        true => _txt('pl.grouperlite.form.template.value.positive'),
+                        false => _txt('pl.grouperlite.form.template.value.negative')
                     ),
                     'type' => 'radio',
                     'default' => false
@@ -186,11 +186,11 @@
         </div>
     </div>
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Add project?", array(
+        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.add-project.label'), array(
             'for' => 'gsh_input_isJira',
             'class' => "col-sm-3 col-form-label"
         )); ?>
-        <div class="col-sm-9">
+        <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isJira',
                 array(
@@ -202,8 +202,8 @@
                     'separator' => '</div><div class="form-check form-check-inline">',
                     'after' => '</div>',
                     'options' => array(
-                        true => 'Yes',
-                        false => 'No'
+                        true => _txt('pl.grouperlite.form.template.value.positive'),
+                        false => _txt('pl.grouperlite.form.template.value.negative')
                     ),
                     'type' => 'radio',
                     'default' => false
