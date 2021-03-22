@@ -1,3 +1,4 @@
+<?php if (count($attr) > 0) : ?>
 <table class="table table-striped w-100">
     <thead>
         <tr>
@@ -20,8 +21,8 @@
         <?php endforeach; ?>
     </tbody>
 </table>
-<?php if (count($attr) < 1) : ?>
+<?php else : ?>
     <div class="alert alert-info">
-        <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.attributes.zero-state'); ?></p>
+        <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.group.info.attributes-zero-state'); ?></p>
     </div>
 <?php endif; ?>

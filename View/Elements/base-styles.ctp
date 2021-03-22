@@ -2,7 +2,7 @@
     :root {
         --red: #CC3333;
         --blue: #1D7AB4;
-        --green: #22AA22;
+        --green: #1D871D;
         --orange: #faa732;
         --teal: #1c6070;
         --darkteal: #003f59;

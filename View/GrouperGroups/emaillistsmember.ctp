@@ -4,7 +4,7 @@
 <?php echo $this->element('Components/search', array('active' => 'emaillistsmember')); ?>
 
 <div class="">
-    <table class="table table-striped w-100">
+    <table class="table table-striped w-100 mb-0">
         <thead>
             <tr>
                 <th class="group name"><?php echo _txt('pl.grouperlite.table.name'); ?></th>
@@ -15,13 +15,13 @@
         <tbody>
             <tr>
                 <td><?php echo $this->Html->link(
-                    isset($group['name']) ? $group['domain'].':'.$group['name'] : "No Name",
-                    array(
-                        'controller' => 'groupergroups',
-                        'action' => 'emaillistinfo',
-                        '?' => array('groupname' => urlencode($group['name']))
-                    )
-                ) ?></td>
+                        isset($group['name']) ? $group['domain'] . ':' . $group['name'] : "No Name",
+                        array(
+                            'controller' => 'groupergroups',
+                            'action' => 'emaillistinfo',
+                            '?' => array('groupname' => urlencode($group['name']))
+                        )
+                    ) ?></td>
                 <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                 <td class="text-center">
                     <button class="btn btn-raised btn-danger" type="submit">
@@ -32,4 +32,10 @@
             </tr>
         </tbody>
     </table>
+    <?php print $this->element("pagination", array(
+        'goto' => false,
+        'limit' => true,
+        'numbers' => true,
+        'counter' => false
+    )); ?>
 </div>
