@@ -44,8 +44,8 @@ class GrouperGroupsController extends GrouperLiteAppController
   //page navigation unless change record count and go back to lower number on Display record selection!!  Sucks!
   public $paginate = array(
     //Default records per page.
-    'limit' => 2,
-    'maxlimit' => 4,
+    'limit' => 20,
+    'maxlimit' => 100,
     'page' => 1
   );
 
@@ -331,8 +331,10 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   /**
    * Create a new Grouper Group via Grouper Template
-   * Note: This is tighly coupled code to requirements, so view is hardcoded to reflect current reqs. Will need
+   * Note: This is tightly coupled code to requirements, so view is hardcoded to reflect current reqs. Will need
    * to update when reqs change or are updated!!!
+   *
+   * Editing via a template will not be supported in this version of the plugin - Bill Kaufman
    *
    */
   public function groupCreateTemplateForm() {
@@ -342,9 +344,7 @@ class GrouperGroupsController extends GrouperLiteAppController
         return $this->redirect(array('action' => 'groupoptin'));
       }
     }
-    //TODO - not sure if will be able to edit via Templates, so will need to fix once known.
     $this->set('title', _txt('pl.grouperlite.title.templatecreate'));
-    //$this->set('grouperstems', $this->GrouperGroup->getOwnedStems($this->userId));
   }
 
 

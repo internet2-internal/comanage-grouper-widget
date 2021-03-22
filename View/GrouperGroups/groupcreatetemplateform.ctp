@@ -23,7 +23,7 @@ $model = $this->name;
                     include(APP . "View/" . $model . "/templatefields.inc");
                 }
                 ?>
-                <?php $this->Form->end(); ?>
+                <?php echo $this->Form->end(); ?>
             </div>
         </div>
     </div>
