@@ -1,4 +1,4 @@
-<fieldset id="form" class="">
+<fieldset id="form" class="container-fluid">
     <div class="form-group row py-2 bg-light">
         <?php echo $this->Form->label(false, "Working Group Extension", array(
             'for' => 'gsh_input_workingGroupExtension',
@@ -43,7 +43,7 @@
         </div>
     </div>
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Enable Sympa for Group?", array(
+        <?php echo $this->Form->label(false, "Enable email list?", array(
             'for' => 'gsh_input_isSympa',
             'class' => "col-sm-3 col-form-label"
         )); ?>
@@ -142,13 +142,13 @@
             ); ?>
         </div>
     </div>
-    <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Days for Attestation", array(
+    <!--<div class="form-group row py-2 bg-light">
+        <?php /*echo $this->Form->label(false, "Days for Attestation", array(
             'for' => 'gsh_input_attestationDays',
             'class' => "col-sm-3 col-form-label"
-        )); ?>
+        ));*/ ?>
         <div class="col-sm-9">
-            <?php echo $this->Form->input('gsh_input_attestationDays', array(
+            <?php /*echo $this->Form->input('gsh_input_attestationDays', array(
                 'label' => false,
                 'class' => 'form-control',
                 'type' => 'number',
@@ -156,11 +156,11 @@
                 'min' => '30',
                 'max' => '365',
                 'id' => 'gsh_input_attestationDays'
-            )); ?>
+            ));*/ ?>
         </div>
-    </div>
+    </div>-->
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Add Confluence?", array(
+        <?php echo $this->Form->label(false, "Add wiki?", array(
             'for' => 'gsh_input_isConfluence',
             'class' => "col-sm-3 col-form-label"
         )); ?>
@@ -186,7 +186,7 @@
         </div>
     </div>
     <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, "Add Jira?", array(
+        <?php echo $this->Form->label(false, "Add project?", array(
             'for' => 'gsh_input_isJira',
             'class' => "col-sm-3 col-form-label"
         )); ?>

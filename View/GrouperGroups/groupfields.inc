@@ -107,7 +107,7 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
         )); */ ?>
     </div>
 </div>-->
-<fieldset id="form" class="">
+<fieldset id="form" class="container-fluid">
     <div class="form-group row py-2 bg-light">
         <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.group.name.label'), array(
             'for' => 'name',

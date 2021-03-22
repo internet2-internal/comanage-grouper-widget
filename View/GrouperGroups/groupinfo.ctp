@@ -14,7 +14,7 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
         <h2><strong>Group: </strong><?php echo $groupergroupsdetail['friendlyName']; ?></h2>
         <div class="d-flex align-items-center">
             <?php if ($isuserowner === 'T') : ?>
-                <button class="btn btn-grouper btn btn-primary mr-2" data-toggle="modal" data-target="#subscribers">View Subscribers <i class="fa fa-group"></i></button>
+                <button class="btn btn-grouper btn btn-primary mr-2" data-toggle="modal" data-target="#subscribers">View members <i class="fa fa-group"></i></button>
             <?php endif ?>
             <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn btn-success mt-0" target="_blank" role="button">
                 View in Grouper &nbsp;
@@ -57,7 +57,7 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
         <div class="modal-dialog modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Subscribers</h5>
+                    <h5 class="modal-title">Members</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
