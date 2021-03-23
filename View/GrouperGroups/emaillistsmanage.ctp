@@ -16,27 +16,27 @@
         <tbody>
             <tr>
                 <td><?php echo $this->Html->link(
-                        isset($group['name']) ? $group['domain'] . ':' . $group['name'] : "No Name",
+                        isset($group['name']) ? $group['domain'] . ':' . $group['name'] : "--",
                         array(
                             'controller' => 'groupergroups',
                             'action' => 'emaillistinfo',
                             '?' => array('groupname' => urlencode($group['name']))
                         )
                     ) ?></td>
-                <td><?php echo isset($group['description']) ? $group['description'] : "No Description"; ?></td>
+                <td><?php echo isset($group['description']) ? $group['description'] : "--"; ?></td>
                 <td>
-                    <a href="#">Subscribers (10)</a> |
-                    <a href="#">Moderators (2)</a> |
-                    <a href="#">Owners (1)</a>
+                    <a href="#"><?php echo _txt('pl.grouperlite.table.user-type-members'); ?> (10)</a> |
+                    <a href="#"><?php echo _txt('pl.grouperlite.table.user-type-moderators'); ?> (2)</a> |
+                    <a href="#"><?php echo _txt('pl.grouperlite.table.user-type-owners'); ?> (1)</a>
                 </td>
-                <td><?php echo isset($group['open']) && $group['open'] === 'T' ? 'Open' : 'Moderated'; ?></td>
+                <td><?php echo isset($group['open']) && $group['open'] === 'T' ? _txt('pl.grouperlite.table.status-open') : _txt('pl.grouperlite.table.status-moderated'); ?></td>
                 <td class="text-right">
-                    <span class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
-                        <button class="btn btn-grouper btn btn-raised btn btn-primary w-50 mr-1">
+                    <span class="d-flex flex-column flex-lg-row justify-content-center align-items-center">
+                        <?php /*<button class="btn btn-grouper btn btn-raised btn btn-primary w-50 mr-1">
                             <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                             <i class="fa fa-pencil fa-sm"></i>
-                        </button>
-                        <button class="btn btn-grouper btn btn-raised btn btn-danger w-50 ml-1">
+                        </button>*/ ?>
+                        <button class="btn btn-grouper btn btn-raised btn btn-danger ml-1 flex-fill">
                             <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
                             <i class="fa fa-ban fa-sm"></i>
                         </button>

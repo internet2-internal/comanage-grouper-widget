@@ -1,2 +1,2 @@
-<?php echo 'left group - '.$groupname; ?>
+<?php echo _txt('left group').' - '.$groupname; ?>
 <?php echo $groupergroupleft; ?>

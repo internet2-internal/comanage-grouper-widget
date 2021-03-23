@@ -3,93 +3,68 @@
 $baseUrl = 'https://grouper.staging.at.internet2.edu/grouper/';
 $path = 'grouperUi/app/UiV2Main.index';
 $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
-$groupUrlBase = $baseUrl.$path.$groupOperation;
+$groupUrlBase = $baseUrl . $path . $groupOperation;
 $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
-$attrUrlBase = $baseUrl.$path.$attrOperation;
+$attrUrlBase = $baseUrl . $path . $attrOperation;
 ?>
 
 <div>
     <div class="border-bottom py-4 mb-4 d-flex justify-content-between">
-        <h2><strong>Group: </strong><?php echo $groupergroupsdetail['displayName']; ?></h2>
-        <div>
-            <a href="<?php echo $groupUrlBase.$groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn btn-primary btn btn-raised" target="_blank" role="button">
-                View Group in Grouper &nbsp;
+        <h2><strong><?php echo _txt('pl.grouperlite.group.info.page-heading'); ?></strong> <?php echo $groupergroupsdetail['displayName']; ?></h2>
+        <div class="d-flex align-items-center">
+            <?php if ($isuserowner === 'T') : ?>
+                <button class="btn btn-grouper btn btn-primary mr-2" data-toggle="modal" data-target="#subscribers"><?php echo _txt('pl.grouperlite.action.view-members'); ?> <i class="fa fa-group"></i></button>
+            <?php endif ?>
+            <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn btn-primary btn btn-raised" target="_blank" role="button">
+                <?php echo _txt('pl.grouperlite.action.view-in-grouper'); ?> &nbsp;
                 <i class="fa fa-external-link"></i>
             </a>
         </div>
     </div>
     <div class="row">
         <div class="col-xl-6 col-xs-12 group-details">
-            <h3>Group Properties</h3>
-            <div class="form-group row no-gutters bg-lighter">
-                <label for="folder" class="col-sm-3 col-form-label font-weight-bold">Display Name:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['displayName']; ?>
-                </div>
+            <div class="d-flex align-items-center mb-3">
+                <h3 class="mb-1"><?php echo _txt('pl.grouperlite.group.info.properties-heading'); ?></h3>
+                <?php if ($isuserowner === 'T') : ?>
+                    <button class="btn btn-grouper btn btn-primary btn btn-sm ml-4">
+                        <?php echo _txt('pl.grouperlite.action.edit'); ?>
+                        <i class="fa fa-pencil fa-sm"></i>
+                    </button>
+                <?php endif; ?>
             </div>
-            <div class="form-group row no-gutters bg-light">
-                <label for="folder" class="col-sm-3 col-form-label font-weight-bold">Grouper Name:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['name']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-lighter">
-                <label for="folder" class="col-sm-3 col-form-label font-weight-bold">Display Extension:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['displayExtension']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-light">
-                <label for="folder" class="col-sm-3 col-form-label font-weight-bold">Extension:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['extension']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-lighter">
-                <label for="name" class="col-sm-3 col-form-label font-weight-bold">Enabled:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['enabled']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-light">
-                <label for="folder" class="col-sm-3 col-form-label font-weight-bold">Type of Group:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['typeOfGroup']; ?>
-                </div>
-            </div>
-            <div class="form-group row no-gutters bg-lighter">
-                <label for="name" class="col-sm-3 col-form-label font-weight-bold">UUID:</label>
-                <div class="col-sm-9 form-control-plaintext">
-                    <?php echo $groupergroupsdetail['uuid']; ?>
-                </div>
-            </div>
+            <?php echo $this->element('Components/groupproperties', array(
+                'group' => $groupergroupsdetail
+            )); ?>
         </div>
         <div class="col-xl-6 col-xs-12">
             <div class="table-responsive">
-                <h3>Attributes</h3>
-                <table class="table table-striped w-100">
-                    <thead>
-                        <tr>
-                            <th class="attr descr">Attribute name</th>
-                            <th class="attr definition">Attribute description</th>
-                            <th class="attr action">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($groupergroupsdetail['attributes'] as $attr): ?>
-                            <tr>
-                                <td><a href="/"><?php echo $attr['displayName']; ?></a></td>
-                                <td><?php echo $attr['description'] ?></td>
-                                <td>
-                                    <a href="<?php echo $attrUrlBase.$attr['uuid']; ?>" class="btn btn-grouper btn btn-primary btn btn-raised btn btn-block" target="_blank" role="button">
-                                        View <i class="fa fa-external-link"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                <h3><?php echo _txt('pl.grouperlite.group.info.attributes-heading'); ?></h3>
+                <?php echo $this->element('Components/groupattributes', array(
+                    'attributes' => $groupergroupsdetail['attributes'],
+                    'baseUrl' => $attrUrlBase
+                )); ?>
             </div>
         </div>
     </div>
 </div>
+
+<?php if ($isuserowner === 'T') : ?>
+    <div class="modal modal-primary fade" tabindex="-1" id="subscribers">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><?php echo _txt('pl.grouperlite.group.info.members-heading'); ?></h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <?php echo $this->element('Components/subscriberList', array('subscribers' => $groupergroupssubscribers)); ?>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-grouper btn btn-link" data-dismiss="modal"><?php echo ('pl.grouperlite.action.close'); ?></button>
+                </div>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>

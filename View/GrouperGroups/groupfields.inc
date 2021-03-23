@@ -107,7 +107,7 @@ $PRIVILEGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
         )); */ ?>
     </div>
 </div>-->
-<fieldset id="form" class="">
+<fieldset id="form" class="container-fluid">
     <div class="form-group row py-2 bg-light">
         <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.group.name.label'), array(
             'for' => 'name',
@@ -156,12 +156,12 @@ $PRIVILEGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
                 'rows' => 5
             )); ?>
             <small id="descrHelp" class="form-text text-muted">
-                Description contains notes about the group, which could include: what the group represents, why it was created, etc.
+                <?php echo _txt('pl.grouperlite.form.group.description.help'); ?>
             </small>
         </div>
     </div>
     <div class="form-group row py-2 bg-lighter">
-        <legend class="col-form-label col-sm-3 pt-0">Privileges:</legend>
+        <legend class="col-form-label col-sm-3 pt-0"><?php echo _txt('pl.grouperlite.form.group.privs.label'); ?>:</legend>
         <div class="col-sm-9">
             <div class="d-flex">
                 <?php foreach ($PRIVILEGES as $opt) : ?>
