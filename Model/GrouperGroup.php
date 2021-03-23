@@ -47,6 +47,7 @@ class GrouperGroup extends GrouperLiteAppModel
   /** @var string  Group whose members can create Groups via Template process*/
   private $templateCreationGroup = 'ref:workinggroupadmins';
 
+
   /**
    * Verifies if user is an owner/admin of a group and then stores results in Session.
    * Session variable is reset on Group Creation and Group Deletion
@@ -83,6 +84,7 @@ class GrouperGroup extends GrouperLiteAppModel
       throw $e;
     }
   }
+
 
   /**
    * Used to instantiate API class
@@ -413,7 +415,7 @@ class GrouperGroup extends GrouperLiteAppModel
    * @throws GrouperLiteException
    *
    */
-  public function createGroupFromTemplate(string $userId, array $groupData) {
+  public function createGroupWithTemplate(string $userId, array $groupData) {
     $this->initApi();
 
     try {
@@ -437,7 +439,7 @@ class GrouperGroup extends GrouperLiteAppModel
       // Reset Session variable that shows if User is an owner or not
       $this->resetUserOwner();
 
-      return $this->grouperAPI->createGroupFromTemplate($args);
+      return $this->grouperAPI->createGroupWithTemplate($args);
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -447,26 +449,49 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
-   * Creates a new Grouper Group
+   * Delete a Grouper Group using the Template methodology in Grouper
    *
-   * @param string $userId Id of user
-   * @param string $groupName Display Name of Group creating, do not confuse with Name field that is ID!
-   * @param string $stemName Full Stem (Folder) Name in format of 'stem:substem:subsubstem'
-   * @param string $groupDesc Description of Group creating
-   * @return bool True if saved | False if already created
+   * @param string $userId Id of User
+   * @param array $groupData Data needed to delete a Grouper Group via Template
+   * @return bool True if successfully deleted record
    * @throws GrouperLiteException
    *
    */
-  public function createGroup(string $userId, string $groupName, string $stemName, string $groupDesc) {
+  public function deleteGroupWithTemplate(string $userId, array $groupData) {
     $this->initApi();
 
     try {
       $args = array();
-      $args['groupType'] = 'Optins';
       $args['userId'] = $userId;
-      $args['groupName'] = $groupName;
-      $args['stemName'] = $stemName;
-      $args['groupDescription'] = $groupDesc;
+      $args['workingGroupExt'] = $groupData['workingGroupExt'];
+
+      // Reset Session variable that shows if User is an owner or not
+      $this->resetUserOwner();
+
+      return $this->grouperAPI->deleteGroupWithTemplate($args);
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+  }
+
+  /**
+   * Creates/Updates a new Grouper Group not Template related
+   *
+   * @param string $userId Id of user
+   * @param array $data Data from form to Save in Grouper as a Group
+   * @return bool True if saved | False if already created
+   * @throws GrouperLiteException
+   *
+   */
+  public function createUpdateGroup(string $userId, array $data) {
+    $this->initApi();
+
+    try {
+      $args = $data;
+      $args['userId'] = $userId;
 
       // Reset Session variable that shows if User is an owner or not
       $this->resetUserOwner();

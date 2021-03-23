@@ -337,9 +337,9 @@ class GrouperGroupsController extends GrouperLiteAppController
    * Editing via a template will not be supported in this version of the plugin - Bill Kaufman
    *
    */
-  public function groupCreateTemplateForm() {
+  public function groupCreateTemplate() {
     if ($this->request->is('post')){
-      if(!$this->GrouperGroup->createGroupFromTemplate($this->userId, $this->request->data)){
+      if(!$this->GrouperGroup->createGroupWithTemplate($this->userId, $this->request->data)){
         $this->Flash->set("Error in creating group!", array('key' => 'error'));
         return $this->redirect(array('action' => 'groupoptin'));
       }
@@ -347,20 +347,48 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('title', _txt('pl.grouperlite.title.templatecreate'));
   }
 
+  /**
+   * Delete a Grouper Group via Grouper Template
+   *
+   */
+  public function groupDeleteTemplate() {
+      if(!$this->GrouperGroup->deleteGroupWithTemplate($this->userId, $this->request->data)){
+        $this->Flash->set("Error in deleting group!", array('key' => 'error'));
+        return $this->redirect(array('action' => 'groupoptin'));
+      }
 
-  //TODO - Need to combine this form with code below for groupCreate
-  public function groupCreateForm() {
+    $this->set('title', _txt('pl.grouperlite.title.templatecreate'));
+  }
+
+
+  public function groupCreate() {
+    if ($this->request->is('post')){
+      if(!$this->GrouperGroup->createUpdateGroup($this->userId, $this->request->data)){
+        $this->Flash->set("Error in creating group!", array('key' => 'error'));
+        return $this->redirect(array('action' => 'groupOwner'));
+      } else {
+        $this->Flash->set("Your Group has been created!", array('key' => 'success'));
+        return $this->redirect(array('action' => 'groupOwner'));
+      }
+    }
+
     $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
     $this->set('grouperstems', $this->GrouperGroup->getOwnedStems($this->userId));
   }
 
-  public function groupCreate() {
-    $name = urldecode($this->request->data['name']);
-    $set = urldecode($this->request->data['set']);
-    $descr = urldecode($this->request->data['description']);
-    // Debugger::dump($this->request->data);
-    $this->set('groupergroupadded', $this->GrouperGroup->createGroup($this->userId, $name, $set, $descr));
+  //TODO - Finish this call
+  public function groupDelete() {
+      if(!$this->GrouperGroup->deleteGroup($this->userId, $this->request->data)){
+        $this->Flash->set("Error in deleting group!", array('key' => 'error'));
+        return $this->redirect(array('action' => 'groupOwner'));
+      } else {
+        $this->Flash->set("Your Group has been deleted!", array('key' => 'success'));
+        return $this->redirect(array('action' => 'groupOwner'));
+      }
+
+    $this->set('grouperstems', $this->GrouperGroup->getOwnedStems($this->userId));
   }
+
 
   /**
    * Process to join a group displayed on the "Optin" page
@@ -451,11 +479,11 @@ class GrouperGroupsController extends GrouperLiteAppController
     $p['emaillistsmember'] = true;
     $p['emaillistsmanage'] = true;
     $p['emaillistsinfo'] = true;
-    $p['groupcreateform'] = true;
     $p['groupcreate'] = true;
+    $p['groupdelete'] = true;
     $p['joingroup'] = true;
     $p['leavegroup'] = true;
-    $p['groupcreatetemplateform'] = true;
+    $p['groupcreatetemplate'] = true;
 
     $this->set('permissions', $p);
 

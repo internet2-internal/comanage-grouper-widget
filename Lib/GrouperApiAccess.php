@@ -395,19 +395,18 @@ class GrouperApiAccess
   }
 
   /**
-   * Method used to create a new Group in Grouper via the Template method.
+   * Method used to CREATE a new Group in Grouper via the Template method.
    *
    * @param array $queryData Array of conditions and data adding new Grouper Group
    * @return bool True if added successfully
    * @throws GrouperLiteException
    *
    */
-  public function createGroupFromTemplate(array $queryData) {
+  public function createGroupWithTemplate(array $queryData) {
     //Currently only supporting create group, need to test if update a group will work!
 
     $data = $queryData['data'];
     $userId = $queryData['userId'];
-
 
     //Build request logic
     $inputFields = array();
@@ -430,9 +429,56 @@ class GrouperApiAccess
       )
     );
 
-    echo json_encode($groupToSave);
-    exit();
-    //TODO - take out exit and finish by running an example through
+    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+    $connectionUrl = "{$this->config['fullUrl']}/gshTemplateExec";
+
+    try {
+      $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($groupToSave));
+
+      if (isset($results['WsGshTemplateExecResult']['resultMetadata']['resultCode'])) {
+        if (stripos($results['WsGshTemplateExecResult']['resultMetadata']['resultCode'], "SUCCESS", 0) !== false) {
+          return true;
+        }
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
+      throw $e;
+    }
+    return false;
+  }
+
+  /**
+   * Method used to DELETE a Group in Grouper via the Template method.
+   *
+   * @param array $queryData Array of conditions and data adding new Grouper Group
+   * @return bool True if deleted successfully
+   * @throws GrouperLiteException
+   *
+   */
+  public function deleteGroupWithTemplate(array $queryData) {
+
+    $workingGroupExt = $queryData['workingGroupExt'];
+    $userId = $queryData['userId'];
+
+    $groupToDelete = array(
+      "WsRestGshTemplateExecRequest" => array(
+        "gshTemplateActAsSubjectLookup" => array(
+          "subjectSourceId" => "ldap",
+          "subjectId" => $userId
+        ),
+        "ownerStemLookup" => array(
+          "stemName" => "ref:incommon-collab"
+        ),
+        "ownerType" => "stem",
+        "configId" => "createNewWorkingGroup",
+        "inputs" => array(
+          array(
+            "name" => "gsh_input_workingGroupExtension",
+            "value" => $workingGroupExt
+          )
+        )
+      )
+    );
 
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
     $connectionUrl = "{$this->config['fullUrl']}/gshTemplateExec";
@@ -453,7 +499,7 @@ class GrouperApiAccess
   }
 
   /**
-   * NOTE: This will probably changes once templates become available to use
+   * For creating/updating Ad-Hoc groups not using the Grouper Template format
    *
    * Create or Update a Group where User is Admin/Owner
    *
@@ -462,15 +508,19 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    */
   public function createUpdateGroup(array $queryData) {
-    //TODO - Need to add checking for missing ':'
-    //Currently only supporting create group, need to test if update a group will work!
+    //TODO Currently only supporting create group, need to test if update a group will work!
 
-    $groupName = $queryData['groupName'];
-    $stemName = $queryData['stemName'];
+    $groupName = htmlentities($queryData['name']);
+    $stemName = htmlentities($queryData['stem']);
     $userId = $queryData['userId'];
-    $groupDescription = $queryData['groupDescription'];
+    $groupDescription = htmlentities($queryData['description']);
+    $privileges = $queryData['privileges'];
 
-    $newGroupToSave = $stemName . $groupName;
+    //Group name may be in "friendly" format, so need to do some small conversions before saving.
+    $newGroupName = ucfirst(strtolower($groupName));
+    $newGroupName = str_replace(' ', '', $newGroupName);
+
+    $newGroupToSave = "$stemName:$newGroupName";
 
     //Build request logic
     $groupToSave = array(
@@ -482,7 +532,8 @@ class GrouperApiAccess
           array(
             "wsGroup" => array(
               "description" => $groupDescription,
-              "name" => $newGroupToSave
+              "name" => $newGroupToSave,
+              "displayExtension" => $groupName
             ),
             "wsGroupLookup" => array(
               "groupName" => $groupDescription
