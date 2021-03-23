@@ -286,8 +286,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Set initial settings for pagination
     $scope = [
       'userId' => $this->userId,
-      'page' => ($this->passedArgs['page'] ? $this->passedArgs['page']: $this->paginate['page']),
-      'limit' => ($this->passedArgs['limit'] ? $this->passedArgs['limit']: $this->paginate['limit']),
+      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page']: $this->paginate['page']),
+      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit']: $this->paginate['limit']),
     ];
 
     if (isset($this->request->data['search'])) {
@@ -341,6 +341,9 @@ class GrouperGroupsController extends GrouperLiteAppController
     if ($this->request->is('post')){
       if(!$this->GrouperGroup->createGroupWithTemplate($this->userId, $this->request->data)){
         $this->Flash->set("Error in creating group!", array('key' => 'error'));
+        return $this->redirect(array('action' => 'groupoptin'));
+      } else {
+        $this->Flash->set("Success in creating group!", array('key' => 'success'));
         return $this->redirect(array('action' => 'groupoptin'));
       }
     }

@@ -470,7 +470,7 @@ class GrouperApiAccess
           "stemName" => "ref:incommon-collab"
         ),
         "ownerType" => "stem",
-        "configId" => "createNewWorkingGroup",
+        "configId" => "createWorkingGroup",
         "inputs" => array(
           array(
             "name" => "gsh_input_workingGroupExtension",
