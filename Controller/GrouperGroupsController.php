@@ -137,6 +137,8 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->set('groupergroupssubscribers', array());
       $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
     }
+
+    $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.url'));
   }
 
   /**
@@ -554,5 +556,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       'enabled' => 'T',
       'attributes' => array()
     ));
+    $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.url'));
+
   }
 }
