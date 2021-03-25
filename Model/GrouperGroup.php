@@ -138,6 +138,19 @@ class GrouperGroup extends GrouperLiteAppModel
     }
   }
 
+  public function filteredMemberOfEmails(array $conditions) {
+    $memberOfEmails = $this->filteredMemberOfGroups($conditions);
+
+    // Strip out all Groups that are not in Sympa Stem/Directory
+    foreach($memberOfEmails as $key => $value){
+      if(strpos($value['name'], 'sympa') === false) {
+        unset($memberOfEmails[$key]);
+      }
+    }
+
+    return $memberOfEmails;
+  }
+
   /**
    * Internal process used by other functions to fetch Groups the User is a member of
    *
@@ -360,6 +373,19 @@ class GrouperGroup extends GrouperLiteAppModel
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+  }
+
+  public function optinEmailGroups(array $conditions) {
+    $allGroups = $this->optinGroups($conditions);
+
+    // Strip out all Groups that are not in Sympa Stem/Directory
+    foreach($allGroups as $key => $value){
+      if(strpos($value['name'], 'sympa') === false) {
+        unset($allGroups[$key]);
+      }
+    }
+
+    return $allGroups;
   }
 
   /**

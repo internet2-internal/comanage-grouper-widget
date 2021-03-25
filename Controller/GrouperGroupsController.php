@@ -497,13 +497,27 @@ class GrouperGroupsController extends GrouperLiteAppController
 
   public function emaillistsOptin() {
     $this->set('title', _txt('pl.grouperlite.title.emaillists-join'));
-    // mock data
-    $this->set('group', array(
-      'member' => true,
-      'name' => 'Email List 1',
-      'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-      'enabled' => 'T'
-    ));
+
+    //Set initial settings for pagination
+    $scope = [
+      'userId' => $this->userId,
+      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page']: $this->paginate['page']),
+      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit']: $this->paginate['limit']),
+    ];
+
+    try {
+      //Add settings for optinEmailLists
+      $scope['method'] = 'optinEmailGroups';
+
+      $data = $this->Paginator->paginate('GrouperGroup', $scope);
+      $this->set('emailgroups', $data);
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+      $this->Flash->set("An error occurred with the Optin Groups, please try again later.", array('key' => 'error'));
+      $this->set('emailgroups', array());
+      return;
+    }
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
@@ -512,18 +526,33 @@ class GrouperGroupsController extends GrouperLiteAppController
   public function emaillistsMember()
   {
     $this->set('title', _txt('pl.grouperlite.title.emaillists-member'));
-    // mock data
-    $this->set('group', array(
-      'member' => true,
-      'name' => 'Email List 1',
-      'domain' => 'internet2',
-      'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-      'enabled' => 'T'
-    ));
+
+    //Set initial settings for pagination
+    $scope = [
+      'userId' => $this->userId,
+      'page' => ($this->passedArgs['page'] ? $this->passedArgs['page']: $this->paginate['page']),
+      'limit' => ($this->passedArgs['limit'] ? $this->passedArgs['limit']: $this->paginate['limit']),
+    ];
+
+    try {
+      //Add setting for Group Membership
+      $scope['method'] = 'filteredMemberOfEmails';
+
+      $data = $this->Paginator->paginate('GrouperGroup', $scope);
+      $this->set('emailgroups', $data);
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+
+      $this->Flash->set("Your Member Group cannot be found, please try again later.", array('key' => 'error'));
+      $this->set('emailgroups', array());
+      return;
+    }
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
+
 
   public function emaillistsManage() {
     $this->set('title', _txt('pl.grouperlite.title.emaillists-manage'));
