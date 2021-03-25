@@ -1,0 +1,57 @@
+<style>
+    :root {
+        --red: #CC3333;
+        --blue: #1D7AB4;
+        --green: #22AA22;
+        --orange: #faa732;
+        --teal: #1c6070;
+        --darkteal: #003f59;
+        --link: #0076a5;
+        --link-hover: #003f59;
+        --danger: var(--red);
+        --success: var(--green);
+        --primary: var(--teal);
+        --warning: var(--orange);
+        --secondary: var(--darkteal)
+    }
+
+    .grouper .btn:not(.btn-link) {
+        box-shadow: 0 2px 2px 0 rgba(0, 0, 0, .14), 0 3px 1px -2px rgba(0, 0, 0, .2), 0 1px 5px 0 rgba(0, 0, 0, .12);
+        max-width: 220px;
+    }
+
+    .grouper .btn:hover {
+        text-decoration: none !important;
+        filter: brightness(1.1);
+    }
+
+    .grouper .btn.btn-primary {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .grouper .btn.btn-success {
+        background-color: var(--success);
+        border-color: var(--success);
+    }
+
+    .grouper .btn.btn-danger {
+        background-color: var(--danger);
+        border-color: var(--danger);
+    }
+
+    .grouper .btn.btn-secondary {
+        background-color: var(--secondary);
+        border-color: var(--secondary);
+    }
+
+    .grouper .btn.btn-link,
+    .grouper a:not(.btn) {
+        color: var(--link);
+    }
+
+    .grouper .btn.btn-link:hover,
+    .grouper a:not(.btn):hover {
+        color: var(--link-hover);
+    }
+</style>

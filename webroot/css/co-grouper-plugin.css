@@ -1,0 +1,275 @@
+.badge.badge-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn.btn-icon {
+    color: white;
+    padding: 0;
+    margin: 0;
+}
+
+.btn-sm {
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    line-height: 1;
+    border-radius: .2rem;
+}
+
+a {
+    color: var(--primary);
+}
+
+#grouper-plugin .btn.btn-primary:hover {
+    background-color: black;
+    border-color: black;
+}
+
+#grouper-plugin .input-group .btn {
+    border-radius: 0;
+}
+
+#grouper-plugin .nav.nav-tabs .nav-item {
+    margin-right: 2px;
+}
+
+#grouper-plugin .nav.nav-tabs .nav-item a.nav-link {
+    padding: 0.75rem 2rem;
+    transition: background-color .2s cubic-bezier(.4, 0, .2, 1), color .2s cubic-bezier(.4, 0, .2, 1);
+    border-radius: 0;
+    ;
+}
+
+#grouper-plugin .nav.nav-tabs .nav-item a.nav-link:not(.active) {
+    color: white;
+    background: var(--primary);
+}
+
+#grouper-plugin .nav.nav-tabs .nav-item a.nav-link:not(.active):hover {
+    border-color: black;
+    background: black;
+}
+
+#grouper-plugin .nav.nav-tabs .nav-item a.nav-link:not(.active):focus {
+    border-color: transparent;
+}
+
+#grouper-plugin .table {}
+
+#grouper-plugin .table thead {}
+
+#grouper-plugin .table thead th {
+    background-color: var(--primary);
+    color: white;
+}
+
+#grouper-plugin .table thead th.group {}
+
+#grouper-plugin .table thead th.group.name {
+    min-width: 200px;
+}
+
+#grouper-plugin .table thead th.group.path {
+    min-width: 200px;
+}
+
+#grouper-plugin .table thead th.group.description {
+    width: auto;
+}
+
+#grouper-plugin .table thead th.group.action {
+    width: 20%;
+    max-width: 200px;
+}
+
+#grouper-plugin .table thead th.attr {
+    vertical-align: middle;
+}
+
+#grouper-plugin .table thead th.attr.action {
+    width: 100px;
+}
+
+#grouper-plugin .table thead th.group.open, #grouper-plugin .table thead th.group.status {
+    width: 80px;
+}
+
+#grouper-plugin .table tfoot tr th {
+    padding: 0;
+}
+
+#grouper-plugin .table thead th, #grouper-plugin .table tbody td {
+    padding: 0.75em;
+    text-align: left;
+    border-top: none;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    font-weight: normal;
+    vertical-align: middle;
+}
+
+#grouper-plugin .form-control, #grouper-plugin .custom-select {
+    border-radius: 0;
+}
+
+#grouper-plugin .input-group.input-group-search input.form-control {
+    font-size: 1.25rem;
+    padding: 1.3rem 1rem;
+}
+
+#grouper-plugin .input-group.input-group-search .input-group-append .btn.btn-outline-secondary {
+    font-size: 1.25rem;
+    border-color: #ced4da;
+    color: inherit;
+}
+
+#grouper-plugin .input-group.input-group-search .input-group-append .btn.btn-outline-secondary:hover {
+    background-color: black;
+    color: white;
+}
+
+#grouper-plugin .btn.btn-link.btn-text {
+    padding: 0;
+    margin: 0;
+}
+
+#grouper-plugin .paging {
+    background: var(--primary);
+    color: white;
+}
+
+.logo-fluid {
+    max-width: 194px;
+    height: auto;
+}
+
+.badge {
+    font-size: 100%;
+}
+
+.twitter-typeahead {
+    width: 100%;
+}
+
+.tt-menu {
+    width: 422px;
+    margin: 12px 0;
+    padding: 8px 0;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    border-radius: 8px;
+    -webkit-box-shadow: 0 5px 10px rgba(0, 0, 0, .2);
+    -moz-box-shadow: 0 5px 10px rgba(0, 0, 0, .2);
+    box-shadow: 0 5px 10px rgba(0, 0, 0, .2);
+}
+
+.tt-suggestion {
+    padding: 3px 20px;
+    font-size: 18px;
+    line-height: 24px;
+}
+
+.tt-cursor {
+    background-color: #EEE;
+}
+
+.input-group>.input.text {
+    position: relative;
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+a.list-group-item-action:hover {
+    text-decoration: underline;
+}
+
+a.list-group-item-action:hover .fa {
+    text-decoration: none;
+}
+
+.modal.modal-primary .modal-header {
+    background: var(--primary);
+    color: white;
+}
+
+.modal.modal-primary .modal-title, .modal.modal-primary .modal-header, .modal.modal-primary .close {
+    color: white;
+}
+
+.modal.modal-primary .close {
+    opacity: 1;
+}
+
+.grouper #pagination label {
+    margin-bottom: 0;
+}
+
+.grouper .pagination {
+    margin: 0;
+    background-color: var(--primary);
+    color: white;
+    padding: 2px;
+}
+
+.grouper .counter {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.grouper .pagination a {
+    color: white;
+}
+
+.grouper .pagination .pagination-element:not(.pagination-numbers):not(.pagination-limit) {
+    padding: 0.5rem;
+    margin-right: 0.5rem;
+}
+
+.grouper .pagination .pagination-element.pagination-limit {
+    padding: 0 1rem;
+}
+
+.grouper .pagination .pagination-element.pagination-numbers {
+    margin-right: 1rem;
+}
+
+.grouper .pagination .pagination-element.pagination-numbers-link:not(:first-child) {
+    border-left: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-list>span {
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 0.5rem 1rem;
+}
+
+.grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-link:not(:empty) {
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 0.5rem 1rem;
+}
+
+.grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-list .current.pagination-numbers-item {
+    background: white;
+    color: var(--primary);
+}
+
+.grouper .pagination .pagination-element.pagination-form * {
+    margin: 0 0.5rem 0 0;
+}
+
+.grouper .pagination .btn {
+    padding: 0.2rem 1rem;
+    filter: brightness(120%);
+}
+
+.grouper .pagination label {
+    margin: 0;
+}
+
+.grouper .pagination .muted {
+    color: rgba(255, 255, 255, 0.8);
+}

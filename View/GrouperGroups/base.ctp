@@ -1,0 +1,19 @@
+<?php
+print $this->element('GrouperLite.base-styles');
+print $this->Html->css('GrouperLite.co-grouper-plugin') . "\n    ";
+?>
+<!-- Load JavaScript -->
+<?php /* only JQuery here - other scripts at bottom */
+print $this->Html->script('GrouperLite.typeahead.bundle.js') . "\n    ";
+
+$this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => 'groupergroups', 'action' => 'groupoptin'), array('prepend' => true));
+?>
+
+<div id="grouper-plugin" class="grouper pt-2">
+    <div class="d-flex align-items-center mb-4">
+        <?php print $this->Html->image('GrouperLite.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
+        <h2><?php echo $title; ?></h2>
+        <!--<div class="ml-auto"><a href="#">Why Grouper?</a></div>-->
+    </div>
+    <?php echo $this->fetch('content'); ?>
+</div>
