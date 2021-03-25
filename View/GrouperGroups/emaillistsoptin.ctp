@@ -13,6 +13,7 @@
             </tr>
         </thead>
         <tbody>
+            <?php foreach ($emailgroups as $group) : ?>
             <tr>
                 <td><?php echo $this->Html->link(
                         isset($group['name']) ? $group['domain'] . ':' . $group['name'] : "No Name",
@@ -30,6 +31,7 @@
                     </button>
                 </td>
             </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>

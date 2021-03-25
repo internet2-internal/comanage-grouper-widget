@@ -13,6 +13,7 @@
             </tr>
         </thead>
         <tbody>
+            <?php foreach ($emailgroups as $group) : ?>
             <tr>
                 <td><?php echo $this->Html->link(
                     isset($group['name']) ? $group['domain'].':'.$group['name'] : "No Name",
@@ -23,13 +24,15 @@
                     )
                 ) ?></td>
                 <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
-                <td class="text-center">
-                    <button class="btn btn-raised btn-danger" type="submit">
-                        <?php echo _txt('pl.grouperlite.action.leave') ?>
-                        <i class="fa fa-<?php echo $member ? 'user-times' : 'users'; ?> fa-sm"></i>
-                    </button>
+                <td>
+                  <?php echo $group['optedin'] ? $this->element('GrouperLite.Components/optAction', array(
+                    'member' => $group['optedin'],
+                    'action' => 'leavegroup',
+                    'group' => $group['name']
+                  )) : ''; ?>
                 </td>
             </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>
