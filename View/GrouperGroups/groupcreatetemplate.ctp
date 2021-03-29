@@ -10,7 +10,7 @@ $model = $this->name;
         <div class="col-lg-9 col-xs-12 col-xl-6">
             <div class="create-group">
                 <?php echo $this->Form->create(false, array(
-                    'url' => array('controller' => 'groupergroups', 'action' => 'groupcreatetemplate')
+                    'url' => array('controller' => 'grouper_groups', 'action' => 'groupcreatetemplate')
                 )); ?>
                 <?php
                 if (!empty($this->plugin)) {

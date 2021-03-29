@@ -31,7 +31,7 @@ class CoGrouperLitesController extends SDWController {
 
     $this->set('pl_grouperlite_index_url', Router::url([
       'plugin' => "grouper_lite",
-      'controller' => 'GrouperGroups',
+      'controller' => 'grouper_groups',
       'action' => 'index',
       'co' => $this->cur_co['Co']['id'],
       'glid' => $id

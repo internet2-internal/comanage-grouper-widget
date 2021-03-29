@@ -53,7 +53,7 @@ echo $this->element('GrouperLite.base-styles');
                             <a class="btn btn-primary" href="<?php print $this->Html->url(
                                                                     array(
                                                                         'plugin' => "grouper_lite",
-                                                                        'controller' => 'GrouperGroups',
+                                                                        'controller' => 'grouper_groups',
                                                                         'action' => 'groupoptin',
                                                                         'co' => $coid,
                                                                         'glid' => $glid
@@ -64,7 +64,7 @@ echo $this->element('GrouperLite.base-styles');
                             <a class="btn btn-primary mt-1" href="<?php print $this->Html->url(
                                                                         array(
                                                                             'plugin' => "grouper_lite",
-                                                                            'controller' => 'GrouperGroups',
+                                                                            'controller' => 'grouper_groups',
                                                                             'action' => 'groupmember',
                                                                             'co' => $coid,
                                                                             'glid' => $glid
@@ -76,7 +76,7 @@ echo $this->element('GrouperLite.base-styles');
                             <a class="btn btn-primary mt-1" href="<?php print $this->Html->url(
                                                                         array(
                                                                             'plugin' => "grouper_lite",
-                                                                            'controller' => 'GrouperGroups',
+                                                                            'controller' => 'grouper_groups',
                                                                             'action' => 'groupowner',
                                                                             'co' => $coid,
                                                                             'glid' => $glid
@@ -93,7 +93,7 @@ echo $this->element('GrouperLite.base-styles');
                             <a class="btn btn-secondary" href="<?php print $this->Html->url(
                                                                     array(
                                                                         'plugin' => "grouper_lite",
-                                                                        'controller' => 'GrouperGroups',
+                                                                        'controller' => 'grouper_groups',
                                                                         'action' => 'emaillistsoptin',
                                                                         'co' => $coid,
                                                                         'glid' => $glid
@@ -104,7 +104,7 @@ echo $this->element('GrouperLite.base-styles');
                             <a class="btn btn-secondary mt-1" href="<?php print $this->Html->url(
                                                                         array(
                                                                             'plugin' => "grouper_lite",
-                                                                            'controller' => 'GrouperGroups',
+                                                                            'controller' => 'grouper_groups',
                                                                             'action' => 'emaillistsMember',
                                                                             'co' => $coid,
                                                                             'glid' => $glid
@@ -116,7 +116,7 @@ echo $this->element('GrouperLite.base-styles');
                             <a class="btn btn-secondary mt-1" href="<?php print $this->Html->url(
                                                                         array(
                                                                             'plugin' => "grouper_lite",
-                                                                            'controller' => 'GrouperGroups',
+                                                                            'controller' => 'grouper_groups',
                                                                             'action' => 'emaillistsManage',
                                                                             'co' => $coid,
                                                                             'glid' => $glid

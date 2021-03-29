@@ -71,16 +71,13 @@ class GrouperApiAccess
   }
 
   /**
-   * NOT BEING USED
    * Get User information from Grouper Web Service
    *
-   * @param array $queryData Array of conditions for querying
-   * @return array
+   * @return String User ID in Grouper Groups
    * @throws Exception
    */
-  public function getGrouperUser(array $queryData) {
+  public function getGrouperUserId() {
 
-    $userId = $queryData['userId'];
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
 
     // Create attributes want returned from call to Grouper WS
@@ -94,7 +91,7 @@ class GrouperApiAccess
           'givenname'
         ),
         'wsSubjectLookups' => array(
-          array('subjectIdentifier' => $userId)
+          array('subjectIdentifier' => $_SERVER['REMOTE_USER'])
         )
       )
     );
@@ -114,7 +111,7 @@ class GrouperApiAccess
       throw $e;
     }
 
-    return array();
+    return '';
   }
 
   /**

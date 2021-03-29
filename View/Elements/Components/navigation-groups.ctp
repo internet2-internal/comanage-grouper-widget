@@ -5,7 +5,7 @@
             print $this->Html->link(
                 _txt('pl.grouperlite.nav.groups-can-join'),
                 array(
-                    'controller' => 'groupergroups',
+                    'controller' => 'grouper_groups',
                     'action' => 'groupoptin'
                 ),
                 array('class' => array('nav-link', $active == 'groupoptin' ? 'active' : ''))
@@ -17,7 +17,7 @@
             print $this->Html->link(
                 _txt('pl.grouperlite.nav.memberships'),
                 array(
-                    'controller' => 'groupergroups',
+                    'controller' => 'grouper_groups',
                     'action' => 'groupmember'
                 ),
                 array('class' => array('nav-link', $active == 'groupmember' ? 'active' : ''))
@@ -29,7 +29,7 @@
             print $this->Html->link(
                 _txt('pl.grouperlite.nav.groups-presided'),
                 array(
-                    'controller' => 'groupergroups',
+                    'controller' => 'grouper_groups',
                     'action' => 'groupowner'
                 ),
                 array('class' => array('nav-link', $active == 'groupowner' ? 'active' : ''))
@@ -42,7 +42,7 @@
             <?php
             $createGroupUrl = $this->Html->url(
                 array(
-                    'controller' => 'groupergroups',
+                    'controller' => 'grouper_groups',
                     'action' => 'groupcreateform'
                 )
             );
@@ -56,7 +56,7 @@
         <?php
         $gotoEmailListsUrl = $this->Html->url(
             array(
-                'controller' => 'groupergroups',
+                'controller' => 'grouper_groups',
                 'action' => 'emaillistsoptin'
             )
         );

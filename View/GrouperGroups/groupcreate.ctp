@@ -15,7 +15,7 @@ $model = $this->name;
                 <?php endforeach; ?>
 
                 <?php echo $this->Form->create(false, array(
-                    'url' => array('controller' => 'groupergroups', 'action' => 'groupcreate')
+                    'url' => array('controller' => 'grouper_groups', 'action' => 'groupcreate')
                 )); ?>
                 <?php
                 if (!empty($this->plugin)) {
