@@ -102,7 +102,7 @@ class GrouperGroupsController extends GrouperLiteAppController
    */
   public function index() {
     return $this->redirect(
-      array('controller' => 'GrouperGroups', 'action' => 'groupoptin')
+      array('controller' => 'grouper_groups', 'action' => 'groupoptin')
     );
   }
 

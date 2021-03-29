@@ -24,7 +24,7 @@
                 <tr>
                     <td><a href="<?php echo $this->Html->url(
                                         array(
-                                            'controller' => 'groupergroups',
+                                            'controller' => 'grouper_groups',
                                             'action' => 'groupinfo',
                                             '?' => array('groupname' => urlencode($group['name']))
                                         )

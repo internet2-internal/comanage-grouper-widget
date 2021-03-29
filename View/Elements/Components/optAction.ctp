@@ -1,5 +1,5 @@
 <?php echo $this->Form->create(false, array(
-  'url' => array('controller' => 'groupergroups', 'action' => $action),
+  'url' => array('controller' => 'grouper_groups', 'action' => $action),
   'class' => 'd-flex justify-content-center'
 )); ?>
 <?php print $this->Form->hidden('GroupName', array('default' => $group)); ?>
