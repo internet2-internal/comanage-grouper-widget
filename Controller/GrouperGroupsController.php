@@ -180,8 +180,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Set initial settings for pagination
     $scope = [
       'userId' => $this->userId,
-      'page' => ($this->passedArgs['page'] ? $this->passedArgs['page']: $this->paginate['page']),
-      'limit' => ($this->passedArgs['limit'] ? $this->passedArgs['limit']: $this->paginate['limit']),
+      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page']: $this->paginate['page']),
+      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit']: $this->paginate['limit']),
     ];
 
     if (isset($this->request->data['search'])) {
@@ -235,8 +235,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Set initial settings for pagination
     $scope = [
       'userId' => $this->userId,
-      'page' => ($this->passedArgs['page'] ? $this->passedArgs['page']: $this->paginate['page']),
-      'limit' => ($this->passedArgs['limit'] ? $this->passedArgs['limit']: $this->paginate['limit']),
+      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page']: $this->paginate['page']),
+      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit']: $this->paginate['limit']),
     ];
 
     if (isset($this->request->data['search'])) {
@@ -463,9 +463,17 @@ class GrouperGroupsController extends GrouperLiteAppController
   function isAuthorized() {
     $roles = $this->Role->calculateCMRoles();
 
-    //Need to pull in UserID for access to Grouper
+    //This call just pulls in user ID from comanage but not Grouper, need the Grouper Id for API calls.
+    /*
     if ($this->Session->check('Auth.User.username')) {
       $this->userId = $this->Session->read('Auth.User.username');
+    }*/
+
+    if ($this->Session->check('Plugin.Grouper.UserId')) {
+      $this->userId = $this->Session->read('Plugin.Grouper.UserId');
+    } else {
+      $this->userId = $this->GrouperGroup->getGrouperUserId();
+      $this->Session->write('Plugin.Grouper.UserId', $this->userId);
     }
 
     // Determine what operations this user can perform
@@ -530,8 +538,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Set initial settings for pagination
     $scope = [
       'userId' => $this->userId,
-      'page' => ($this->passedArgs['page'] ? $this->passedArgs['page']: $this->paginate['page']),
-      'limit' => ($this->passedArgs['limit'] ? $this->passedArgs['limit']: $this->paginate['limit']),
+      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page']: $this->paginate['page']),
+      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit']: $this->paginate['limit']),
     ];
 
     try {
