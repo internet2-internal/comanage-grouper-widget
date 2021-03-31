@@ -63,7 +63,7 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
                     <?php echo $this->element('Components/subscriberList', array('subscribers' => $groupergroupssubscribers)); ?>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-grouper btn btn-link" data-dismiss="modal"><?php echo ('pl.grouperlite.action.close'); ?></button>
+                    <button type="button" class="btn btn-grouper btn btn-link" data-dismiss="modal"><?php echo _txt('pl.grouperlite.action.close'); ?></button>
                 </div>
             </div>
         </div>

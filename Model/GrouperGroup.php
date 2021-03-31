@@ -245,14 +245,9 @@ class GrouperGroup extends GrouperLiteAppModel
       $args = array();
       $args['groupName'] = $groupName;
 
-      $groupDescription = $this->grouperAPI->getGrouperGroupDescription($args);
+      $groupDescription = $this->grouperAPI->getGrouperGroupInfo($args);
       $groupInfo = $this->getFriendlyName($groupDescription);
 
-      //make call to get attributes for group
-      $grouperAtt = new GrouperAttribute();
-      $groupAttributes = $grouperAtt->getGroupAttributes($groupName);
-
-      $groupInfo[0]["attributes"] = $groupAttributes;
       return $groupInfo;
 
     } catch (Exception $e) {
