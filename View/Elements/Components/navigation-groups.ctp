@@ -43,7 +43,7 @@
             $createGroupUrl = $this->Html->url(
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'groupcreateform'
+                    'action' => 'groupcreate'
                 )
             );
             ?>
