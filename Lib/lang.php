@@ -127,5 +127,6 @@ $cm_grouper_lite_texts['en_US'] = array(
 
   'pl.grouperlite.search.tags.text' => 'Search',
 
-  'pl.grouperlite.pagination.counter' => 'Viewing {:start}-{:end} of {:count}'
+  'pl.grouperlite.pagination.counter' => 'Viewing {:start}-{:end} of {:count}',
+  'pl.grouperlite.attributes.zero-state' => 'No Attributes Associated to this Group.'
 );
