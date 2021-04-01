@@ -7,7 +7,7 @@ $model = $this->name;
 <hr />
 <div class="mt-4">
     <div class="row">
-        <div class="col-lg-9 col-xs-12 col-xl-6">
+        <div class="col-lg-9 col-xs-12 col-xl-8">
             <div class="create-group">
                 <?php echo $this->Form->create(false, array(
                     'url' => array('controller' => 'grouper_groups', 'action' => 'groupcreatetemplate')

@@ -20,7 +20,7 @@
         max-width: 220px;
     }
 
-    .grouper .btn:hover {
+    .grouper .btn:not([disabled]):hover {
         text-decoration: none !important;
         filter: brightness(1.1);
     }

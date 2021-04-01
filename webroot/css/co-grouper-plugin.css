@@ -20,7 +20,7 @@ a {
     color: var(--primary);
 }
 
-#grouper-plugin .btn.btn-primary:hover {
+#grouper-plugin .btn.btn-primary:not([disabled]):hover {
     background-color: black;
     border-color: black;
 }
@@ -272,4 +272,8 @@ a.list-group-item-action:hover .fa {
 
 .grouper .pagination .muted {
     color: rgba(255, 255, 255, 0.8);
+}
+
+.radio .form-check-inline label {
+    margin-bottom: 0;
 }
