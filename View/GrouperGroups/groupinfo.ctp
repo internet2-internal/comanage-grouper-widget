@@ -1,8 +1,8 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?php $this->Html->addCrumb('Group configuration'); ?>
 <?php
-$baseUrl = 'https://grouper.staging.at.internet2.edu/grouper/';
-$path = 'grouperUi/app/UiV2Main.index';
+$baseUrl = $grouperbaseurl;
+$path = '/grouper/grouperUi/app/UiV2Main.index';
 $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
 $groupUrlBase = $baseUrl . $path . $groupOperation;
 $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
@@ -63,7 +63,7 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
                     <?php echo $this->element('Components/subscriberList', array('subscribers' => $groupergroupssubscribers)); ?>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-grouper btn btn-link" data-dismiss="modal"><?php echo ('pl.grouperlite.action.close'); ?></button>
+                    <button type="button" class="btn btn-grouper btn btn-link" data-dismiss="modal"><?php echo _txt('pl.grouperlite.action.close'); ?></button>
                 </div>
             </div>
         </div>

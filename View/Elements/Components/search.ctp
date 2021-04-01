@@ -16,7 +16,7 @@
     });
 </script>
 <?php echo $this->Form->create(false, array(
-    'url' => array('controller' => 'groupergroups', 'action' => $active),
+    'url' => array('controller' => 'grouper_groups', 'action' => $active),
     'class' => 'search mb-4'
 )); ?>
 <div id="search-grouper-form">

@@ -13,11 +13,12 @@
             </tr>
         </thead>
         <tbody>
+            <?php foreach ($emailgroups as $group) : ?>
             <tr>
                 <td><?php echo $this->Html->link(
                         isset($group['name']) ? $group['domain'] . ':' . $group['name'] : "No Name",
                         array(
-                            'controller' => 'groupergroups',
+                            'controller' => 'grouper_groups',
                             'action' => 'emaillistinfo',
                             '?' => array('groupname' => urlencode($group['name']))
                         )
@@ -30,6 +31,7 @@
                     </button>
                 </td>
             </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
     <?php print $this->element("pagination", array(

@@ -16,6 +16,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.nav.emaillists-member' => 'My email lists',
   'pl.grouperlite.nav.emaillists-manage' => 'Email lists I manage',
   'pl.grouperlite.nav.create-group' => 'Create group',
+  'pl.grouperlite.nav.create-working-group' => 'Create working group',
   'pl.grouperlite.nav.create-email' => 'Create email list',
   'pl.grouperlite.nav.emaillists' => 'Email Lists',
   'pl.grouperlite.nav.groups' => 'Groups',
@@ -131,5 +132,6 @@ $cm_grouper_lite_texts['en_US'] = array(
 
   'pl.grouperlite.search.tags.text' => 'Search',
 
-  'pl.grouperlite.pagination.counter' => 'Viewing {:start}-{:end} of {:count}'
+  'pl.grouperlite.pagination.counter' => 'Viewing {:start}-{:end} of {:count}',
+  'pl.grouperlite.attributes.zero-state' => 'No Attributes Associated to this Group.'
 );

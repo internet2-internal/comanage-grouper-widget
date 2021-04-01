@@ -1,5 +1,5 @@
 <?php
-$PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
+$PRIVILEGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
 ?>
 
 <script type="text/javascript">
@@ -164,9 +164,9 @@ $PRIVELAGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
         <legend class="col-form-label col-sm-3 pt-0"><?php echo _txt('pl.grouperlite.form.group.privs.label'); ?>:</legend>
         <div class="col-sm-9">
             <div class="d-flex">
-                <?php foreach ($PRIVELAGES as $opt) : ?>
+                <?php foreach ($PRIVILEGES as $opt) : ?>
                     <div class="form-check mr-4">
-                        <?php echo $this->Form->checkbox('privelages', array(
+                        <?php echo $this->Form->checkbox('privileges', array(
                             'value' => $OPT,
                             'class' => 'form-check-input',
                             'id' => 'assign-' . $opt,

@@ -5,7 +5,7 @@
             print $this->Html->link(
                 _txt('pl.grouperlite.nav.groups-can-join'),
                 array(
-                    'controller' => 'groupergroups',
+                    'controller' => 'grouper_groups',
                     'action' => 'groupoptin'
                 ),
                 array('class' => array('nav-link', $active == 'groupoptin' ? 'active' : ''))
@@ -17,7 +17,7 @@
             print $this->Html->link(
                 _txt('pl.grouperlite.nav.memberships'),
                 array(
-                    'controller' => 'groupergroups',
+                    'controller' => 'grouper_groups',
                     'action' => 'groupmember'
                 ),
                 array('class' => array('nav-link', $active == 'groupmember' ? 'active' : ''))
@@ -29,7 +29,7 @@
             print $this->Html->link(
                 _txt('pl.grouperlite.nav.groups-presided'),
                 array(
-                    'controller' => 'groupergroups',
+                    'controller' => 'grouper_groups',
                     'action' => 'groupowner'
                 ),
                 array('class' => array('nav-link', $active == 'groupowner' ? 'active' : ''))
@@ -42,8 +42,8 @@
             <?php
             $createGroupUrl = $this->Html->url(
                 array(
-                    'controller' => 'groupergroups',
-                    'action' => 'groupcreateform'
+                    'controller' => 'grouper_groups',
+                    'action' => 'groupcreate'
                 )
             );
             ?>
@@ -52,11 +52,26 @@
             </a>
         </div>
     <?php } ?>
+  <?php if ($isuserowner === 'T') { ?>
+      <div class="align-self-center">
+        <?php
+        $createTemplateGroupUrl = $this->Html->url(
+          array(
+            'controller' => 'grouper_groups',
+            'action' => 'groupcreatetemplate'
+          )
+        );
+        ?>
+          <a href="<?php echo $createTemplateGroupUrl; ?>" class="btn btn-grouper btn btn-link px-3 py-2">
+              <i class="fa fa-plus-circle"></i>&nbsp; <?php echo _txt('pl.grouperlite.nav.create-working-group'); ?>
+          </a>
+      </div>
+  <?php } ?>
     <div class="align-self-center ml-auto">
         <?php
         $gotoEmailListsUrl = $this->Html->url(
             array(
-                'controller' => 'groupergroups',
+                'controller' => 'grouper_groups',
                 'action' => 'emaillistsoptin'
             )
         );
