@@ -36,13 +36,13 @@ App::uses('GrouperLiteException', 'GrouperLite.Lib/');
 class GrouperApiAccess
 {
   // Array for storing settings needed in call to Grouper
-  private array $config;
+  private $config;
 
   // Instance of Grouper HTTP Wrapper class
-  private GrouperHTTPWrapper $http;
+  private $http;
 
   // String used to build out Grouper WS URL
-  private string $_urlServlet = '/grouper-ws/servicesRest/';
+  private $_urlServlet = '/grouper-ws/servicesRest/';
 
   /**
    * GrouperApiAccess constructor.
@@ -568,6 +568,8 @@ class GrouperApiAccess
       //Now get the Group Attributes and add them to group
       if (isset($results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns']) && $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'] != NULL) {
         $groupInfo[0]["attributes"] = $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'];
+      } else {
+        $groupInfo[0]["attributes"] = array();
       }
 
       return $groupInfo;
