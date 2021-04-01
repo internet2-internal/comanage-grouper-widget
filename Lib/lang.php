@@ -33,8 +33,8 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.title.emaillists-member' => 'My email lists',
   'pl.grouperlite.title.emaillists-manage' => 'Email lists I manage',
   'pl.grouperlite.title.emaillistsinfo' => 'Email list configuration and attributes',
-  'pl.grouperlite.title.groupcreate' => 'Create Group',
-  'pl.grouperlite.title.templatecreate' => 'Create a Templated Group',
+  'pl.grouperlite.title.groupcreate' => 'Create a group',
+  'pl.grouperlite.title.templatecreate' => 'Create a working group',
 
   'pl.grouperlite.message.flash.join-group-success' => 'You have been added to the group!',
   'pl.grouperlite.message.flash.join-group-failed' => 'You are unable to join the group!',

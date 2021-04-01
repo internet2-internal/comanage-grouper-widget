@@ -1,5 +1,5 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
-<?php $this->Html->addCrumb('Email lists I can join'); ?>
+<?php $this->Html->addCrumb(_txt('pl.grouperlite.title.emaillists-member')); ?>
 <?php echo $this->element('Components/navigation-emaillists', array('active' => 'emaillistsmember')); ?>
 <?php echo $this->element('Components/search', array('active' => 'emaillistsmember')); ?>
 

@@ -1,5 +1,5 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
-<?php $this->Html->addCrumb('Email lists I manage'); ?>
+<?php $this->Html->addCrumb(_txt('pl.grouperlite.title.emaillists-manage')); ?>
 <?php echo $this->element('Components/navigation-emaillists', array('active' => 'emaillistsmanage', 'create' => true)); ?>
 <?php echo $this->element('Components/search', array('active' => 'emaillistsmanaged')); ?>
 <div class="">
