@@ -36,13 +36,13 @@ App::uses('GrouperLiteException', 'GrouperLite.Lib/');
 class GrouperApiAccess
 {
   // Array for storing settings needed in call to Grouper
-  private array $config;
+  private $config;
 
   // Instance of Grouper HTTP Wrapper class
-  private GrouperHTTPWrapper $http;
+  private $http;
 
   // String used to build out Grouper WS URL
-  private string $_urlServlet = '/grouper-ws/servicesRest/';
+  private $_urlServlet = '/grouper-ws/servicesRest/';
 
   /**
    * GrouperApiAccess constructor.
