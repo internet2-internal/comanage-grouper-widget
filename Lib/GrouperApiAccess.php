@@ -571,6 +571,8 @@ class GrouperApiAccess
       //Now get the Group Attributes and add them to group
       if (isset($results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns']) && $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'] != NULL) {
         $groupInfo[0]["attributes"] = $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'];
+      } else {
+        $groupInfo[0]["attributes"] = array();
       }
 
       return $groupInfo;
