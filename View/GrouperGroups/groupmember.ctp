@@ -30,8 +30,8 @@
                                     ) ?>" title="<?php echo $group['name']; ?>"><?php echo isset($group['friendlyName']) ? $group['friendlyName'] : "No Name"; ?></a></td>
                     <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                     <td>
-                        <?php echo $group['optedin'] ? $this->element('GrouperLite.Components/optAction', array(
-                            'member' => $group['optedin'],
+                        <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
+                            'member' => $group['optOut'],
                             'action' => 'leavegroup',
                             'group' => $group['name']
                         )) : ''; ?>
