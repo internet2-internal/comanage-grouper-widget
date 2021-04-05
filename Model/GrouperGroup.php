@@ -120,7 +120,7 @@ class GrouperGroup extends GrouperLiteAppModel
 
   /**
    * Return all Groups that a User belongs to in Grouper.
-   * Will also add Optin Groups and flag them as joined so can display Optout option in UI.
+   * Will also add OptOut Groups and flag them as joined so can display Optout option in UI.
    *
    * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Records of Groups from Grouper that the User belongs to
@@ -131,18 +131,19 @@ class GrouperGroup extends GrouperLiteAppModel
     $this->initApi();
 
     try {
+      $conditions['groupType'] = 'Optouts';
       $memberOfGroups = $this->memberOfGroups($conditions);
 
       // Determine which groups can be left by user, if want.
-      $optInGroups = $this->grouperAPI->getOptinGroups($conditions);
+      $optOutGroups = $this->grouperAPI->getOptionalGroups($conditions);
 
       foreach ($memberOfGroups as &$memberOfGroup) {
-        foreach ($optInGroups as $key => $value) {
+        foreach ($optOutGroups as $key => $value) {
           if ($value['name'] == $memberOfGroup['name']) {
             //Match!
-            $memberOfGroup['optedin'] = true;
+            $memberOfGroup['optOut'] = true;
             //Remove Optin group since already found and now less loops
-            unset($optInGroups[$key]);
+            unset($optOutGroups[$key]);
             break;
           }
         }
@@ -157,6 +158,7 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   public function filteredMemberOfEmails(array $conditions) {
+
     $memberOfEmails = $this->filteredMemberOfGroups($conditions);
 
     // Strip out all Groups that are not in Sympa Stem/Directory
@@ -364,7 +366,9 @@ class GrouperGroup extends GrouperLiteAppModel
     $this->initApi();
 
     try {
-      $joinOrLeave = $this->grouperAPI->getOptinGroups($conditions);
+      $conditions['groupType'] = 'Optins';
+
+      $joinOrLeave = $this->grouperAPI->getOptionalGroups($conditions);
       $userGroups = $this->memberOfGroups($conditions);
 
       //See if Optin group match any of the groups user already belongs to.

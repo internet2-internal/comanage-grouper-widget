@@ -119,7 +119,7 @@ $PRIVILEGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
                 'class' => 'form-control',
                 'id' => 'name'
             )); ?>
-            <small id="nameHelp" class="form-text text-muted">
+            <small id="nameHelp" class="form-text">
                 <?php echo _txt('pl.grouperlite.form.group.name.help'); ?>
             </small>
         </div>
@@ -155,7 +155,7 @@ $PRIVILEGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
                 'id' => 'descr',
                 'rows' => 5
             )); ?>
-            <small id="descrHelp" class="form-text text-muted">
+            <small id="descrHelp" class="form-text">
                 <?php echo _txt('pl.grouperlite.form.group.description.help'); ?>
             </small>
         </div>

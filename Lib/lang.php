@@ -21,6 +21,9 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.nav.emaillists' => 'Email Lists',
   'pl.grouperlite.nav.groups' => 'Groups',
 
+  'pl.grouperlite.dashboard.heading.groups' => 'Groups',
+  'pl.grouperlite.dashboard.heading.email-lists' => 'Email lists',
+
   'pl.grouperlite.title.root' => 'Grouper Collaborations:',
   'pl.grouperlite.title.groupinfo' => 'Group configuration and attributes',
   'pl.grouperlite.title.groupowner' => 'Groups I manage',
@@ -30,8 +33,8 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.title.emaillists-member' => 'My email lists',
   'pl.grouperlite.title.emaillists-manage' => 'Email lists I manage',
   'pl.grouperlite.title.emaillistsinfo' => 'Email list configuration and attributes',
-  'pl.grouperlite.title.groupcreate' => 'Create Group',
-  'pl.grouperlite.title.templatecreate' => 'Create a Templated Group',
+  'pl.grouperlite.title.groupcreate' => 'Create a group',
+  'pl.grouperlite.title.templatecreate' => 'Create a working group',
 
   'pl.grouperlite.message.flash.join-group-success' => 'You have been added to the group!',
   'pl.grouperlite.message.flash.join-group-failed' => 'You are unable to join the group!',
@@ -121,6 +124,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.form.template.value.internet2' => 'Internet2',
   'pl.grouperlite.form.template.value.incommon' => 'Incommon',
   'pl.grouperlite.form.template.is-optin.label' => 'Is optin?',
+  'pl.grouperlite.form.template.is-moderated.label' => 'Is moderated?',
   'pl.grouperlite.form.template.add-wiki.label' => 'Add wiki?',
   'pl.grouperlite.form.template.add-project.label' => 'Add project?',
   'pl.grouperlite.form.template.value.positive' => 'Yes',

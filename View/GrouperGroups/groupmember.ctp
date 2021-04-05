@@ -10,7 +10,7 @@
         'counter' => true,
         'class' => 'counter'
     )); ?>
-    <table class="table table-striped w-100">
+    <table class="table table-striped w-100 mb-0">
         <thead>
             <tr>
                 <th class="group name"><?php echo _txt('pl.grouperlite.table.name'); ?></th>
@@ -30,8 +30,8 @@
                                     ) ?>" title="<?php echo $group['name']; ?>"><?php echo isset($group['friendlyName']) ? $group['friendlyName'] : "No Name"; ?></a></td>
                     <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                     <td>
-                        <?php echo $group['optedin'] ? $this->element('GrouperLite.Components/optAction', array(
-                            'member' => $group['optedin'],
+                        <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
+                            'member' => $group['optOut'],
                             'action' => 'leavegroup',
                             'group' => $group['name']
                         )) : ''; ?>
@@ -39,17 +39,11 @@
                 </tr>
             <?php endforeach; ?>
         </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="5">
-                    <?php print $this->element("pagination", array(
-                        'goto' => false,
-                        'limit' => true,
-                        'numbers' => true,
-                        'counter' => false
-                    )); ?>
-                </th>
-            </tr>
-        </tfoot>
     </table>
+    <?php print $this->element("pagination", array(
+        'goto' => false,
+        'limit' => true,
+        'numbers' => true,
+        'counter' => false
+    )); ?>
 </div>

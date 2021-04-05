@@ -1,5 +1,5 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
-<?php $this->Html->addCrumb('Group configuration'); ?>
+<?php $this->Html->addCrumb(_txt('pl.grouperlite.title.groupinfo')); ?>
 <?php
 $baseUrl = $grouperbaseurl;
 $path = '/grouper/grouperUi/app/UiV2Main.index';

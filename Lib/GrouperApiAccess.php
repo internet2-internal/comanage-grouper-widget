@@ -203,17 +203,16 @@ class GrouperApiAccess
   }
 
   /**
-   * Gets all available Optin groups in Grouper
-   * Checks to see which Optin groups the user is already a member of
-   * Returns Optin groups that can be joined and ones that the user is already joined
+   * Gets all available Optin/OptOut groups in Grouper
+   *
+   * Returns Optin/OptOut groups that can be joined/left
    *
    * @param array $queryData Array of conditions for querying
    * @return array Optin groups from Grouper
    * @throws GrouperLiteException
    *
    */
-  public function getOptinGroups(array $queryData) {
-    $queryData['groupType'] = 'Optins';
+  public function getOptionalGroups(array $queryData) {
 
     try {
       $results = $this->useMembershipUrl($queryData);
@@ -319,6 +318,7 @@ class GrouperApiAccess
    * Used for requests made to Membership endpoint in Grouper WS
    *
    * @see getOptinGroups()
+   * @see getOptOutGroups()
    * @see getOwnedGroups()
    * @see getOwnedStems()
    *
@@ -332,6 +332,9 @@ class GrouperApiAccess
 
     if ($groupType == 'Optins') {
       $fieldName = "optins";
+      $subjectId = "GrouperAll";
+    } elseif ($groupType == 'Optouts') {
+      $fieldName = "optouts";
       $subjectId = "GrouperAll";
     } elseif ($groupType == 'Owner') {
       $fieldName = "admin";

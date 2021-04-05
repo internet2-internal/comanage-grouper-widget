@@ -10,7 +10,7 @@
         'counter' => true,
         'class' => 'counter'
     )); ?>
-    <table class="table table-striped w-100">
+    <table class="table table-striped w-100 mb-0">
         <thead>
             <tr>
                 <th class="group name"><?php echo _txt('pl.grouperlite.table.name'); ?></th>
@@ -33,11 +33,11 @@
                     <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
                     <td class="text-center">
                         <span class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
-                            <button class="btn btn-grouper btn btn-primary btn btn-block">
+                            <button class="btn btn-grouper btn btn-primary btn btn-block" disabled>
                                 <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                                 <i class="fa fa-pencil fa-sm"></i>
                             </button>
-                            <button class="btn btn-grouper btn btn-danger btn btn-block ml-1 mt-0">
+                            <button class="btn btn-grouper btn btn-danger btn btn-block ml-1 mt-0" disabled>
                                 <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
                                 <i class="fa fa-ban fa-sm"></i>
                             </button>
@@ -46,17 +46,11 @@
                 </tr>
             <?php endforeach; ?>
         </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="5">
-                    <?php print $this->element("pagination", array(
-                        'goto' => false,
-                        'limit' => true,
-                        'numbers' => true,
-                        'counter' => false
-                    )); ?>
-                </th>
-            </tr>
-        </tfoot>
     </table>
+    <?php print $this->element("pagination", array(
+        'goto' => false,
+        'limit' => true,
+        'numbers' => true,
+        'counter' => false
+    )); ?>
 </div>

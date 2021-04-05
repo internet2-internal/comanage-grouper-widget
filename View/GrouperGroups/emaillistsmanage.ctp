@@ -1,9 +1,9 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
-<?php $this->Html->addCrumb('Email lists I manage'); ?>
+<?php $this->Html->addCrumb(_txt('pl.grouperlite.title.emaillists-manage')); ?>
 <?php echo $this->element('Components/navigation-emaillists', array('active' => 'emaillistsmanage', 'create' => true)); ?>
 <?php echo $this->element('Components/search', array('active' => 'emaillistsmanaged')); ?>
 <div class="">
-    <table class="table table-striped w-100">
+    <table class="table table-striped w-100 mb-0">
         <thead>
             <tr>
                 <th class="group name"><?php echo _txt('pl.grouperlite.table.name'); ?></th>
@@ -32,11 +32,11 @@
                 <td><?php echo isset($group['open']) && $group['open'] === 'T' ? _txt('pl.grouperlite.table.status-open') : _txt('pl.grouperlite.table.status-moderated'); ?></td>
                 <td class="text-right">
                     <span class="d-flex flex-column flex-lg-row justify-content-center align-items-center">
-                        <?php /*<button class="btn btn-grouper btn btn-raised btn btn-primary w-50 mr-1">
+                        <button class="btn btn-grouper btn btn-raised btn btn-primary w-50 mr-1" disabled>
                             <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                             <i class="fa fa-pencil fa-sm"></i>
-                        </button>*/ ?>
-                        <button class="btn btn-grouper btn btn-raised btn btn-danger ml-1 flex-fill">
+                        </button>
+                        <button class="btn btn-grouper btn btn-raised btn btn-danger ml-1 flex-fill" disabled>
                             <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
                             <i class="fa fa-ban fa-sm"></i>
                         </button>
@@ -45,4 +45,10 @@
             </tr>
         </tbody>
     </table>
+    <?php print $this->element("pagination", array(
+        'goto' => false,
+        'limit' => true,
+        'numbers' => true,
+        'counter' => false
+    )); ?>
 </div>

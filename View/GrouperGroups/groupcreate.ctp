@@ -1,6 +1,6 @@
 <?php
 $this->extend('/GrouperGroups/base');
-$this->Html->addCrumb('Create a Group');
+$this->Html->addCrumb(_txt('pl.grouperlite.title.groupcreate'));
 
 $model = $this->name;
 ?>
