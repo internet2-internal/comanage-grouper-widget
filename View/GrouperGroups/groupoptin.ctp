@@ -2,6 +2,7 @@
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.groups-can-join')); ?>
 <?php echo $this->element('GrouperLite.Components/navigation-groups', array('active' => 'groupoptin')); ?>
 <?php echo $this->element('GrouperLite.Components/search', array('active' => 'groupoptin')); ?>
+<?php if (count($groupergroupoptin) > 0) : ?>
 <div class="">
     <?php print $this->element("pagination", array(
         'goto' => false,
@@ -19,7 +20,7 @@
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($groupergroupoptin as $group) : ?>
+            <?php foreach ($groupergroupoptin as $key => $group) : ?>
                 <tr>
                     <td><a href="<?php echo $this->Html->url(
                                         array(
@@ -33,7 +34,8 @@
                         <?php echo $this->element('GrouperLite.Components/optAction', array(
                             'member' => $group['member'],
                             'action' => 'joingroup',
-                            'group' => $group['name']
+                            'group' => $group['name'],
+                            'idx' => $key
                         )); ?>
                     </td>
                 </tr>
@@ -47,3 +49,9 @@
         'counter' => false
     )); ?>
 </div>
+<?php endif; ?>
+<?php if (count($groupergroupoptin) < 1) : ?>
+    <div class="alert alert-info">
+        <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
+    </div>
+<?php endif; ?>
