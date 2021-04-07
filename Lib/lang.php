@@ -96,6 +96,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.action.view-in-grouper' => 'View in Grouper',
   'pl.grouperlite.action.view-members' => 'View members',
   'pl.grouperlite.action.close' => 'Close',
+  'pl.grouperlite.action.clear' => 'Clear',
 
   'pl.grouperlite.form.group.template.label' => 'Select a template',
   'pl.grouperlite.form.group.template.empty' => '(choose one)',
@@ -133,5 +134,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.search.tags.text' => 'Search',
 
   'pl.grouperlite.pagination.counter' => 'Viewing {:start}-{:end} of {:count}',
-  'pl.grouperlite.attributes.zero-state' => 'No Attributes Associated to this Group.'
+  'pl.grouperlite.attributes.zero-state' => 'No Attributes Associated to this Group.',
+  'pl.grouperlite.groups.zero-state' => 'No groups found.',
+  'pl.grouperlite.working-groups.zero-state' => 'No working groups found.'
 );

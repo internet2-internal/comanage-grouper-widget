@@ -50,11 +50,11 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
 </div>
 
 <?php if ($isuserowner === 'T') : ?>
-    <div class="modal modal-primary fade" tabindex="-1" id="subscribers">
+    <div class="modal modal-primary fade" tabindex="-1" id="subscribers" aria-labelledby="modal-title">
         <div class="modal-dialog modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><?php echo _txt('pl.grouperlite.group.info.members-heading'); ?></h5>
+                    <h5 class="modal-title" id="modal-title"><?php echo _txt('pl.grouperlite.group.info.members-heading'); ?></h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
