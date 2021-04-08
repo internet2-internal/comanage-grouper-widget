@@ -382,6 +382,12 @@ class GrouperApiAccess
     $data = $queryData['data'];
     $userId = $queryData['userId'];
 
+    //need to take out SympaDomain if domain not being created.
+    if ($data['gsh_input_isSympa'] == 'false') {
+      unset($data['gsh_input_sympaDomain']);
+      unset($data['gsh_input_isSympaModerated']);
+    }
+
     //Build request logic
     $inputFields = array();
     foreach($data as $key => $value) {
