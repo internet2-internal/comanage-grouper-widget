@@ -1,0 +1,63 @@
+@startuml
+skinparam titleBorderRoundCorner 15
+skinparam titleBorderThickness 2
+skinparam titleBorderColor red
+skinparam titleBackgroundColor Aqua-CadetBlue
+
+title With records held as part of\na Working Group
+
+start
+:GET "Groups Member Of";
+fork
+:Group 1
+{
+    "extension": "admins",
+    "displayName": "app:confluence:Bill Working Group:admins",
+    "description": "Admins of confluence space for working group."
+    "displayExtension": "admins",
+    "name": "app:confluence:BillWorkingGroup:admins"
+};
+fork again
+:Group 2
+{
+    "extension": "users",
+    "displayName": "app:confluence:Axel Working Group:users",
+    "description": "Users of confluence space for working group."
+    "displayExtension": "users",
+    "name": "app:confluence:AxelWorkingGroup:users"
+};
+fork again
+:Group 3
+{
+    "extension": "admins",
+    "displayName": "app:jira:AxelWorkingGroup:admins",
+    "description": "Users of jira project for working group."
+    "displayExtension": "admins",
+    "name": "app:jira:AxelWorkingGroup:admins"
+};
+end fork
+partition "Compare Each Group to see if same Working Group" {
+:Compare Group 1 and Group 2
+**Group 1 name** = "app:confluence:BillWorkingGroup:admins"
+**Group 2 name** = "app:confluence:AxelWorkingGroup:users";
+:Assumption = Last section of name value is **ALWAYS** Members (users, admins) , therefore second to last section is Working Group Name;
+if (Does "BillWorkingGroup" == "AxelWorkingGroup"?) then (yes)
+        :Save to BillWorkingGroup;
+endif
+:Compare Group 2 and Group 3;
+if (Does "AxelWorkingGroup" == "AxelWorkingGroup"?) then (yes)
+        :Save to AxelWorkingGroup;
+endif
+}
+stop
+
+:=//My Membership://
+----
+**BillWorkingGroup:**
+* Confluence Admins
+----
+**Axel Working Group:**
+* Confluence Users
+* Jira Admins;
+
+@enduml

@@ -2,7 +2,7 @@
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
 <?php echo $this->element('GrouperLite.Components/navigation-groups', array('active' => 'groupmember')); ?>
 <?php echo $this->element('GrouperLite.Components/search', array('active' => 'groupmember')); ?>
-<?php if (count($groupergroupmemberships) > 0) : ?>
+<?php if (count($groupmemberships) > 0 || count($wgmemberships) > 0) : ?>
     <div class="">
         <?php print $this->element("pagination", array(
             'goto' => false,
@@ -20,7 +20,7 @@
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($groupergroupmemberships as $key => $group) : ?>
+                <?php foreach ($groupmemberships as $key => $group) : ?>
                     <tr>
                         <td><a href="<?php echo $this->Html->url(
                                             array(
@@ -28,8 +28,8 @@
                                                 'action' => 'groupinfo',
                                                 '?' => array('groupname' => urlencode($group['name']))
                                             )
-                                        ) ?>" title="<?php echo $group['name']; ?>"><?php echo isset($group['friendlyName']) ? $group['friendlyName'] : "No Name"; ?></a></td>
-                        <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                                        ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a></td>
+                        <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                         <td>
                             <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
                                 'member' => $group['optOut'],
@@ -37,6 +37,36 @@
                                 'group' => $group['name'],
                                 'idx' => $key
                             )) : ''; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php foreach ($wgmemberships as $wggroup) : ?>
+                    <tr>
+                        <td colspan="3">
+                          <?php echo $wggroup['WGName'] ?? "No Name"; ?>
+                            <table>
+                                <?php foreach ($wggroup['Groups'] as $key => $group) : ?>
+                                    <tr>
+                                        <td><a href="<?php echo $this->Html->url(
+                                            array(
+                                              'controller' => 'grouper_groups',
+                                              'action' => 'groupinfo',
+                                              '?' => array('groupname' => urlencode($group['name']))
+                                            )
+                                          ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['WGApp'] ?? "No Name"; ?></a></td>
+                                        <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                                        <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                                        <td>
+                                          <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
+                                            'member' => $group['optOut'],
+                                            'action' => 'leavegroup',
+                                            'group' => $group['name'],
+                                            'idx' => $key
+                                          )) : ''; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </table>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -50,7 +80,7 @@
         )); ?>
     </div>
 <?php endif; ?>
-<?php if (count($groupergroupmemberships) < 1) : ?>
+<?php if (count($groupmemberships) < 1 && count($wgmemberships) < 1) : ?>
     <div class="alert alert-info">
         <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
     </div>
