@@ -52,6 +52,7 @@ $cm_grouper_lite_texts['en_US'] = array(
 
   'pl.grouperlite.table.name'  => 'Name',
   'pl.grouperlite.table.description'  => 'Description',
+  'pl.grouperlite.table.role'  => 'Role',
   'pl.grouperlite.table.status'  => 'Status',
   'pl.grouperlite.table.action'  => 'Action',
   'pl.grouperlite.table.open' => 'Access',
