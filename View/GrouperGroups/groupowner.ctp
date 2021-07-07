@@ -35,6 +35,13 @@ $numColumns = count($columns);
             <p class="h6 fw-bold m-0">Ad-hoc groups</>
           </td>
         </tr>
+        <?php if (count($groupsowners) < 1) : ?>
+        <tr>
+          <td colspan="<?php echo $numColumns; ?>">
+            You are not a manager of any ad-hoc groups.
+          </td>
+        </tr>
+        <?php endif; ?>
         <?php foreach ($groupsowners as $group) : ?>
           <tr>
             <td class="pl-3"><a href="<?php echo $this->Html->url(
@@ -54,10 +61,10 @@ $numColumns = count($columns);
                   <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                   <i class="fa fa-pencil fa-sm"></i>
                 </button>
-                <button class="btn btn-grouper btn btn-danger btn btn-block ml-1 mt-0" disabled>
+                <?php /*<button class="btn btn-grouper btn btn-danger btn btn-block ml-1 mt-0" disabled>
                   <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
                   <i class="fa fa-ban fa-sm"></i>
-                </button>
+                </button>*/ ?>
               </span>
             </td>
           </tr>
@@ -89,10 +96,10 @@ $numColumns = count($columns);
                     <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                     <i class="fa fa-pencil fa-sm"></i>
                   </button>
-                  <button class="btn btn-grouper btn btn-danger btn btn-block ml-1 mt-0" disabled>
+                  <?php /*echo <button class="btn btn-grouper btn btn-danger btn btn-block ml-1 mt-0" disabled>
                     <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
                     <i class="fa fa-ban fa-sm"></i>
-                  </button>
+                  </button>*/ ?>
                 </span>
               </td>
             </tr>
