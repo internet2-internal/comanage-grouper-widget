@@ -29,5 +29,5 @@
 }
 
 .grouper .btn.btn-danger.btn-grouper:hover {
-    background-color: var(--danger);
+    filter: none;
 }
