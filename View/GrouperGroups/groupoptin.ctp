@@ -30,17 +30,19 @@ $numColumns = count($columns);
       </thead>
       <tbody>
         <tr>
-          <td colspan="<?php echo $numColumns; ?>">Ad-hoc groups</td>
+          <td colspan="<?php echo $numColumns; ?>">
+            <p class="lead fw-bold">Ad-hoc groups</p>
+          </td>
         </tr>
         <?php foreach ($groupoptins as $key => $group) : ?>
           <tr>
-            <td><a href="<?php echo $this->Html->url(
-                            array(
-                              'controller' => 'grouper_groups',
-                              'action' => 'groupinfo',
-                              '?' => array('groupname' => urlencode($group['name']))
-                            )
-                          ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a>
+            <td class="pl-2"><a href="<?php echo $this->Html->url(
+                                        array(
+                                          'controller' => 'grouper_groups',
+                                          'action' => 'groupinfo',
+                                          '?' => array('groupname' => urlencode($group['name']))
+                                        )
+                                      ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a>
             </td>
             <td>&mdash;</td>
             <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
@@ -59,18 +61,18 @@ $numColumns = count($columns);
         <?php foreach ($wgoptins as $wgoptin) : ?>
           <tr>
             <td colspan="<?php echo $numColumns; ?>">
-              <?php echo $wgoptin['WGName'] ?? "No Name"; ?>
+              <p class="lead fw-bold"><?php echo $wgoptin['WGName'] ?? "No Name"; ?></p>
             </td>
           </tr>
           <?php foreach ($wgoptin['Groups'] as $key => $group) : ?>
             <tr>
-              <td><a href="<?php echo $this->Html->url(
-                              array(
-                                'controller' => 'grouper_groups',
-                                'action' => 'groupinfo',
-                                '?' => array('groupname' => urlencode($group['name']))
-                              )
-                            ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['WGApp'] ?? "No Name"; ?></a>
+              <td class="pl-2"><a href="<?php echo $this->Html->url(
+                                          array(
+                                            'controller' => 'grouper_groups',
+                                            'action' => 'groupinfo',
+                                            '?' => array('groupname' => urlencode($group['name']))
+                                          )
+                                        ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['WGApp'] ?? "No Name"; ?></a>
               </td>
               <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
               <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
