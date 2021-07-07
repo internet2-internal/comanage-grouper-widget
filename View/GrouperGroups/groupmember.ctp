@@ -31,12 +31,12 @@ $numColumns = count($columns);
             <tbody>
                 <tr>
                     <td colspan="<?php echo $numColumns; ?>">
-                        <p class="lead">Ad-hoc groups</p>
+                        <p class="h6 fw-bold m-0">Ad-hoc groups</p>
                     </td>
                 </tr>
                 <?php foreach ($groupmemberships as $key => $group) : ?>
                     <tr>
-                        <td class="pl-2"><a href="<?php echo $this->Html->url(
+                        <td class="pl-3"><a href="<?php echo $this->Html->url(
                                                         array(
                                                             'controller' => 'grouper_groups',
                                                             'action' => 'groupinfo',
@@ -60,12 +60,12 @@ $numColumns = count($columns);
                 <?php foreach ($wgmemberships as $wggroup) : ?>
                     <tr>
                         <td colspan="<?php echo $numColumns; ?>">
-                            <p class="lead fw-bold"><?php echo $wggroup['WGName'] ?? "No Name"; ?></p>
+                            <p class="h6 fw-bold m-0"><?php echo $wggroup['WGName'] ?? "No Name"; ?></p>
                         </td>
                     </tr>
                     <?php foreach ($wggroup['Groups'] as $key => $group) : ?>
-                        <tr class="pl-2">
-                            <td class="pl-2"><a href="<?php echo $this->Html->url(
+                        <tr>
+                            <td class="pl-3"><a href="<?php echo $this->Html->url(
                                                             array(
                                                                 'controller' => 'grouper_groups',
                                                                 'action' => 'groupinfo',
