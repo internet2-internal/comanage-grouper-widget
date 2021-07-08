@@ -1,0 +1,25 @@
+@startuml
+skinparam titleBorderRoundCorner 15
+skinparam titleBorderThickness 2
+skinparam titleBorderColor red
+skinparam titleBackgroundColor Aqua-CadetBlue
+
+title Mapping of //My Membership// page to API results
+
+map "** API Grouper (with example data)  => My Membership Page **" as CC {
+ extension = CO_members_active => NA
+ displayName = app:comanage-provision:CO_members_active => <b>Name</b>
+ description = Internet2 Collaborations Active Members => Description
+ uuid = f5dae468b9d9429993992781712c2f83 => NA
+ enabled = T => NA
+ displayExtension = CO_members_active => NA
+ name = app:comanage-provision:CO_members_active => <b>Name</b>
+ typeOfGroup = group => NA
+ idIndex = 11104 => NA
+}
+
+note right of CC
+    Name Fields are used to determine Friendly Name
+end note
+
+@enduml

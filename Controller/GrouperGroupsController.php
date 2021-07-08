@@ -77,7 +77,6 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->setConnection();
     }
 
-    //Need to verify if user is part of
   }
 
   /**
@@ -180,8 +179,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Set initial settings for pagination
     $scope = [
       'userId' => $this->userId,
-      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page']: $this->paginate['page']),
-      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit']: $this->paginate['limit']),
+      'page' => ($this->passedArgs['page'] ?? $this->paginate['page']),
+      'limit' => ($this->passedArgs['limit'] ?? $this->paginate['limit']),
     ];
 
     if (isset($this->request->data['search'])) {
@@ -195,12 +194,24 @@ class GrouperGroupsController extends GrouperLiteAppController
         $scope['searchpage'] = 'ownerGroups';
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
-        $this->set('groupergroupsowner', $data);
+
+        $wgData = array();
+        $notWGData = array();
+        foreach($data as $group) {
+          if(isset($group['WGName'])) {
+            $wgData[] = $group;
+          } else {
+            $notWGData[] = $group;
+          }
+        }
+
+        $this->set('groupsowners', $notWGData);
+        $this->set('wgowners', $wgData);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
 
-        $this->set('groupergroupsowner', array());
+        $this->set('groupsowners', array());
         $this->Flash->set(_txt('pl.grouperlite.message.flash.owner-group-failed'), array('key' => 'error'));
         return;
       }
@@ -209,12 +220,25 @@ class GrouperGroupsController extends GrouperLiteAppController
         $scope['method'] = 'ownerGroups';
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
-        $this->set('groupergroupsowner', $data);
+
+        $wgData = array();
+        $notWGData = array();
+        foreach($data as $group) {
+          if(isset($group['WGName'])) {
+            $wgData[] = $group;
+          } else {
+            $notWGData[] = $group;
+          }
+        }
+
+        $this->set('groupsowners', $notWGData);
+        $this->set('wgowners', $wgData);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
 
-        $this->set('groupergroupsowner', array());
+        $this->set('groupsowners', array());
+        $this->set('wgowners', array());
         $this->Flash->set(_txt('pl.grouperlite.message.flash.owner-group-failed'), array('key' => 'error'));
         return;
       }
@@ -235,8 +259,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Set initial settings for pagination
     $scope = [
       'userId' => $this->userId,
-      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page']: $this->paginate['page']),
-      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit']: $this->paginate['limit']),
+      'page' => ($this->passedArgs['page'] ?? $this->paginate['page']),
+      'limit' => ($this->passedArgs['limit'] ?? $this->paginate['limit']),
     ];
 
     if (isset($this->request->data['search'])) {
@@ -250,13 +274,26 @@ class GrouperGroupsController extends GrouperLiteAppController
         $scope['searchpage'] = 'filteredMemberOfGroups';
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
-        $this->set('groupergroupmemberships', $data);
+
+        $wgData = array();
+        $notWGData = array();
+        foreach($data as $group) {
+          if(isset($group['WGName'])) {
+            $wgData[] = $group;
+          } else {
+            $notWGData[] = $group;
+          }
+        }
+
+        $this->set('groupmemberships', $notWGData);
+        $this->set('wgmemberships', $wgData);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
 
         $this->Flash->set("Your Search Group cannot be found, please try again later.", array('key' => 'error'));
-        $this->set('groupergroupmemberships', array());
+        $this->set('groupmemberships', array());
+        $this->set('wgmemberships', array());
         return;
       }
     } else {
@@ -265,13 +302,26 @@ class GrouperGroupsController extends GrouperLiteAppController
         $scope['method'] = 'filteredMemberOfGroups';
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
-        $this->set('groupergroupmemberships', $data);
+
+        $wgData = array();
+        $notWGData = array();
+        foreach($data as $group) {
+          if(isset($group['WGName'])) {
+            $wgData[] = $group;
+          } else {
+            $notWGData[] = $group;
+          }
+        }
+
+        $this->set('groupmemberships', $notWGData);
+        $this->set('wgmemberships', $wgData);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
 
         $this->Flash->set("Your Member Group cannot be found, please try again later.", array('key' => 'error'));
-        $this->set('groupergroupmemberships', array());
+        $this->set('groupmemberships', array());
+        $this->set('wgmemberships', array());
         return;
       }
     }
@@ -288,8 +338,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Set initial settings for pagination
     $scope = [
       'userId' => $this->userId,
-      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page']: $this->paginate['page']),
-      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit']: $this->paginate['limit']),
+      'page' => ($this->passedArgs['page'] ?? $this->paginate['page']),
+      'limit' => ($this->passedArgs['limit'] ?? $this->paginate['limit']),
     ];
 
     if (isset($this->request->data['search'])) {
@@ -303,13 +353,27 @@ class GrouperGroupsController extends GrouperLiteAppController
         $scope['searchpage'] = 'optinGroups';
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
-        $this->set('groupergroupoptin', $data);
+        //$this->set('groupoptin', $data);
+
+        $wgData = array();
+        $notWGData = array();
+        foreach($data as $group) {
+          if(isset($group['WGName'])) {
+            $wgData[] = $group;
+          } else {
+            $notWGData[] = $group;
+          }
+        }
+
+        $this->set('groupoptins', $notWGData);
+        $this->set('wgoptins', $wgData);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . 'Search: ' . var_export($e->getMessage(), true));
 
         $this->Flash->set("Your Optin Group Search cannot be found, please try again later.", array('key' => 'error'));
-        $this->set('groupergroupoptin', array());
+        $this->set('groupoptins', array());
+        $this->set('wgoptins', array());
         return;
       }
     } else {
@@ -318,12 +382,26 @@ class GrouperGroupsController extends GrouperLiteAppController
         $scope['method'] = 'optinGroups';
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
-        $this->set('groupergroupoptin', $data);
+        //$this->set('groupoptin', $data);
+
+        $wgData = array();
+        $notWGData = array();
+        foreach($data as $group) {
+          if(isset($group['WGName'])) {
+            $wgData[] = $group;
+          } else {
+            $notWGData[] = $group;
+          }
+        }
+
+        $this->set('groupoptins', $notWGData);
+        $this->set('wgoptins', $wgData);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
         $this->Flash->set("An error occurred with the Optin Groups, please try again later.", array('key' => 'error'));
-        $this->set('groupergroupoptin', array());
+        $this->set('groupoptins', array());
+        $this->set('wgoptins', array());
         return;
       }
     }

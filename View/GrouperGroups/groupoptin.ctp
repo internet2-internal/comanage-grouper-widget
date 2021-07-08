@@ -2,56 +2,103 @@
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.groups-can-join')); ?>
 <?php echo $this->element('GrouperLite.Components/navigation-groups', array('active' => 'groupoptin')); ?>
 <?php echo $this->element('GrouperLite.Components/search', array('active' => 'groupoptin')); ?>
-<?php if (count($groupergroupoptin) > 0) : ?>
-<div class="">
+<?php
+$columns = [
+  'name' => 'pl.grouperlite.table.name',
+  'role' => 'pl.grouperlite.table.role',
+  'description' => 'pl.grouperlite.table.description',
+  'action' => 'pl.grouperlite.table.action'
+];
+$numColumns = count($columns);
+?>
+<?php if (count($groupoptins) > 0 || count($wgoptins) > 0) : ?>
+  <div class="">
     <?php print $this->element("pagination", array(
-        'goto' => false,
-        'limit' => false,
-        'numbers' => false,
-        'counter' => true,
-        'class' => 'counter'
+      'goto' => false,
+      'limit' => false,
+      'numbers' => false,
+      'counter' => true,
+      'class' => 'counter'
     )); ?>
     <table class="table table-striped w-100 mb-0">
-        <thead>
-            <tr>
-                <th class="group name"><?php echo _txt('pl.grouperlite.table.name'); ?></th>
-                <th class="group description"><?php echo _txt('pl.grouperlite.table.description'); ?></th>
-                <th class="group action text-center"><?php echo _txt('pl.grouperlite.table.action'); ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($groupergroupoptin as $key => $group) : ?>
-                <tr>
-                    <td><a href="<?php echo $this->Html->url(
+      <thead>
+        <tr>
+          <?php foreach ($columns as $key => $label) : ?>
+            <th class="group <?php echo $key === 'action' ? $key . ' text-center' : $key; ?>"><?php echo _txt($label); ?></th>
+          <?php endforeach; ?>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="<?php echo $numColumns; ?>">
+            <p class="h6 fw-bold m-0">Ad-hoc groups</p>
+          </td>
+        </tr>
+        <?php foreach ($groupoptins as $key => $group) : ?>
+          <tr>
+            <td class="pl-3"><a href="<?php echo $this->Html->url(
                                         array(
+                                          'controller' => 'grouper_groups',
+                                          'action' => 'groupinfo',
+                                          '?' => array('groupname' => urlencode($group['name']))
+                                        )
+                                      ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a>
+            </td>
+            <td>&mdash;</td>
+            <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+            <td>
+              <?php echo $this->element('GrouperLite.Components/optAction', array(
+                'member' => $group['member'],
+                'action' => 'joingroup',
+                'group' => $group['name'],
+                'idx' => $key
+              )); ?>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+      <tbody>
+        <?php foreach ($wgoptins as $wgoptin) : ?>
+          <tr>
+            <td colspan="<?php echo $numColumns; ?>">
+              <p class="h6 fw-bold m-0"><?php echo $wgoptin['WGName'] ?? "No Name"; ?></p>
+            </td>
+          </tr>
+          <?php foreach ($wgoptin['Groups'] as $key => $group) : ?>
+            <tr>
+              <td class="pl-3"><a href="<?php echo $this->Html->url(
+                                          array(
                                             'controller' => 'grouper_groups',
                                             'action' => 'groupinfo',
                                             '?' => array('groupname' => urlencode($group['name']))
-                                        )
-                                    ) ?>" title="<?php echo $group['name']; ?>"><?php echo isset($group['friendlyName']) ? $group['friendlyName'] : "No Name"; ?></a></td>
-                    <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
-                    <td>
-                        <?php echo $this->element('GrouperLite.Components/optAction', array(
-                            'member' => $group['member'],
-                            'action' => 'joingroup',
-                            'group' => $group['name'],
-                            'idx' => $key
-                        )); ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
+                                          )
+                                        ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['WGApp'] ?? "No Name"; ?></a>
+              </td>
+              <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+              <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+              <td>
+                <?php echo $this->element('GrouperLite.Components/optAction', array(
+                  'member' => $group['member'],
+                  'action' => 'joingroup',
+                  'group' => $group['name'],
+                  'idx' => $key
+                )); ?>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        <?php endforeach; ?>
+      </tbody>
     </table>
     <?php print $this->element("pagination", array(
-        'goto' => false,
-        'limit' => true,
-        'numbers' => true,
-        'counter' => false
+      'goto' => false,
+      'limit' => true,
+      'numbers' => true,
+      'counter' => false
     )); ?>
-</div>
+  </div>
 <?php endif; ?>
-<?php if (count($groupergroupoptin) < 1) : ?>
-    <div class="alert alert-info">
-        <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
-    </div>
+<?php if (count($groupoptins) < 1 && count($wgoptins) < 1) : ?>
+  <div class="alert alert-info">
+    <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
+  </div>
 <?php endif; ?>

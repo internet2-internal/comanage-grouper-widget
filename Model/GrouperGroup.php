@@ -47,6 +47,13 @@ class GrouperGroup extends GrouperLiteAppModel
   /** @var string  Group whose members can create Groups via Template process*/
   private $templateCreationGroup = 'ref:workinggroupadmins';
 
+  private $stemsWorkingGroup = array(
+    'app:jira',
+    'app:confluence',
+    'app:sympa:internet2',
+    'app:sympa:incommon',
+    'ref:incommon-collab'
+  );
 
   /**
    * Verifies if user is an owner/admin of a group and then stores results in Session.
@@ -149,7 +156,7 @@ class GrouperGroup extends GrouperLiteAppModel
         }
       }
 
-      return $this->getFriendlyName($memberOfGroups);
+      return array_values($memberOfGroups);
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -168,7 +175,7 @@ class GrouperGroup extends GrouperLiteAppModel
       }
     }
 
-    return $memberOfEmails;
+    return array_values($memberOfEmails);
   }
 
   /**
@@ -190,6 +197,78 @@ class GrouperGroup extends GrouperLiteAppModel
     }
   }
 
+
+  private function getFriendlyWorkingGroupName(array $groups) {
+
+    $arrayIndex = 0;
+    foreach ($groups as &$group) {
+      foreach($this->stemsWorkingGroup as $stem) {
+        $len = strlen($stem);
+        if (substr(strtolower($group['name']), 0, $len) === $stem){
+          $stemSections = explode(':', $group['name']);
+          //Get second to last stem section
+          $sectionCount = count($stemSections) - 2;
+          $group['WGName'] = $stemSections[$sectionCount];
+          //Get user type, which is after the WG name
+          if (isset($stemSections[$sectionCount + 1])){
+            $group['WGRole'] = $stemSections[$sectionCount + 1];
+          } else {
+            $group['WGRole'] = '';
+          }
+          $appCount = 0;
+          $appName = '';
+          foreach ($stemSections as $stemSection ) {
+            //Skip first entry
+            if ($appCount > 0) {
+              if ($appCount < $sectionCount) {
+                if ($appCount == 1) {
+                  $appName = $stemSection;
+                } else {
+                  $appName = $appName . " - " . $stemSection;
+                }
+              }
+            }
+            $appCount += 1;
+          }
+          $group['WGApp'] = $appName;
+          $workingGroups[] = $group;
+          unset($groups[$arrayIndex]);
+        }
+      }
+      $arrayIndex += 1;
+    }
+
+    $finalWorkingGroups = array();
+
+    foreach ($workingGroups as $workingGroup) {
+      //Need to set first group in final Working Group array
+      if (count($finalWorkingGroups) == 0) {
+        $finalWorkingGroups[] = array('WGName' => $workingGroup['WGName'], 'Groups' => array($workingGroup));
+      } else {
+        $foundMatch = false;
+        foreach ($finalWorkingGroups as &$finalWorkingGroup) {
+          if($finalWorkingGroup['WGName'] == $workingGroup['WGName']){
+            $finalWorkingGroup['Groups'][] = $workingGroup;
+            $foundMatch = true;
+          }
+        }
+        if (!$foundMatch) {
+          $finalWorkingGroups[] = array('WGName' => $workingGroup['WGName'], 'Groups' => array($workingGroup));
+        }
+      }
+    }
+
+    $friendlyGroups = $this->getFriendlyName(array_values($groups));
+
+    //Now need to add the groups back together for one set
+    foreach($friendlyGroups as $friendlyGroup) {
+      $finalWorkingGroups[] = $friendlyGroup;
+    }
+
+    return $finalWorkingGroups;
+  }
+
+
   /**
    * Determine if result set contains friendly name, if so add as a new attribute in result set
    *
@@ -200,37 +279,30 @@ class GrouperGroup extends GrouperLiteAppModel
   private function getFriendlyName(array $groups) {
 
     //NOT fetching attributes now, just using name display name as friendly name, if different from name field
+//    foreach ($groups as &$group) {
+//      //$group['friendlyName'] = $group['displayName'];
+//      $nameSections = explode(':', $group['name']);
+//      $friendlySections = explode(':', $group['displayName']);
+//      $numberNameSections = count($nameSections);
+//      for ($x = 0; $x < $numberNameSections; $x++) {
+//        if ($nameSections[$x] == $friendlySections[$x]) {
+//          unset($friendlySections[$x]);
+//        } else {
+//          break;
+//        }
+//      }
+//      $group['friendlyName'] = implode(':', $friendlySections);
+//      if (strlen($group['friendlyName']) == 0) {
+//        $group['friendlyName'] = $group['name'];
+//      }
+//    }
+
+    //TODO - For now just returning Display name as Friendly name, till determined by Bill K.
     foreach ($groups as &$group) {
-      //$group['friendlyName'] = $group['displayName'];
-      $nameSections = explode(':', $group['name']);
-      $friendlySections = explode(':', $group['displayName']);
-      $numberNameSections = count($nameSections);
-      for ($x = 0; $x < $numberNameSections; $x++) {
-        if ($nameSections[$x] == $friendlySections[$x]) {
-          unset($friendlySections[$x]);
-        }
-      }
-      $group['friendlyName'] = implode(':', $friendlySections);
-      if (strlen($group['friendlyName']) == 0) {
-        $group['friendlyName'] = $group['name'];
-      }
+      $group['friendlyName'] = $group['displayName'];
     }
 
     return $groups;
-
-    /* Old Process, keeping in case changes back!
-    foreach ($groups as &$group) {
-      $group['friendlyName'] = $group['displayName'];
-      $attributes = $this->grouperAPI->getGroupAttributes(array('conditions' => array('groupName' => $group['displayName'])));
-      foreach ($attributes as $attribute) {
-        if ($attribute['attributeDefNameName'] == $this->friendly) {
-          if (isset($attribute['wsAttributeAssignValues']['valueSystem'])) {
-            $group['friendlyName'] = $attribute['wsAttributeAssignValues']['valueSystem'];
-          }
-          break;
-        }
-      }
-    }*/
   }
 
   /**
@@ -248,9 +320,8 @@ class GrouperGroup extends GrouperLiteAppModel
       $args['groupName'] = $groupName;
 
       $groupDescription = $this->grouperAPI->getGrouperGroupInfo($args);
-      $groupInfo = $this->getFriendlyName($groupDescription);
 
-      return $groupInfo;
+      return $groupDescription;
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -325,7 +396,7 @@ class GrouperGroup extends GrouperLiteAppModel
     try {
       $ownGroups = $this->grouperAPI->getOwnedGroups($conditions);
 
-      return $this->getFriendlyName($ownGroups);
+      return $ownGroups;
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -384,7 +455,7 @@ class GrouperGroup extends GrouperLiteAppModel
       }
       //$finalSet = $this->paginateRecords($joinOrLeave, $conditions);
 
-      return $this->getFriendlyName($joinOrLeave);
+      return array_values($joinOrLeave);
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -402,7 +473,7 @@ class GrouperGroup extends GrouperLiteAppModel
       }
     }
 
-    return $allGroups;
+    return array_values($allGroups);
   }
 
   /**
@@ -632,7 +703,9 @@ class GrouperGroup extends GrouperLiteAppModel
 
     $resultSet = $this->$method($conditions);
 
-    return $this->paginateRecords($resultSet, $conditions);
+    $friendlyResults = $this->getFriendlyWorkingGroupName($resultSet);
+
+    return $this->paginateRecords($friendlyResults, $conditions);
   }
 
   /**

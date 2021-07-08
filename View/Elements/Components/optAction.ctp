@@ -3,9 +3,9 @@
   'class' => 'd-flex justify-content-center',
   'id' => 'join-group.' . $idx
 )); ?>
-<?php print $this->Form->hidden('GroupName', array('default' => $group, 'id' => 'groupName.'.$idx)); ?>
-<button class="btn btn-block btn-<?php echo $member ? 'danger' : 'success'; ?>" type="submit">
-    <?php echo $member ? _txt('pl.grouperlite.action.leave') : _txt('pl.grouperlite.action.join') ?> &nbsp;
-    <i class="fa fa-<?php echo $member ? 'user-times' : 'users'; ?> fa-sm"></i>
+<?php print $this->Form->hidden('GroupName', array('default' => $group, 'id' => 'groupName.' . $idx)); ?>
+<button class="btn btn-block btn-sm btn-<?php echo $member ? 'danger' : 'success'; ?>" type="submit">
+  <?php echo $member ? _txt('pl.grouperlite.action.leave') : _txt('pl.grouperlite.action.join') ?> &nbsp;
+  <i class="fa fa-<?php echo $member ? 'user-times' : 'users'; ?> fa-sm"></i>
 </button>
 <?php echo $this->Form->end(); ?>
