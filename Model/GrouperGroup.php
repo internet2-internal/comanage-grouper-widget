@@ -231,7 +231,11 @@ class GrouperGroup extends GrouperLiteAppModel
             $appCount += 1;
           }
           $group['WGApp'] = $appName;
-          $workingGroups[] = $group;
+          //TODO - FOR DISPLAY PURPOSE
+          if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owners') {
+            $workingGroups[] = $group;
+          }
+          //$workingGroups[] = $group;
           unset($groups[$arrayIndex]);
         }
       }

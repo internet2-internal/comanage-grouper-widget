@@ -195,18 +195,10 @@ class GrouperGroupsController extends GrouperLiteAppController
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
 
-        $wgData = array();
-        $notWGData = array();
-        foreach($data as $group) {
-          if(isset($group['WGName'])) {
-            $wgData[] = $group;
-          } else {
-            $notWGData[] = $group;
-          }
-        }
+        $finalData = $this->breakoutGroups($data);
 
-        $this->set('groupsowners', $notWGData);
-        $this->set('wgowners', $wgData);
+        $this->set('groupsowners', $finalData['adHocGroups']);
+        $this->set('wgowners', $finalData['workingGroups']);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
@@ -221,18 +213,10 @@ class GrouperGroupsController extends GrouperLiteAppController
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
 
-        $wgData = array();
-        $notWGData = array();
-        foreach($data as $group) {
-          if(isset($group['WGName'])) {
-            $wgData[] = $group;
-          } else {
-            $notWGData[] = $group;
-          }
-        }
+        $finalData = $this->breakoutGroups($data);
 
-        $this->set('groupsowners', $notWGData);
-        $this->set('wgowners', $wgData);
+        $this->set('groupsowners', $finalData['adHocGroups']);
+        $this->set('wgowners', $finalData['workingGroups']);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -246,6 +230,48 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+  }
+
+  /**
+   * Breakout Working Groups from AdHoc Groups for display purposes in UI.
+   *
+   * @param array $recordSet
+   * @return array[]
+   *
+   */
+  public function breakoutGroups(array $recordSet, $type='basic') {
+
+    $wgData = array();
+    $notWGData = array();
+    foreach($recordSet as $record) {
+      if(isset($record['WGName'])) {
+        $wgData[] = $record;
+      } else {
+        $notWGData[] = $record;
+      }
+    }
+
+    if ($type == 'basic') {
+      //Need to surface Optout flag to top level of a Working Group
+      foreach($wgData as &$wgRec) {
+        foreach($wgRec['Groups'] as $rec){
+          if(isset($rec['optOut'])) {
+            $wgRec['optOut'] = true;
+            $wgRec['workingGroupId'] = $rec['name'];
+          }
+        }
+      }
+    } elseif ($type == 'optin') {
+      foreach($wgData as &$wgRec) {
+        $wgRec['workingGroupId'] = $wgRec['Groups'][0]['name'];
+      }
+    }
+
+
+    return array(
+      'adHocGroups' => $notWGData,
+      'workingGroups' => $wgData
+    );
   }
 
   /**
@@ -275,18 +301,10 @@ class GrouperGroupsController extends GrouperLiteAppController
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
 
-        $wgData = array();
-        $notWGData = array();
-        foreach($data as $group) {
-          if(isset($group['WGName'])) {
-            $wgData[] = $group;
-          } else {
-            $notWGData[] = $group;
-          }
-        }
+        $finalData = $this->breakoutGroups($data);
 
-        $this->set('groupmemberships', $notWGData);
-        $this->set('wgmemberships', $wgData);
+        $this->set('groupmemberships', $finalData['adHocGroups']);
+        $this->set('wgmemberships', $finalData['workingGroups']);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
@@ -303,18 +321,10 @@ class GrouperGroupsController extends GrouperLiteAppController
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
 
-        $wgData = array();
-        $notWGData = array();
-        foreach($data as $group) {
-          if(isset($group['WGName'])) {
-            $wgData[] = $group;
-          } else {
-            $notWGData[] = $group;
-          }
-        }
+        $finalData = $this->breakoutGroups($data);
 
-        $this->set('groupmemberships', $notWGData);
-        $this->set('wgmemberships', $wgData);
+        $this->set('groupmemberships', $finalData['adHocGroups']);
+        $this->set('wgmemberships', $finalData['workingGroups']);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -355,18 +365,10 @@ class GrouperGroupsController extends GrouperLiteAppController
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
         //$this->set('groupoptin', $data);
 
-        $wgData = array();
-        $notWGData = array();
-        foreach($data as $group) {
-          if(isset($group['WGName'])) {
-            $wgData[] = $group;
-          } else {
-            $notWGData[] = $group;
-          }
-        }
+        $finalData = $this->breakoutGroups($data, 'optin');
 
-        $this->set('groupoptins', $notWGData);
-        $this->set('wgoptins', $wgData);
+        $this->set('groupoptins', $finalData['adHocGroups']);
+        $this->set('wgoptins', $finalData['workingGroups']);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . 'Search: ' . var_export($e->getMessage(), true));
@@ -384,18 +386,10 @@ class GrouperGroupsController extends GrouperLiteAppController
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
         //$this->set('groupoptin', $data);
 
-        $wgData = array();
-        $notWGData = array();
-        foreach($data as $group) {
-          if(isset($group['WGName'])) {
-            $wgData[] = $group;
-          } else {
-            $notWGData[] = $group;
-          }
-        }
+        $finalData = $this->breakoutGroups($data,'optin');
 
-        $this->set('groupoptins', $notWGData);
-        $this->set('wgoptins', $wgData);
+        $this->set('groupoptins', $finalData['adHocGroups']);
+        $this->set('wgoptins', $finalData['workingGroups']);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
