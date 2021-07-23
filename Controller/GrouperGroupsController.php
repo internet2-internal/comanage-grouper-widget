@@ -236,11 +236,12 @@ class GrouperGroupsController extends GrouperLiteAppController
    * Breakout Working Groups from AdHoc Groups for display purposes in UI.
    *
    * @param array $recordSet
+   * @param string $type
    * @return array[]
    *
    */
   public function breakoutGroups(array $recordSet, $type='basic') {
-
+    //TODO - May move this logic down into the GrouperGroup model file, once all is agreed upon.
     $wgData = array();
     $notWGData = array();
     foreach($recordSet as $record) {
@@ -254,16 +255,26 @@ class GrouperGroupsController extends GrouperLiteAppController
     if ($type == 'basic') {
       //Need to surface Optout flag to top level of a Working Group
       foreach($wgData as &$wgRec) {
+        $subCount = 0;
         foreach($wgRec['Groups'] as $rec){
           if(isset($rec['optOut'])) {
             $wgRec['optOut'] = true;
             $wgRec['workingGroupId'] = $rec['name'];
+            $wgRec['workingDesc'] = $this->hackDescription($rec['description']);
           }
+          //Capturing record for incommon-collab since deleting a few lines below.
+          if ($rec['WGApp'] == 'incommon-collab') {
+            $recToDelete = $subCount;
+          }
+          $subCount += 1;
         }
+        //Removing record with name of incommon-collab since means nothing to the user.
+        unset($wgRec['Groups'][$recToDelete]);
       }
     } elseif ($type == 'optin') {
       foreach($wgData as &$wgRec) {
         $wgRec['workingGroupId'] = $wgRec['Groups'][0]['name'];
+        $wgRec['workingDesc'] = $this->hackDescription($wgRec['Groups'][0]['description']);
       }
     }
 
@@ -272,6 +283,25 @@ class GrouperGroupsController extends GrouperLiteAppController
       'adHocGroups' => $notWGData,
       'workingGroups' => $wgData
     );
+  }
+
+  /**
+   * Eliminating canned description added by Grouper on creation of a WG in Grouper
+   *
+   * @param $description
+   * @return string
+   *
+   */
+  private function hackDescription($description) {
+
+    //Verify description has period in it.
+    if(strpos($description, ".") === false) {
+      return $description;
+    }
+
+    $newString = substr($description, strpos($description, ".") + 1);
+    return trim($newString);
+
   }
 
   /**

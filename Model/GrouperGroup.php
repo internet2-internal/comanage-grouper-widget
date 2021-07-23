@@ -47,6 +47,7 @@ class GrouperGroup extends GrouperLiteAppModel
   /** @var string  Group whose members can create Groups via Template process*/
   private $templateCreationGroup = 'ref:workinggroupadmins';
 
+  // Current listing of groups that are associated to Working Groups
   private $stemsWorkingGroup = array(
     'app:jira',
     'app:confluence',
@@ -197,13 +198,27 @@ class GrouperGroup extends GrouperLiteAppModel
     }
   }
 
-
+  /**
+   * Return array of Working Groups for display on coManage site.
+   * Logic is for each WG to have one key=>value of main WG name, then array of all associated
+   * Groups.
+   *
+   * NOTE: This is a major hack due to Grouper not giving us the right logic for displaying, so have to run all
+   * groups through a mapped listing of types of Groups in a WG to see if match and then parse and massage to display
+   *
+   * @param array $groups Listing of Groups
+   * @return array Listing of Groups in WG format for display
+   *
+   */
   private function getFriendlyWorkingGroupName(array $groups) {
 
     $arrayIndex = 0;
+
+    //Loop through groups to see if possibly part of a Working Group
     foreach ($groups as &$group) {
       foreach($this->stemsWorkingGroup as $stem) {
         $len = strlen($stem);
+        // if match to name of group within WG mapping then start making a WG group array
         if (substr(strtolower($group['name']), 0, $len) === $stem){
           $stemSections = explode(':', $group['name']);
           //Get second to last stem section
@@ -231,7 +246,7 @@ class GrouperGroup extends GrouperLiteAppModel
             $appCount += 1;
           }
           $group['WGApp'] = $appName;
-          //TODO - FOR DISPLAY PURPOSE
+          //TODO - FOR DEMO PURPOSE THAT LEAVES OUT ADMIN GROUPS TO SHOW WHAT AVERAGE USER SEES
           if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owners') {
             $workingGroups[] = $group;
           }

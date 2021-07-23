@@ -66,11 +66,14 @@ $numColumns = count($columns);
             <tbody>
                 <?php foreach ($wgmemberships as $wggroup) : ?>
                     <tr>
-                        <td colspan="<?php echo $numColumns - 1; ?>">
+                        <td colspan="<?php echo $numColumns - 2; ?>">
                             <button type="button" class="btn btn-link btn-text collapse-btn h6 fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="false">
                                 <?php echo $wggroup['WGName'] ?? "No Name"; ?>
                                 <i class="fa fa-caret-down fa-sm"></i>
                             </button>
+                        </td>
+                        <td>
+                          <?php echo $wggroup['workingDesc'] ?? " "; ?>
                         </td>
                         <td>
                             <?php echo $wggroup['optOut'] ? $this->element('GrouperLite.Components/optAction', array(

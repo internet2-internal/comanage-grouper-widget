@@ -67,12 +67,15 @@ $numColumns = count($columns);
       <tbody>
         <?php foreach ($wgoptins as $i => $wgoptin) : ?>
           <tr>
-            <td colspan="<?php echo $numColumns - 1; ?>">
+            <td colspan="<?php echo $numColumns - 2; ?>">
               <button type="button" class="btn btn-link btn-text collapse-btn h6 fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wgoptin['WGName']; ?>" role="button" aria-expanded="false">
                 <?php echo $wgoptin['WGName'] ?? "No Name"; ?>
                 <i class="fa fa-caret-down fa-sm"></i>
               </button>
             </td>
+              <td>
+                <?php echo $wgoptin['workingDesc'] ?? " "; ?>
+              </td>
             <td>
               <?php echo $this->element('GrouperLite.Components/optAction', array(
                 'member' => $wgoptin['member'],
