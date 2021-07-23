@@ -35,7 +35,6 @@ a {
     padding: 0.75rem 2rem;
     transition: background-color .2s cubic-bezier(.4, 0, .2, 1), color .2s cubic-bezier(.4, 0, .2, 1);
     border-radius: 0;
-    ;
 }
 
 #grouper-plugin .nav.nav-tabs .nav-item a.nav-link:not(.active) {
@@ -52,16 +51,10 @@ a {
     border-color: transparent;
 }
 
-#grouper-plugin .table {}
-
-#grouper-plugin .table thead {}
-
 #grouper-plugin .table thead th {
     background-color: var(--primary);
     color: white;
 }
-
-#grouper-plugin .table thead th.group {}
 
 #grouper-plugin .table thead th.group.name {
     min-width: 200px;
@@ -103,11 +96,14 @@ a {
 #grouper-plugin .table thead th, #grouper-plugin .table tbody td {
     padding: 0.75em;
     text-align: left;
-    border-top: none;
     border-right: 2px solid #fff;
     border-bottom: 2px solid #fff;
     font-weight: normal;
     vertical-align: middle;
+}
+
+#grouper-plugin .table thead th, #grouper-plugin .table tbody tr:not(:last-child):not(.table-light) td {
+    border-bottom: 1px solid #ececec !important;
 }
 
 #grouper-plugin .form-control, #grouper-plugin .custom-select {
@@ -297,4 +293,10 @@ a.list-group-item-action:hover .fa {
     -webkit-transition: none;
     transition: none;
     display: none;
+}
+
+.grouper .table .table-light>td {
+    background-color: #ececec;
+    border-bottom: 1px solid #FFF !important;
+    margin-bottom: 1px;
 }
