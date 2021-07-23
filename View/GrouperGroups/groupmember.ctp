@@ -71,7 +71,7 @@ $numColumns = count($columns);
                 </tr>
                 <?php foreach ($wgmemberships as $wggroup) : ?>
                     <tr class="table-light">
-                        <td colspan="<?php echo $numColumns - 1; ?>">
+                        <td colspan="<?php echo $numColumns - 2; ?>">
                             <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="false">
                                 <?php echo $wggroup['WGName'] ?? "No Name"; ?>
                                 <i class="fa fa-caret-down fa-sm"></i>
