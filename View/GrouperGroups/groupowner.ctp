@@ -26,7 +26,7 @@ $numColumns = count($columns);
       'counter' => true,
       'class' => 'counter'
     )); ?>
-    <table class="table table-striped w-100 mb-0">
+    <table class="table table-bordered w-100 mb-0">
       <thead>
         <tr>
           <?php foreach ($columns as $key => $label) : ?>
@@ -35,7 +35,7 @@ $numColumns = count($columns);
         </tr>
       </thead>
       <tbody>
-        <tr>
+        <tr class="table-secondary">
           <td colspan="<?php echo $numColumns; ?>">
             <p class="h6 fw-bold m-0">Ad-hoc groups</>
           </td>
@@ -64,7 +64,7 @@ $numColumns = count($columns);
             <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
             <td class="text-center">
               <span class="d-flex flex-column flex-lg-row justify-content-center align-items-center">
-                <button class="btn btn-grouper btn btn-primary" disabled>
+                <button class="btn btn-grouper btn-sm btn-primary" disabled>
                   <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                   <i class="fa fa-pencil fa-sm"></i>
                 </button>
@@ -78,8 +78,13 @@ $numColumns = count($columns);
         <?php endforeach; ?>
       </tbody>
       <tbody>
+        <tr class="table-secondary">
+          <td colspan="<?php echo $numColumns; ?>">
+            <p class="h6 fw-bold m-0">Working groups</p>
+          </td>
+        </tr>
         <?php foreach ($wgowners as $wgowner) : ?>
-          <tr>
+          <tr class="table-light">
             <td colspan="<?php echo $numColumns; ?>">
               <button type="button" class="btn btn-link btn-text collapse-btn h6 fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wgowner['WGName']; ?>" role="button" aria-expanded="false">
                 <?php echo $wgowner['WGName'] ?? "No Name"; ?>
@@ -102,7 +107,7 @@ $numColumns = count($columns);
               <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
               <td class="text-center">
                 <span class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
-                  <button class="btn btn-grouper btn btn-primary btn btn-block" disabled>
+                  <button class="btn btn-grouper btn-primary btn-sm" disabled>
                     <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                     <i class="fa fa-pencil fa-sm"></i>
                   </button>

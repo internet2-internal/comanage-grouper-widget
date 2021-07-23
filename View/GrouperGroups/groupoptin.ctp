@@ -25,7 +25,7 @@ $numColumns = count($columns);
       'counter' => true,
       'class' => 'counter'
     )); ?>
-    <table class="table table-striped w-100 mb-0">
+    <table class="table w-100 mb-0">
       <thead>
         <tr>
           <?php foreach ($columns as $key => $label) : ?>
@@ -34,7 +34,7 @@ $numColumns = count($columns);
         </tr>
       </thead>
       <tbody>
-        <tr>
+        <tr class="table-secondary">
           <td colspan="<?php echo $numColumns; ?>">
             <p class="h6 fw-bold m-0">Ad-hoc groups</p>
           </td>
@@ -65,8 +65,13 @@ $numColumns = count($columns);
         <?php endforeach; ?>
       </tbody>
       <tbody>
+        <tr class="table-secondary">
+          <td colspan="<?php echo $numColumns; ?>">
+            <p class="h6 fw-bold m-0">Working groups</p>
+          </td>
+        </tr>
         <?php foreach ($wgoptins as $i => $wgoptin) : ?>
-          <tr>
+          <tr class="table-light">
             <td colspan="<?php echo $numColumns - 1; ?>">
               <button type="button" class="btn btn-link btn-text collapse-btn h6 fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wgoptin['WGName']; ?>" role="button" aria-expanded="false">
                 <?php echo $wgoptin['WGName'] ?? "No Name"; ?>

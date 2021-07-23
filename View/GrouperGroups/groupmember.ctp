@@ -25,7 +25,7 @@ $numColumns = count($columns);
             'counter' => true,
             'class' => 'counter'
         )); ?>
-        <table class="table table-striped w-100 mb-0">
+        <table class="table w-100 mb-0">
             <thead>
                 <tr>
                     <?php foreach ($columns as $key => $label) : ?>
@@ -34,7 +34,7 @@ $numColumns = count($columns);
                 </tr>
             </thead>
             <tbody>
-                <tr>
+                <tr class="table-secondary">
                     <td colspan="<?php echo $numColumns; ?>">
                         <p class="h6 fw-bold m-0">Ad-hoc groups</p>
                     </td>
@@ -64,10 +64,15 @@ $numColumns = count($columns);
                 <?php endforeach; ?>
             </tbody>
             <tbody>
+                <tr class="table-secondary">
+                    <td colspan="<?php echo $numColumns; ?>">
+                        <p class="h6 fw-bold m-0">Working groups</p>
+                    </td>
+                </tr>
                 <?php foreach ($wgmemberships as $wggroup) : ?>
-                    <tr>
+                    <tr class="table-light">
                         <td colspan="<?php echo $numColumns - 1; ?>">
-                            <button type="button" class="btn btn-link btn-text collapse-btn h6 fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="false">
+                            <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="false">
                                 <?php echo $wggroup['WGName'] ?? "No Name"; ?>
                                 <i class="fa fa-caret-down fa-sm"></i>
                             </button>
@@ -96,7 +101,7 @@ $numColumns = count($columns);
                             <?php if ($isuserowner === 'T') { ?>
                                 <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                             <?php } ?>
-                            <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                            <td><?php echo _txt('pl.grouperlite.value.'.$group['WGApp'] ) ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                             <td>
 
                             </td>
