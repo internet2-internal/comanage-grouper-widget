@@ -10,10 +10,15 @@ $columns = [
   'status' => 'pl.grouperlite.table.status',
   'action' => 'pl.grouperlite.table.action'
 ];
+
+if ($isuserowner !== 'T') {
+  array_splice($columns, 1, 1);
+}
+
 $numColumns = count($columns);
 ?>
 <?php if (count($groupsowners) > 0 || count($wgowners) > 0) : ?>
-  <div class="">
+  <div class="grouper-table">
     <?php print $this->element("pagination", array(
       'goto' => false,
       'limit' => false,
@@ -36,11 +41,11 @@ $numColumns = count($columns);
           </td>
         </tr>
         <?php if (count($groupsowners) < 1) : ?>
-        <tr>
-          <td colspan="<?php echo $numColumns; ?>">
-            You are not a manager of any ad-hoc groups.
-          </td>
-        </tr>
+          <tr>
+            <td colspan="<?php echo $numColumns; ?>">
+              You are not a manager of any ad-hoc groups.
+            </td>
+          </tr>
         <?php endif; ?>
         <?php foreach ($groupsowners as $group) : ?>
           <tr>
@@ -52,16 +57,18 @@ $numColumns = count($columns);
                                         )
                                       ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a>
             </td>
-            <td>&mdash;</td>
+            <?php if ($isuserowner === 'T') { ?>
+              <td>&mdash;</td>
+            <?php } ?>
             <td><?php echo $group['description'] ?? "No Description"; ?></td>
             <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
             <td class="text-center">
-              <span class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
-                <button class="btn btn-grouper btn btn-primary btn btn-block" disabled>
+              <span class="d-flex flex-column flex-lg-row justify-content-center align-items-center">
+                <button class="btn btn-grouper btn btn-primary" disabled>
                   <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                   <i class="fa fa-pencil fa-sm"></i>
                 </button>
-                <?php /*<button class="btn btn-grouper btn btn-danger btn btn-block ml-1 mt-0" disabled>
+                <?php /*<button class="btn btn-grouper btn btn-danger ml-1 mt-0" disabled>
                   <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
                   <i class="fa fa-ban fa-sm"></i>
                 </button>*/ ?>
@@ -74,11 +81,14 @@ $numColumns = count($columns);
         <?php foreach ($wgowners as $wgowner) : ?>
           <tr>
             <td colspan="<?php echo $numColumns; ?>">
-              <p class="h6 fw-bold m-0"><?php echo $wgowner['WGName'] ?? "No Name"; ?></p>
+              <button type="button" class="btn btn-link btn-text collapse-btn h6 fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wgowner['WGName']; ?>" role="button" aria-expanded="false">
+                <?php echo $wgowner['WGName'] ?? "No Name"; ?>
+                <i class="fa fa-caret-down fa-sm"></i>
+              </button>
             </td>
           </tr>
           <?php foreach ($wgowner['Groups'] as $key => $group) : ?>
-            <tr>
+            <tr class="collapse collapse-wg-<?php echo $wgowner['WGName']; ?>" id="collapse-wg-<?php echo $wgowner['WGName'] . '-' . $key; ?>">
               <td class="pl-3"><a href="<?php echo $this->Html->url(
                                           array(
                                             'controller' => 'grouper_groups',

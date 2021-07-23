@@ -1,20 +1,3 @@
-<script type="text/javascript">
-    $(function() {
-        var collapse = $(".collapse"),
-            btn = $(".adv-search-link"),
-            open = false;
-
-        btn.addClass("active");
-        collapse.hide();
-        btn.click(function(ev) {
-            ev.preventDefault();
-            open = !open;
-            collapse.slideToggle();
-            btn.toggleClass('active');
-            btn.find('.fa').toggleClass('fa-caret-down').toggleClass('fa-caret-up');
-        });
-    });
-</script>
 <?php echo $this->Form->create(false, array(
     'url' => array('controller' => 'grouper_groups', 'action' => $active),
     'class' => 'search mb-4'

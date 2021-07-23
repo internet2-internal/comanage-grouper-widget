@@ -10,9 +10,7 @@
 }
 
 .btn-sm {
-    padding: 0.6rem 1rem;
-    font-size: 1rem;
-    line-height: 1;
+    font-size: 0.75rem;
     border-radius: .2rem;
 }
 
@@ -73,8 +71,12 @@ a {
     min-width: 200px;
 }
 
+#grouper-plugin .table thead th.group.role {
+    min-width: 5%;
+}
+
 #grouper-plugin .table thead th.group.description {
-    width: auto;
+    width: 40%;
 }
 
 #grouper-plugin .table thead th.group.action {
@@ -131,6 +133,19 @@ a {
 #grouper-plugin .btn.btn-link.btn-text {
     padding: 0;
     margin: 0;
+    color: inherit;
+    text-transform: none;
+}
+
+#grouper-plugin .btn.btn-link.btn-text {
+    padding: 0;
+    margin: 0;
+    color: inherit;
+    text-transform: none;
+}
+
+#grouper-plugin .btn.btn-link.btn-text.h6 {
+    font-size: 1rem;
 }
 
 #grouper-plugin .paging {
@@ -276,4 +291,10 @@ a.list-group-item-action:hover .fa {
 
 .radio .form-check-inline label {
     margin-bottom: 0;
+}
+
+.table .collapsing {
+    -webkit-transition: none;
+    transition: none;
+    display: none;
 }

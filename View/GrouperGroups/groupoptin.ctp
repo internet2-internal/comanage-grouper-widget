@@ -9,10 +9,15 @@ $columns = [
   'description' => 'pl.grouperlite.table.description',
   'action' => 'pl.grouperlite.table.action'
 ];
+
+if ($isuserowner !== 'T') {
+  array_splice($columns, 1, 1);
+}
+
 $numColumns = count($columns);
 ?>
 <?php if (count($groupoptins) > 0 || count($wgoptins) > 0) : ?>
-  <div class="">
+  <div class="grouper-table">
     <?php print $this->element("pagination", array(
       'goto' => false,
       'limit' => false,
@@ -44,7 +49,9 @@ $numColumns = count($columns);
                                         )
                                       ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a>
             </td>
-            <td>&mdash;</td>
+            <?php if ($isuserowner === 'T') { ?>
+              <td>&mdash;</td>
+            <?php } ?>
             <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
             <td>
               <?php echo $this->element('GrouperLite.Components/optAction', array(
@@ -58,14 +65,25 @@ $numColumns = count($columns);
         <?php endforeach; ?>
       </tbody>
       <tbody>
-        <?php foreach ($wgoptins as $wgoptin) : ?>
+        <?php foreach ($wgoptins as $i => $wgoptin) : ?>
           <tr>
-            <td colspan="<?php echo $numColumns; ?>">
-              <p class="h6 fw-bold m-0"><?php echo $wgoptin['WGName'] ?? "No Name"; ?></p>
+            <td colspan="<?php echo $numColumns - 1; ?>">
+              <button type="button" class="btn btn-link btn-text collapse-btn h6 fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wgoptin['WGName']; ?>" role="button" aria-expanded="false">
+                <?php echo $wgoptin['WGName'] ?? "No Name"; ?>
+                <i class="fa fa-caret-down fa-sm"></i>
+              </button>
+            </td>
+            <td>
+              <?php echo $this->element('GrouperLite.Components/optAction', array(
+                'member' => $wgoptin['member'],
+                'action' => 'joingroup',
+                'group' => $wgoptin['workingGroupId'],
+                'idx' => $key
+              )); ?>
             </td>
           </tr>
           <?php foreach ($wgoptin['Groups'] as $key => $group) : ?>
-            <tr>
+            <tr class="collapse collapse-wg-<?php echo $wgoptin['WGName']; ?>" id="collapse-wg-<?php echo $wgoptin['WGName'] . '-' . $key; ?>">
               <td class="pl-3"><a href="<?php echo $this->Html->url(
                                           array(
                                             'controller' => 'grouper_groups',
@@ -74,15 +92,12 @@ $numColumns = count($columns);
                                           )
                                         ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['WGApp'] ?? "No Name"; ?></a>
               </td>
-              <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+              <?php if ($isuserowner === 'T') { ?>
+                <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+              <?php } ?>
               <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
               <td>
-                <?php echo $this->element('GrouperLite.Components/optAction', array(
-                  'member' => $group['member'],
-                  'action' => 'joingroup',
-                  'group' => $group['name'],
-                  'idx' => $key
-                )); ?>
+
               </td>
             </tr>
           <?php endforeach; ?>

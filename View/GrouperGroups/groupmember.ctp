@@ -9,10 +9,15 @@ $columns = [
     'description' => 'pl.grouperlite.table.description',
     'action' => 'pl.grouperlite.table.action'
 ];
+
+if ($isuserowner !== 'T') {
+    array_splice($columns, 1, 1);
+}
+
 $numColumns = count($columns);
 ?>
 <?php if (count($groupmemberships) > 0 || count($wgmemberships) > 0) : ?>
-    <div class="">
+    <div class="grouper-table">
         <?php print $this->element("pagination", array(
             'goto' => false,
             'limit' => false,
@@ -43,7 +48,9 @@ $numColumns = count($columns);
                                                             '?' => array('groupname' => urlencode($group['name']))
                                                         )
                                                     ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a></td>
-                        <td>&mdash;</td>
+                        <?php if ($isuserowner === 'T') { ?>
+                            <td>&mdash;</td>
+                        <?php } ?>
                         <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                         <td>
                             <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
@@ -59,28 +66,39 @@ $numColumns = count($columns);
             <tbody>
                 <?php foreach ($wgmemberships as $wggroup) : ?>
                     <tr>
-                        <td colspan="<?php echo $numColumns; ?>">
-                            <p class="h6 fw-bold m-0"><?php echo $wggroup['WGName'] ?? "No Name"; ?></p>
+                        <td colspan="<?php echo $numColumns - 1; ?>">
+                            <button type="button" class="btn btn-link btn-text collapse-btn h6 fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="false">
+                                <?php echo $wggroup['WGName'] ?? "No Name"; ?>
+                                <i class="fa fa-caret-down fa-sm"></i>
+                            </button>
+                        </td>
+                        <td>
+                            <?php echo $wggroup['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
+                                'member' => $wggroup['optOut'],
+                                'action' => 'leavegroup',
+                                'group' => $wggroup['workingGroupId'],
+                                'idx' => $key
+                            )) : ''; ?>
                         </td>
                     </tr>
                     <?php foreach ($wggroup['Groups'] as $key => $group) : ?>
-                        <tr>
-                            <td class="pl-3"><a href="<?php echo $this->Html->url(
-                                                            array(
-                                                                'controller' => 'grouper_groups',
-                                                                'action' => 'groupinfo',
-                                                                '?' => array('groupname' => urlencode($group['name']))
-                                                            )
-                                                        ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['WGApp'] ?? "No Name"; ?></a></td>
-                            <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                        <tr class="collapse collapse-wg-<?php echo $wggroup['WGName']; ?>" id="collapse-wg-<?php echo $wggroup['WGName'] . '-' . $key; ?>">
+                            <td class="pl-3">
+                                <a href="<?php echo $this->Html->url(
+                                                array(
+                                                    'controller' => 'grouper_groups',
+                                                    'action' => 'groupinfo',
+                                                    '?' => array('groupname' => urlencode($group['name']))
+                                                )
+                                            ) ?>" title="<?php echo $group['name']; ?>">
+                                    <?php echo $group['WGApp'] ?? "No Name"; ?></a>
+                            </td>
+                            <?php if ($isuserowner === 'T') { ?>
+                                <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                            <?php } ?>
                             <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                             <td>
-                                <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
-                                    'member' => $group['optOut'],
-                                    'action' => 'leavegroup',
-                                    'group' => $group['name'],
-                                    'idx' => $key
-                                )) : ''; ?>
+
                             </td>
                         </tr>
                     <?php endforeach; ?>

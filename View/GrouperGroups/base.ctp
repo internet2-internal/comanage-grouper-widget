@@ -17,3 +17,14 @@ $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => '
     </div>
     <?php echo $this->fetch('content'); ?>
 </div>
+
+<script>
+    $('.grouper-table .collapse-btn').on('click', function(ev) {
+        var btn = $(ev.currentTarget);
+        if (btn.hasClass('collapsed')) {
+            btn.find('i').removeClass('fa-caret-down').addClass('fa-caret-up');
+        } else {
+            btn.find('i').removeClass('fa-caret-up').addClass('fa-caret-down');
+        }
+    })
+</script>

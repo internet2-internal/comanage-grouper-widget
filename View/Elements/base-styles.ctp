@@ -1,6 +1,6 @@
 <style>
     :root {
-        --red: #CC3333;
+        --red: #B32D2D;
         --blue: #1D7AB4;
         --green: #1D871D;
         --orange: #faa732;
