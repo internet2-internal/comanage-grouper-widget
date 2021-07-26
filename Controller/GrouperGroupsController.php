@@ -275,6 +275,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       foreach($wgData as &$wgRec) {
         $wgRec['workingGroupId'] = $wgRec['Groups'][0]['name'];
         $wgRec['workingDesc'] = $this->hackDescription($wgRec['Groups'][0]['description']);
+        unset($wgRec['Groups']);
       }
     }
 
