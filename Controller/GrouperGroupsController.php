@@ -27,6 +27,7 @@
 
 App::uses('Validator', 'Vendor/cakephp/Validation');
 App::uses('CoGrouperLite', 'GrouperLite.Model/');
+App::uses('Identifier', 'Model');
 
 /**
  * Class GrouperGroupsController
@@ -566,19 +567,25 @@ class GrouperGroupsController extends GrouperLiteAppController
   function isAuthorized() {
     $roles = $this->Role->calculateCMRoles();
 
-    //This call just pulls in user ID from comanage but not Grouper, need the Grouper Id for API calls.
-
+    //TODO - This is needed for my dev enviro since I do not log in via I2 IdP
+    /*
     if ($this->Session->check('Auth.User.username')) {
       $this->userId = $this->Session->read('Auth.User.username');
     }
-/*
+     */
+
+    /*
+    * TODO - Need to make the following code configurable in getting the user ID. In this case the code is
+    * specific to the needs of I2.
+    */
+
     if ($this->Session->check('Plugin.Grouper.UserId')) {
       $this->userId = $this->Session->read('Plugin.Grouper.UserId');
     } else {
-      $this->userId = $this->GrouperGroup->getGrouperUserId();
+      $this->userId = $this->getUserId($this->Session->read('Auth.User.co_person_id'));
       $this->Session->write('Plugin.Grouper.UserId', $this->userId);
     }
-*/
+
     // Determine what operations this user can perform
 
     // Construct the permission set for this user, which will also be passed to the view.
@@ -606,6 +613,22 @@ class GrouperGroupsController extends GrouperLiteAppController
     return ($p[$this->action]);
   }
 
+  private function getUserId($id) {
+    $args = array();
+    $args['conditions']['Identifier.co_person_id'] = $id;
+    $args['conditions']['Identifier.type'] = 'I2CollabPN';
+    $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
+    $args['contain'] = false;
+
+    $Identifier = new Identifier();
+    $grouper_identifier = $Identifier->find('first', $args);
+
+    return $grouper_identifier['Identifier']['identifier'];
+  }
+
+  //##############################################################################################################
+  //TODO - Need to finish off the email list pages, once we get direction from I2
+  //##############################################################################################################
   public function emaillistsOptin() {
     $this->set('title', _txt('pl.grouperlite.title.emaillists-join'));
 
