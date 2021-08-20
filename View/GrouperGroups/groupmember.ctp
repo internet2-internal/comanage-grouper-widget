@@ -101,10 +101,14 @@ $numColumns = count($columns);
                                             ) ?>" title="<?php echo $group['name']; ?>">
                                     <?php echo $group['WGApp'] ?? "No Name"; ?></a>
                             </td>
-                            <?php if ($isuserowner === 'T') { ?>
+                            <?php if ($isuserowner === 'T') : ?>
                                 <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
-                            <?php } ?>
-                            <td><?php echo _txt('pl.grouperlite.value.'.$group['WGApp'] ) ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                            <?php endif; ?>
+                            <?php if (strpos($group['WGApp'], '@lists') !== false) : ?>
+                                <td><?php echo _txt('pl.grouperlite.value.email' ); ?></td>
+                            <?php else: ?>
+                                <td><?php echo _txt('pl.grouperlite.value.'.$group['WGApp'] ) ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                            <?php endif; ?>
                             <td>
 
                             </td>

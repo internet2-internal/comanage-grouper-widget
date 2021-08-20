@@ -227,6 +227,15 @@ class GrouperGroup extends GrouperLiteAppModel
             }
             $appCount += 1;
           }
+          //changed the way email list are displayed to actually show lists email address.
+          if ($appName == 'sympa - internet2' || $appName == 'sympa - incommon'){
+            if ($appName == 'sympa - internet2'){
+              $appName = $group['WGName'] . '@lists.' . 'internet2.edu';
+            } else {
+              $appName = $group['WGName'] . '@lists.' . 'incommon.org';
+            }
+
+          }
           $group['WGApp'] = $appName;
           //TODO - FOR DEMO PURPOSE THAT LEAVES OUT ADMIN GROUPS TO SHOW WHAT AVERAGE USER SEES
           if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owners') {

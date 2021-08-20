@@ -303,15 +303,30 @@ class GrouperApiAccess
       throw new GrouperLiteException("Option of $groupType is not supported");
     }
 
-    //Build request logic
-    $groupsToShow = array(
-      "WsRestGetMembershipsRequest" => array(
-        "fieldName" => $fieldName,
-        "wsSubjectLookups" => array(
-          array("subjectId" => $subjectId)
+    if ($groupType == 'Optins' || $groupType == 'Optouts') {
+      //Build request logic, 2 subjectId's, second is for when user in "Secret" Optin/Optout Group
+      $groupsToShow = array(
+        "WsRestGetMembershipsRequest" => array(
+          "fieldName" => $fieldName,
+          "wsSubjectLookups" => array(
+            array("subjectId" => $subjectId),
+            array("subjectId" => $userId)
+          )
         )
-      )
-    );
+      );
+    } else {
+      //Build request logic
+      $groupsToShow = array(
+        "WsRestGetMembershipsRequest" => array(
+          "fieldName" => $fieldName,
+          "wsSubjectLookups" => array(
+            array("subjectId" => $subjectId)
+          )
+        )
+      );
+    }
+
+
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
     $connectionUrl = "{$this->config['fullUrl']}/memberships";
 
