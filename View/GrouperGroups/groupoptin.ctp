@@ -36,11 +36,14 @@ $numColumns = count($columns);
       <tbody>
         <tr class="table-secondary">
           <td colspan="<?php echo $numColumns; ?>">
-            <p class="h6 fw-bold m-0">Ad-hoc groups</p>
+            <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="false">
+              Ad-hoc groups
+              <i class="fa fa-caret-up fa-sm"></i>
+            </button>
           </td>
         </tr>
         <?php foreach ($groupoptins as $key => $group) : ?>
-          <tr>
+          <tr class="collapse collapse-adhoc-group-parent show">
             <td class="pl-3"><a href="<?php echo $this->Html->url(
                                         array(
                                           'controller' => 'grouper_groups',
@@ -64,11 +67,14 @@ $numColumns = count($columns);
       <tbody>
         <tr class="table-secondary">
           <td colspan="<?php echo $numColumns; ?>">
-            <p class="h6 fw-bold m-0">Working groups</p>
+            <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="false">
+              Working groups
+              <i class="fa fa-caret-up fa-sm"></i>
+            </button>
           </td>
         </tr>
         <?php foreach ($wgoptins as $i => $wgoptin) : ?>
-          <tr class="table-">
+          <tr class="table- collapse collapse-wg-working-group-parent show">
             <td colspan="<?php echo $numColumns - 2; ?>">
               <span class="h6"><?php echo $wgoptin['WGName'] ?? "No Name"; ?></span>
             </td>
