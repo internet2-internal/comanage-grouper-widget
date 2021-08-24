@@ -35,6 +35,7 @@
     </field>
     <field name="connUrl" type="C" size="256" />
     <field name="connVer" type="C" size="256" />
+    <field name="grouperUrl" type="C" size="256" />
     <field name="connUser" type="C" size="64" />
     <field name="connPass" type="C" size="64" />
     <field name="created" type="T" />

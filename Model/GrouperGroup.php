@@ -128,6 +128,7 @@ class GrouperGroup extends GrouperLiteAppModel
       $optOutGroups = $this->grouperAPI->getOptionalGroups($conditions);
 
       foreach ($memberOfGroups as &$memberOfGroup) {
+        $memberOfGroup['optOut'] = false;
         foreach ($optOutGroups as $key => $value) {
           if ($value['name'] == $memberOfGroup['name']) {
             //Match!
@@ -330,6 +331,7 @@ class GrouperGroup extends GrouperLiteAppModel
       $args['groupName'] = $groupName;
 
       $groupDescription = $this->grouperAPI->getGrouperGroupInfo($args);
+      $groupDescription[0]['friendlyName'] = $groupDescription[0]['displayName'];
 
       return $groupDescription;
 

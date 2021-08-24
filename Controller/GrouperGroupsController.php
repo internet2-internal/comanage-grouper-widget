@@ -63,7 +63,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Need to find which plugin instance choosing, if more than one from cm_co_grouper_lites
     // table being used in COmanage.
     $grouperConnData = $this->Session->read('Plugin.Grouper.Api');
-    if ($this->Session->check('Plugin.Grouper.Api.id') && count($grouperConnData) == 5) {
+    if ($this->Session->check('Plugin.Grouper.Api.id') && count($grouperConnData) == 6) {
       if (isset($this->passedArgs['glid'])) {
         if ($this->Session->read('Plugin.Grouper.Api.id') !== $this->passedArgs['glid']) {
           $this->setConnection();
@@ -93,6 +93,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->Session->write('Plugin.Grouper.Api.version', $connectionInfo['CoGrouperLite']['connVer']);
     $this->Session->write('Plugin.Grouper.Api.user', $connectionInfo['CoGrouperLite']['connUser']);
     $this->Session->write('Plugin.Grouper.Api.pass', $connectionInfo['CoGrouperLite']['connPass']);
+    $this->Session->write('Plugin.Grouper.Api.grouperUrl', $connectionInfo['CoGrouperLite']['grouperUrl']);
   }
 
   /**
@@ -138,7 +139,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
     }
 
-    $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.url'));
+    $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.grouperUrl'));
   }
 
   /**

@@ -72,16 +72,45 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
     <li>
         <div class="field-name">
             <div class="field-title">
-                <?php print($e ? $this->Form->label('connUrl', _txt('pl.grouperlite.config.grouper-url')) : _txt('pl.grouperlite.config.grouper-url')); ?>
+              <?php print($e ? $this->Form->label('grouperUrl', _txt('pl.grouperlite.config.grouper-url')) : _txt('pl.grouperlite.config.grouper-url')); ?>
+                <span class="required">*</span>
+              <br/><sub>
+                <?php print($e ? $this->Form->label('grouperUrl', _txt('pl.grouperlite.config.grouper-url-subscript')) : _txt('pl.grouperlite.config.grouper-url-subscript')); ?>
+              </sub>
+            </div>
+        </div>
+        <div class="field-info">
+          <?php
+          $attrs = array();
+          $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['grouperUrl'] ?? '');
+          $attrs['empty'] = true;
+          $attrs['required'] = true;
+
+          if ($e) {
+            print $this->Form->input('grouperUrl', $attrs);
+
+            if ($this->Form->isFieldError('grouperUrl')) {
+              print $this->Form->error('grouperUrl');
+            }
+          } else {
+            if (!empty($co_grouper_lites[0]['CoGrouperLite']['grouperUrl'])) {
+              print filter_var($co_grouper_lites[0]['CoGrouperLite']['grouperUrl'], FILTER_SANITIZE_SPECIAL_CHARS);
+            }
+          }
+          ?>
+        </div>
+    </li>
+    <li>
+        <div class="field-name">
+            <div class="field-title">
+                <?php print($e ? $this->Form->label('connUrl', _txt('pl.grouperlite.config.grouper-ws-url')) : _txt('pl.grouperlite.config.grouper-url')); ?>
                 <span class="required">*</span>
             </div>
         </div>
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = (isset($co_grouper_lites[0]['CoGrouperLite']['connUrl'])
-                ? $co_grouper_lites[0]['CoGrouperLite']['connUrl']
-                : '');
+            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['connUrl'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = true;
 
@@ -102,16 +131,14 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
     <li>
         <div class="field-name">
             <div class="field-title">
-                <?php print($e ? $this->Form->label('connVer', _txt('pl.grouperlite.config.grouper-version')) : _txt('pl.grouperlite.config.grouper-version')); ?>
+                <?php print($e ? $this->Form->label('connVer', _txt('pl.grouperlite.config.grouper-ws-version')) : _txt('pl.grouperlite.config.grouper-version')); ?>
                 <span class="required">*</span>
             </div>
         </div>
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = (isset($co_grouper_lites[0]['CoGrouperLite']['connVer'])
-                ? $co_grouper_lites[0]['CoGrouperLite']['connVer']
-                : '');
+            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['connVer'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = true;
 
@@ -132,16 +159,14 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
     <li>
         <div class="field-name">
             <div class="field-title">
-                <?php print($e ? $this->Form->label('connUser', _txt('pl.grouperlite.config.grouper-un')) : _txt('pl.grouperlite.config.grouper-un')); ?>
+                <?php print($e ? $this->Form->label('connUser', _txt('pl.grouperlite.config.grouper-ws-un')) : _txt('pl.grouperlite.config.grouper-un')); ?>
                 <span class="required">*</span>
             </div>
         </div>
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = (isset($co_grouper_lites[0]['CoGrouperLite']['connUser'])
-                ? $co_grouper_lites[0]['CoGrouperLite']['connUser']
-                : '');
+            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['connUser'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = true;
 
@@ -162,16 +187,14 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
     <li>
         <div class="field-name">
             <div class="field-title">
-                <?php print($e ? $this->Form->label('connPass', _txt('pl.grouperlite.config.grouper-pw')) : _txt('pl.grouperlite.config.grouper-pw')); ?>
+                <?php print($e ? $this->Form->label('connPass', _txt('pl.grouperlite.config.grouper-ws-pw')) : _txt('pl.grouperlite.config.grouper-pw')); ?>
                 <span class="required">*</span>
             </div>
         </div>
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = (isset($co_grouper_lites[0]['CoGrouperLite']['connPass'])
-                ? $co_grouper_lites[0]['CoGrouperLite']['connPass']
-                : '');
+            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['connPass'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = true;
 

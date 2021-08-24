@@ -64,6 +64,9 @@ class CoGrouperLite extends CoDashboardWidgetBackend {
     'connVer' => array(
       'required' => true
     ),
+    'grouperUrl' => array(
+      'required' => true
+    ),
     'connUser' => array(
       'required' => true
     ),

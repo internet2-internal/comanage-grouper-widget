@@ -3,10 +3,12 @@
 $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.config.display.title' => 'Grouper Configuration Settings',
   'pl.grouperlite.config.edit.title' => 'Edit Grouper Configuration Settings',
-  'pl.grouperlite.config.grouper-url' => 'Grouper URL',
-  'pl.grouperlite.config.grouper-version' => 'Grouper Version',
-  'pl.grouperlite.config.grouper-un' => 'Username',
-  'pl.grouperlite.config.grouper-pw' => 'Password',
+  'pl.grouperlite.config.grouper-url' => 'Grouper Site URL',
+  'pl.grouperlite.config.grouper-url-subscript' => '(Example: https://grouper.prod.at.internet2.edu)',
+  'pl.grouperlite.config.grouper-ws-url' => 'Grouper Webservice URL',
+  'pl.grouperlite.config.grouper-ws-version' => 'Grouper Webservice Version',
+  'pl.grouperlite.config.grouper-ws-un' => 'Webservice Username',
+  'pl.grouperlite.config.grouper-ws-pw' => 'Webservice Password',
 
   'pl.grouperlite.crumb.root' => 'Grouper',
   'pl.grouperlite.nav.groups-can-join' => 'Groups I can join',

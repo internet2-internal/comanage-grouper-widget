@@ -52,7 +52,7 @@ $numColumns = count($columns);
             <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
             <td>
               <?php echo $this->element('GrouperLite.Components/optAction', array(
-                'member' => $group['member'],
+                'member' => false,
                 'action' => 'joingroup',
                 'group' => $group['name'],
                 'idx' => $key
@@ -77,7 +77,7 @@ $numColumns = count($columns);
             </td>
             <td>
               <?php echo $this->element('GrouperLite.Components/optAction', array(
-                'member' => $wgoptin['member'],
+                'member' => false,
                 'action' => 'joingroup',
                 'group' => $wgoptin['workingGroupId'],
                 'idx' => $key
