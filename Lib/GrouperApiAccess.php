@@ -71,50 +71,6 @@ class GrouperApiAccess
   }
 
   /**
-   * Get User information from Grouper Web Service
-   *
-   * @return String User ID in Grouper Groups
-   * @throws Exception
-   */
-  public function getGrouperUserId() {
-
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-
-    // Create attributes want returned from call to Grouper WS
-    $formArray = array(
-      'WsRestGetSubjectsRequest' => array(
-        'subjectAttributeNames' => array(
-          'edupersonprincipalname',
-          'uid',
-          'mail',
-          'cn',
-          'givenname'
-        ),
-        'wsSubjectLookups' => array(
-          array('subjectIdentifier' => $_SERVER['REMOTE_USER'])
-        )
-      )
-    );
-    $formData = json_encode($formArray);
-    $connectionUrl = $this->config['fullUrl'] . '/subjects';
-
-    try {
-      $results = $this->http->sendRequest('GET', $connectionUrl, $formData);
-
-      // Parse out relevant records to send front end
-      if (isset($results['WsGetSubjectsResults']['wsSubjects'][0]['id']) && $results['WsGetSubjectsResults']['wsSubjects'][0]['id'] != NULL) {
-        return $results['WsGetSubjectsResults']['wsSubjects'][0]['id'];
-      }
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return '';
-  }
-
-  /**
    * Get Groups that User is a member of from Grouper.
    *
    * @param array $queryData Array of conditions for querying
@@ -347,15 +303,30 @@ class GrouperApiAccess
       throw new GrouperLiteException("Option of $groupType is not supported");
     }
 
-    //Build request logic
-    $groupsToShow = array(
-      "WsRestGetMembershipsRequest" => array(
-        "fieldName" => $fieldName,
-        "wsSubjectLookups" => array(
-          array("subjectId" => $subjectId)
+    if ($groupType == 'Optins' || $groupType == 'Optouts') {
+      //Build request logic, 2 subjectId's, second is for when user in "Secret" Optin/Optout Group
+      $groupsToShow = array(
+        "WsRestGetMembershipsRequest" => array(
+          "fieldName" => $fieldName,
+          "wsSubjectLookups" => array(
+            array("subjectId" => $subjectId),
+            array("subjectId" => $userId)
+          )
         )
-      )
-    );
+      );
+    } else {
+      //Build request logic
+      $groupsToShow = array(
+        "WsRestGetMembershipsRequest" => array(
+          "fieldName" => $fieldName,
+          "wsSubjectLookups" => array(
+            array("subjectId" => $subjectId)
+          )
+        )
+      );
+    }
+
+
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
     $connectionUrl = "{$this->config['fullUrl']}/memberships";
 
