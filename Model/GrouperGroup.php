@@ -239,10 +239,10 @@ class GrouperGroup extends GrouperLiteAppModel
           }
           $group['WGApp'] = $appName;
           //TODO - FOR DEMO PURPOSE THAT LEAVES OUT ADMIN GROUPS TO SHOW WHAT AVERAGE USER SEES
-          if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owners') {
-            $workingGroups[] = $group;
-          }
-          //$workingGroups[] = $group;
+//          if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owners') {
+//            $workingGroups[] = $group;
+//          }
+          $workingGroups[] = $group;
           unset($groups[$arrayIndex]);
         }
       }
