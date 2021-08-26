@@ -55,22 +55,27 @@ class CoGrouperLite extends CoDashboardWidgetBackend {
   //Tried adding rule to each field to make alphaNumeric, but keeps throwing errors. will research.
   public $validate = array(
     'co_dashboard_widget_id' => array(
-      'rule' => 'numeric',
+      'rule' => 'alphaNumeric',
       'required' => true
     ),
     'connUrl' => array(
+      'rule' => array('custom', '/^https?:\/\/.*/'),
       'required' => true
     ),
     'connVer' => array(
+      'rule' => array('minLength', 4),
       'required' => true
     ),
     'grouperUrl' => array(
+      'rule' => array('custom', '/^https?:\/\/.*/'),
       'required' => true
     ),
     'connUser' => array(
+      'rule' => array('minLength', 1),
       'required' => true
     ),
     'connPass' => array(
+      'rule' => array('minLength', 1),
       'required' => true
     ),
   );
