@@ -6,7 +6,7 @@ print $this->Html->css('GrouperLite.co-grouper-plugin') . "\n    ";
 <?php /* only JQuery here - other scripts at bottom */
 print $this->Html->script('GrouperLite.typeahead.bundle.js') . "\n    ";
 
-$this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => 'grouper_groups', 'action' => 'groupoptin'), array('prepend' => true));
+$this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => 'grouper_groups', 'action' => 'groupmember'), array('prepend' => true));
 ?>
 
 <div id="grouper-plugin" class="grouper pt-2">
@@ -22,9 +22,9 @@ $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => '
     $('.grouper-table .collapse-btn').on('click', function(ev) {
         var btn = $(ev.currentTarget);
         if (btn.hasClass('collapsed')) {
-            btn.find('i').removeClass('fa-caret-down').addClass('fa-caret-up');
+            btn.find('i').removeClass('fa-caret-right').addClass('fa-caret-down');
         } else {
-            btn.find('i').removeClass('fa-caret-up').addClass('fa-caret-down');
+            btn.find('i').removeClass('fa-caret-down').addClass('fa-caret-right');
         }
     })
 </script>

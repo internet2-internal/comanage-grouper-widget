@@ -3,24 +3,24 @@
         <div class="nav-item">
             <?php
             print $this->Html->link(
-                _txt('pl.grouperlite.nav.groups-can-join'),
-                array(
-                    'controller' => 'grouper_groups',
-                    'action' => 'groupoptin'
-                ),
-                array('class' => array('nav-link', $active == 'groupoptin' ? 'active' : ''))
-            )
-            ?>
-        </div>
-        <div class="nav-item">
-            <?php
-            print $this->Html->link(
                 _txt('pl.grouperlite.nav.memberships'),
                 array(
                     'controller' => 'grouper_groups',
                     'action' => 'groupmember'
                 ),
                 array('class' => array('nav-link', $active == 'groupmember' ? 'active' : ''))
+            )
+            ?>
+        </div>
+        <div class="nav-item">
+            <?php
+            print $this->Html->link(
+                _txt('pl.grouperlite.nav.groups-can-join'),
+                array(
+                    'controller' => 'grouper_groups',
+                    'action' => 'groupoptin'
+                ),
+                array('class' => array('nav-link', $active == 'groupoptin' ? 'active' : ''))
             )
             ?>
         </div>
@@ -73,7 +73,7 @@
         $gotoEmailListsUrl = $this->Html->url(
             array(
                 'controller' => 'grouper_groups',
-                'action' => 'emaillistsoptin'
+                'action' => 'emaillistsmember'
             )
         );
         ?>

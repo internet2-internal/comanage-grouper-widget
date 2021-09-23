@@ -36,14 +36,14 @@ $numColumns = count($columns);
       <tbody>
         <tr class="table-secondary">
           <td colspan="<?php echo $numColumns; ?>">
-            <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="false">
+            <button type="button" class="btn btn-link btn-text collapse-btn collapsed fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="false">
               Ad-hoc groups
-              <i class="fa fa-caret-up fa-sm"></i>
+              <i class="fa fa-caret-right fa-sm"></i>
             </button>
           </td>
         </tr>
         <?php foreach ($groupoptins as $key => $group) : ?>
-          <tr class="collapse collapse-adhoc-group-parent show">
+          <tr class="collapse collapse-adhoc-group-parent">
             <td class="pl-3"><a href="<?php echo $this->Html->url(
                                         array(
                                           'controller' => 'grouper_groups',
@@ -67,14 +67,14 @@ $numColumns = count($columns);
       <tbody>
         <tr class="table-secondary">
           <td colspan="<?php echo $numColumns; ?>">
-            <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="false">
+            <button type="button" class="btn btn-link btn-text collapse-btn collapsed fw-bold m-0" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="false">
               Working groups
-              <i class="fa fa-caret-up fa-sm"></i>
+              <i class="fa fa-caret-right fa-sm"></i>
             </button>
           </td>
         </tr>
         <?php foreach ($wgoptins as $i => $wgoptin) : ?>
-          <tr class="table- collapse collapse-wg-working-group-parent show">
+          <tr class="table- collapse collapse-wg-working-group-parent">
             <td colspan="<?php echo $numColumns - 2; ?>">
               <span class="h6"><?php echo $wgoptin['WGName'] ?? "No Name"; ?></span>
             </td>

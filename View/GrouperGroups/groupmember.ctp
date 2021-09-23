@@ -36,21 +36,25 @@ $numColumns = count($columns);
             <tbody>
                 <tr class="table-secondary">
                     <td colspan="<?php echo $numColumns; ?>">
-                        <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="false">
+                        <button type="button" class="btn btn-link btn-text collapse-btn collapsed fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="false">
                             Ad-hoc groups
-                            <i class="fa fa-caret-up fa-sm"></i>
+                            <i class="fa fa-caret-right fa-sm"></i>
                         </button>
                     </td>
                 </tr>
                 <?php foreach ($groupmemberships as $key => $group) : ?>
-                    <tr class="collapse collapse-adhoc-group-parent show">
-                        <td class="pl-3"><a href="<?php echo $this->Html->url(
-                                                        array(
-                                                            'controller' => 'grouper_groups',
-                                                            'action' => 'groupinfo',
-                                                            '?' => array('groupname' => urlencode($group['name']))
-                                                        )
-                                                    ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a></td>
+                    <tr class="collapse collapse-adhoc-group-parent">
+                        <td class="pl-3">
+                            <a href="<?php echo $this->Html->url(
+                                            array(
+                                                'controller' => 'grouper_groups',
+                                                'action' => 'groupinfo',
+                                                '?' => array('groupname' => urlencode($group['name']))
+                                            )
+                                        ) ?>" title="<?php echo $group['name']; ?>">
+                                <?php echo $group['friendlyName'] ?? "No Name"; ?>
+                            </a>
+                        </td>
                         <?php if ($isuserowner === 'T') { ?>
                             <td>&mdash;</td>
                         <?php } ?>
@@ -71,7 +75,7 @@ $numColumns = count($columns);
                     <td colspan="<?php echo $numColumns; ?>">
                         <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="false">
                             Working groups
-                            <i class="fa fa-caret-up fa-sm"></i>
+                            <i class="fa fa-caret-down fa-sm"></i>
                         </button>
                     </td>
                 </tr>
@@ -80,7 +84,7 @@ $numColumns = count($columns);
                         <td colspan="<?php echo $numColumns - 2; ?>">
                             <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="false">
                                 <?php echo $wggroup['WGName'] ?? "No Name"; ?>
-                                <i class="fa fa-caret-down fa-sm"></i>
+                                <i class="fa fa-caret-right fa-sm"></i>
                             </button>
                         </td>
                         <td>
