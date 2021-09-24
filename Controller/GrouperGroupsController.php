@@ -528,7 +528,6 @@ class GrouperGroupsController extends GrouperLiteAppController
     $p['emaillistsoptin'] = true;
     $p['emaillistsmember'] = true;
     $p['emaillistsmanage'] = true;
-    $p['emaillistsinfo'] = true;
     $p['groupcreate'] = true;
     $p['groupdelete'] = true;
     $p['joingroup'] = true;
@@ -546,31 +545,54 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Set initial settings for pagination
     $scope = [
       'userId' => $this->userId,
-      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page'] : $this->paginate['page']),
-      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit'] : $this->paginate['limit']),
+      'page' => ($this->passedArgs['page'] ?? $this->paginate['page']),
+      'limit' => ($this->passedArgs['limit'] ?? $this->paginate['limit']),
     ];
 
-    try {
-      //Add settings for optinEmailLists
-      $scope['method'] = 'optinEmailGroups';
+    if (isset($this->request->data['search'])) {
+      $searchCriteria = urldecode($this->request->data['search']);
+      $this->set('searchcriteria', $searchCriteria);
 
-      $data = $this->Paginator->paginate('GrouperGroup', $scope);
-      $this->set('emailgroups', $data);
+      try {
+        //Add setting for Group Membership
+        $scope['method'] = 'getSearchedGroups';
+        $scope['searchcriteria'] = $searchCriteria;
+        $scope['searchpage'] = 'optinEmailGroups';
+        $scope['emailonly'] = true;
 
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-      $this->Flash->set("An error occurred with the Optin Groups, please try again later.", array('key' => 'error'));
-      $this->set('emailgroups', array());
-      return;
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
+
+        $this->set('emailgroups', $data);
+
+      } catch (Exception $e) {
+        CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
+
+        $this->Flash->set("Your Email Optin List cannot be found, please try again later.", array('key' => 'error'));
+        $this->set('emailgroups', array());
+        return;
+      }
+    } else {
+      try {
+        //Add setting for Group Membership
+        $scope['method'] = 'optinEmailGroups';
+        $scope['emailonly'] = true;
+
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
+
+        $this->set('emailgroups', $data);
+
+      } catch (Exception $e) {
+        CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
+
+        $this->Flash->set("An error occurred with the Optin Email Lists, please try again later.", array('key' => 'error'));
+        $this->set('emailgroups', array());
+        return;
+      }
     }
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
-
-  //##############################################################################################################
-  //TODO - Need to finish off the email list pages, once we get direction from I2
-  //##############################################################################################################
 
   public function emaillistsMember() {
     $this->set('title', _txt('pl.grouperlite.title.emaillists-member'));
@@ -578,23 +600,49 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Set initial settings for pagination
     $scope = [
       'userId' => $this->userId,
-      'page' => (isset($this->passedArgs['page']) ? $this->passedArgs['page'] : $this->paginate['page']),
-      'limit' => (isset($this->passedArgs['limit']) ? $this->passedArgs['limit'] : $this->paginate['limit']),
+      'page' => ($this->passedArgs['page'] ?? $this->paginate['page']),
+      'limit' => ($this->passedArgs['limit'] ?? $this->paginate['limit']),
     ];
 
-    try {
-      //Add setting for Group Membership
-      $scope['method'] = 'filteredMemberOfEmails';
+    if (isset($this->request->data['search'])) {
+      $searchCriteria = urldecode($this->request->data['search']);
+      $this->set('searchcriteria', $searchCriteria);
 
-      $data = $this->Paginator->paginate('GrouperGroup', $scope);
-      $this->set('emailgroups', $data);
+      try {
+        //Add setting for Group Membership
+        $scope['method'] = 'getSearchedGroups';
+        $scope['searchcriteria'] = $searchCriteria;
+        $scope['searchpage'] = 'filteredMemberOfEmails';
+        $scope['emailonly'] = true;
 
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
 
-      $this->Flash->set("Your Member Group cannot be found, please try again later.", array('key' => 'error'));
-      $this->set('emailgroups', array());
-      return;
+        $this->set('emailgroups', $data);
+
+      } catch (Exception $e) {
+        CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
+
+        $this->Flash->set("Your Email Group cannot be found, please try again later.", array('key' => 'error'));
+        $this->set('emailgroups', array());
+        return;
+      }
+    } else {
+      try {
+        //Add setting for Group Membership
+        $scope['method'] = 'filteredMemberOfEmails';
+        $scope['emailonly'] = true;
+
+        $data = $this->Paginator->paginate('GrouperGroup', $scope);
+
+        $this->set('emailgroups', $data);
+
+      } catch (Exception $e) {
+        CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
+
+        $this->Flash->set("Your Email Group cannot be found, please try again later.", array('key' => 'error'));
+        $this->set('emailgroups', array());
+        return;
+      }
     }
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
@@ -616,25 +664,6 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
 
-  public function emaillistInfo() {
-    $this->set('title', _txt('pl.grouperlite.title.emaillistsinfo'));
-    // mock data
-    $this->set('groupergroupsdetail', array(
-      'member' => true,
-      'domain' => 'internet2',
-      'uuid' => 'abc123xyz789',
-      'displayExtension' => 'email-list-1',
-      'extension' => 'email-list-1',
-      'displayName' => 'Email List 1',
-      'typeOfGroup' => 'list',
-      'name' => 'Email List 1',
-      'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-      'enabled' => 'T',
-      'attributes' => array()
-    ));
-    $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.url'));
-
-  }
 
   private function getUserId($id) {
     $args = array();

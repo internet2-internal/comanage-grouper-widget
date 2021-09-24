@@ -16,14 +16,14 @@
                 <?php foreach ($emailgroups as $group) : ?>
                     <tr>
                         <td><?php echo $this->Html->link(
-                                isset($group['name']) ? $group['domain'] . ':' . $group['name'] : "No Name",
+                                $group['friendlyEmail'] ?? "No Name",
                                 array(
                                     'controller' => 'grouper_groups',
                                     'action' => 'emaillistinfo',
                                     '?' => array('groupname' => urlencode($group['name']))
                                 )
                             ) ?></td>
-                        <td><?php echo isset($group['description']) ? $group['description'] : _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                        <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                         <td class="text-center">
                             <button class="btn btn-raised btn-success" type="submit">
                                 <?php echo _txt('pl.grouperlite.action.subscribe') ?>
@@ -44,6 +44,6 @@
 <?php endif; ?>
 <?php if (count($emailgroups) < 1) : ?>
     <div class="alert alert-info">
-        <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.working-groups.zero-state'); ?></p>
+        <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.email-lists.zero-state'); ?></p>
     </div>
 <?php endif; ?>
