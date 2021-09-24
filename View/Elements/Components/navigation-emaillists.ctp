@@ -37,7 +37,7 @@
             ?>
         </div>
     </div>
-    <?php if ($isuserowner === 'T') { ?>
+    <?php if ($isTemplateUser === 'T') { ?>
         <div class="align-self-center">
             <?php
             $createTemplateGroupUrl = $this->Html->url(
