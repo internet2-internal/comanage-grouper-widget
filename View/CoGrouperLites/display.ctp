@@ -51,17 +51,6 @@ echo $this->element('GrouperLite.base-styles');
                         <h6 class="text-center mb-2 mt-2"><i class="fa fa-users"></i>&nbsp; <?php echo _txt('pl.grouperlite.dashboard.heading.groups'); ?></h6>
                         <div class="px-4 d-flex flex-column justify-content-center">
                             <a class="btn btn-primary" href="<?php print $this->Html->url(
-                                                                    array(
-                                                                        'plugin' => "grouper_lite",
-                                                                        'controller' => 'grouper_groups',
-                                                                        'action' => 'groupoptin',
-                                                                        'co' => $coid,
-                                                                        'glid' => $glid
-                                                                    )
-                                                                ); ?>">
-                                <?php echo _txt('pl.grouperlite.nav.groups-can-join'); ?>
-                            </a>
-                            <a class="btn btn-primary mt-1" href="<?php print $this->Html->url(
                                                                         array(
                                                                             'plugin' => "grouper_lite",
                                                                             'controller' => 'grouper_groups',
@@ -72,6 +61,17 @@ echo $this->element('GrouperLite.base-styles');
                                                                     ); ?>">
                                 <?php echo _txt('pl.grouperlite.nav.memberships'); ?>
 
+                            </a>
+                            <a class="btn btn-primary mt-1" href="<?php print $this->Html->url(
+                                                                        array(
+                                                                            'plugin' => "grouper_lite",
+                                                                            'controller' => 'grouper_groups',
+                                                                            'action' => 'groupoptin',
+                                                                            'co' => $coid,
+                                                                            'glid' => $glid
+                                                                        )
+                                                                    ); ?>">
+                                <?php echo _txt('pl.grouperlite.nav.groups-can-join'); ?>
                             </a>
                             <a class="btn btn-primary mt-1" href="<?php print $this->Html->url(
                                                                         array(
@@ -94,24 +94,24 @@ echo $this->element('GrouperLite.base-styles');
                                                                     array(
                                                                         'plugin' => "grouper_lite",
                                                                         'controller' => 'grouper_groups',
-                                                                        'action' => 'emaillistsoptin',
+                                                                        'action' => 'emaillistsMember',
                                                                         'co' => $coid,
                                                                         'glid' => $glid
                                                                     )
                                                                 ); ?>">
-                                <?php echo _txt('pl.grouperlite.nav.emaillists-join'); ?>
+                                <?php echo _txt('pl.grouperlite.nav.emaillists-member'); ?>
+
                             </a>
                             <a class="btn btn-secondary mt-1" href="<?php print $this->Html->url(
                                                                         array(
                                                                             'plugin' => "grouper_lite",
                                                                             'controller' => 'grouper_groups',
-                                                                            'action' => 'emaillistsMember',
+                                                                            'action' => 'emaillistsoptin',
                                                                             'co' => $coid,
                                                                             'glid' => $glid
                                                                         )
                                                                     ); ?>">
-                                <?php echo _txt('pl.grouperlite.nav.emaillists-member'); ?>
-
+                                <?php echo _txt('pl.grouperlite.nav.emaillists-join'); ?>
                             </a>
                             <a class="btn btn-secondary mt-1" href="<?php print $this->Html->url(
                                                                         array(
