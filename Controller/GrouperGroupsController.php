@@ -738,9 +738,10 @@ class GrouperGroupsController extends GrouperLiteAppController
         foreach ($wgRec['Groups'] as $rec) {
           if (isset($rec['optOut'])) {
             $wgRec['optOut'] = true;
-            $wgRec['workingGroupId'] = $rec['name'];
-            $wgRec['workingDesc'] = $this->hackDescription($rec['description']);
           }
+          $wgRec['workingGroupId'] = $rec['name'];
+          $wgRec['workingGroupUUID'] = $rec['uuid'];
+          $wgRec['workingDesc'] = $this->hackDescription($rec['description']);
           //Capturing record for incommon-collab since deleting a few lines below.
           if ($rec['WGApp'] == 'incommon-collab') {
             $recToDelete = $subCount;
@@ -758,6 +759,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       //Working Groups that will show up on the Optin Page
       foreach ($wgData as &$wgRec) {
         $wgRec['workingGroupId'] = $wgRec['Groups'][0]['name'];
+        $wgRec['workingGroupUUID'] = $wgRec['Groups'][0]['uuid'];
         $wgRec['workingDesc'] = $this->hackDescription($wgRec['Groups'][0]['description']);
         unset($wgRec['Groups']);
       }
