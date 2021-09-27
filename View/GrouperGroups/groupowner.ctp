@@ -63,15 +63,34 @@ $numColumns = count($columns);
             <td><?php echo $group['description'] ?? "No Description"; ?></td>
             <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
             <td class="text-center">
-              <span class="d-flex flex-column flex-lg-row justify-content-center align-items-center">
-                <button class="btn btn-grouper btn-sm btn-primary" disabled>
+              <span class="btn-group d-flex flex-row justify-content-center align-items-center">
+                <button class="btn btn-sm btn-grouper btn-primary text-nowrap" disabled>
                   <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                   <i class="fa fa-pencil fa-sm"></i>
                 </button>
-                <?php /*<button class="btn btn-grouper btn btn-danger ml-1 mt-0" disabled>
-                  <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
-                  <i class="fa fa-ban fa-sm"></i>
-                </button>*/ ?>
+                <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
+                  'member' => $group['optOut'],
+                  'action' => 'leavegroup',
+                  'group' => $group['name'],
+                  'idx' => $key
+                )) : ''; ?>
+                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']) ?>">
+                  <?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i>
+                </button>
+                <?php if ($isuserowner === 'T') : ?>
+                  <?php
+                  $baseUrl = $grouperbaseurl;
+                  $path = '/grouper/grouperUi/app/UiV2Main.index';
+                  $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
+                  $groupUrlBase = $baseUrl . $path . $groupOperation;
+                  $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
+                  $attrUrlBase = $baseUrl . $path . $attrOperation;
+                  ?>
+                  <a href="<?php echo $groupUrlBase . $group['uuid']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
+                    <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
+                    <i class="fa fa-external-link"></i>
+                  </a>
+                <?php endif ?>
               </span>
             </td>
           </tr>
@@ -106,15 +125,32 @@ $numColumns = count($columns);
               <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
               <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
               <td class="text-center">
-                <span class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
-                  <button class="btn btn-grouper btn-primary btn-sm" disabled>
+                <span class="btn-group d-flex flex-row justify-content-center align-items-center">
+                  <button class="btn btn-grouper btn-primary btn-sm text-nowrap" disabled>
                     <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
                     <i class="fa fa-pencil fa-sm"></i>
                   </button>
-                  <?php /*echo <button class="btn btn-grouper btn btn-danger btn btn-block ml-1 mt-0" disabled>
-                    <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
-                    <i class="fa fa-ban fa-sm"></i>
-                  </button>*/ ?>
+                  <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
+                    'member' => $group['optOut'],
+                    'action' => 'leavegroup',
+                    'group' => $group['name'],
+                    'idx' => $key
+                  )) : ''; ?>
+                  <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']) ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i></button>
+                  <?php if ($isuserowner === 'T') : ?>
+                    <?php
+                    $baseUrl = $grouperbaseurl;
+                    $path = '/grouper/grouperUi/app/UiV2Main.index';
+                    $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
+                    $groupUrlBase = $baseUrl . $path . $groupOperation;
+                    $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
+                    $attrUrlBase = $baseUrl . $path . $attrOperation;
+                    ?>
+                    <a href="<?php echo $groupUrlBase . $group['uuid']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
+                      <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
+                      <i class="fa fa-external-link"></i>
+                    </a>
+                  <?php endif ?>
                 </span>
               </td>
             </tr>
@@ -135,3 +171,4 @@ $numColumns = count($columns);
     <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
   </div>
 <?php endif; ?>
+<?php echo $this->element('Components/subscriberList'); ?>

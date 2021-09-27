@@ -67,16 +67,17 @@ $numColumns = count($columns);
                                     'group' => $group['name'],
                                     'idx' => $key
                                 )) : ''; ?>
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap" data-toggle="modal" data-target="#subscribers"><?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i></button>
+                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn"
+                                    data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i></button>
                                 <?php if ($isuserowner === 'T') : ?>
-                                  <?php
-                                  $baseUrl = $grouperbaseurl;
-                                  $path = '/grouper/grouperUi/app/UiV2Main.index';
-                                  $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
-                                  $groupUrlBase = $baseUrl . $path . $groupOperation;
-                                  $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
-                                  $attrUrlBase = $baseUrl . $path . $attrOperation;
-                                  ?>
+                                    <?php
+                                    $baseUrl = $grouperbaseurl;
+                                    $path = '/grouper/grouperUi/app/UiV2Main.index';
+                                    $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
+                                    $groupUrlBase = $baseUrl . $path . $groupOperation;
+                                    $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
+                                    $attrUrlBase = $baseUrl . $path . $attrOperation;
+                                    ?>
                                     <a href="<?php echo $groupUrlBase . $group['uuid']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
                                         <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
                                         <i class="fa fa-external-link"></i>
@@ -115,8 +116,7 @@ $numColumns = count($columns);
                                     'group' => $wggroup['workingGroupId'],
                                     'idx' => $key
                                 )) : ''; ?>
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn"
-                                    data-id="<?php echo $wggroup['WGName']; ?>">
+                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn" data-id="<?php echo $wggroup['WGName']; ?>">
                                     <?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i>
                                 </button>
                                 <?php if ($isuserowner === 'T') : ?>
