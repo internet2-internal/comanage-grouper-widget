@@ -54,4 +54,22 @@
     .grouper a:not(.btn):hover {
         color: var(--link-hover);
     }
+
+    #subscribers.loading .loader {
+        display: block;
+    }
+
+    #subscribers.loading .subs,
+    #subscribers.error .subs {
+        display: none;
+    }
+
+    #subscribers.error .msg {
+        display: block;
+    }
+
+    #subscribers .loader,
+    #subscribers .msg {
+        display: none;
+    }
 </style>

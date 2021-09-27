@@ -103,6 +103,8 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.action.edit' => 'Edit',
   'pl.grouperlite.action.view-in-grouper' => 'View in Grouper',
   'pl.grouperlite.action.view-members' => 'View members',
+  'pl.grouperlite.action.grouper' => 'Grouper',
+  'pl.grouperlite.action.members' => 'Members',
   'pl.grouperlite.action.close' => 'Close',
   'pl.grouperlite.action.clear' => 'Clear',
 

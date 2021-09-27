@@ -60,12 +60,21 @@ $numColumns = count($columns);
                         <?php } ?>
                         <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                         <td>
-                            <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
-                                'member' => $group['optOut'],
-                                'action' => 'leavegroup',
-                                'group' => $group['name'],
-                                'idx' => $key
-                            )) : ''; ?>
+                            <span class="btn-group d-flex flex-row justify-content-center align-items-center">
+                                <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
+                                    'member' => $group['optOut'],
+                                    'action' => 'leavegroup',
+                                    'group' => $group['name'],
+                                    'idx' => $key
+                                )) : ''; ?>
+                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap" data-toggle="modal" data-target="#subscribers"><?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i></button>
+                                <?php if ($isuserowner === 'T') : ?>
+                                    <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
+                                        <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
+                                        <i class="fa fa-external-link"></i>
+                                    </a>
+                                <?php endif ?>
+                            </span>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -91,12 +100,32 @@ $numColumns = count($columns);
                             <?php echo $wggroup['workingDesc'] ?? " "; ?>
                         </td>
                         <td>
-                            <?php echo $wggroup['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
-                                'member' => $wggroup['optOut'],
-                                'action' => 'leavegroup',
-                                'group' => $wggroup['workingGroupId'],
-                                'idx' => $key
-                            )) : ''; ?>
+                            <span class="btn-group d-flex flex-row justify-content-center align-items-center">
+                                <?php echo $wggroup['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
+                                    'member' => $wggroup['optOut'],
+                                    'action' => 'leavegroup',
+                                    'group' => $wggroup['workingGroupId'],
+                                    'idx' => $key
+                                )) : ''; ?>
+                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn"
+                                    data-id="<?php echo $wggroup['WGName']; ?>">
+                                    <?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i>
+                                </button>
+                                <?php if ($isuserowner === 'T') : ?>
+                                    <?php
+                                    $baseUrl = $grouperbaseurl;
+                                    $path = '/grouper/grouperUi/app/UiV2Main.index';
+                                    $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
+                                    $groupUrlBase = $baseUrl . $path . $groupOperation;
+                                    $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
+                                    $attrUrlBase = $baseUrl . $path . $attrOperation;
+                                    ?>
+                                    <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
+                                        <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
+                                        <i class="fa fa-external-link"></i>
+                                    </a>
+                                <?php endif ?>
+                            </span>
                         </td>
                     </tr>
                     <?php foreach ($wggroup['Groups'] as $key => $group) : ?>
@@ -140,3 +169,4 @@ $numColumns = count($columns);
         <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
     </div>
 <?php endif; ?>
+<?php echo $this->element('Components/subscriberList', array('subscribers' => $groupergroupssubscribers)); ?>
