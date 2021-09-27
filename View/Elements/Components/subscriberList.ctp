@@ -17,15 +17,7 @@
             </div>
             <div class="modal-body subs">
                 <table class="table table-striped">
-                    <tbody>
-                    <?php var_dump($subscribers) ?>
-                        <?php foreach ($subscribers as $sub) : ?>
-                            <tr>
-                                <td><?php echo $sub['name']; ?></td>
-                                <td><?php echo $sub['id']; ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
+                    <tbody id="sub-body"></tbody>
                 </table>
             </div>
             <div class="modal-footer">
@@ -53,8 +45,21 @@
             url: url + '?groupname=' + id,
             dataType: 'json',
             success: function(data) {
-                console.log(data);
+                $('#sub-body').html(data.reduce(function (table, item) {
+                    var row = [
+                        '<tr>',
+                        '<td>',
+                        item.name,
+                        '</td>',
+                        '<td>',
+                        item.id,
+                        '</td>',
+                        '</tr>'
+                    ].join('');
 
+                    table += row;
+                    return table;
+                }, ''))
             },
             error: function() {
                 modal.addClass('error');

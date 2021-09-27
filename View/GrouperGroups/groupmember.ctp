@@ -169,4 +169,4 @@ $numColumns = count($columns);
         <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
     </div>
 <?php endif; ?>
-<?php echo $this->element('Components/subscriberList', array('subscribers' => $subscribers)); ?>
+<?php echo $this->element('Components/subscriberList'); ?>
