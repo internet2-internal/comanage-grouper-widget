@@ -18,6 +18,7 @@
             <div class="modal-body subs">
                 <table class="table table-striped">
                     <tbody>
+                    <?php var_dump($subscribers) ?>
                         <?php foreach ($subscribers as $sub) : ?>
                             <tr>
                                 <td><?php echo $sub['name']; ?></td>
@@ -38,7 +39,7 @@
                     array(
                         'plugin' => "grouper_lite",
                         'controller' => 'grouper_groups',
-                        'action' => 'groupSubscribers'
+                        'action' => 'groupSubscribers.json'
                     )
                 ); ?>';
     $('.members-btn').click(function(ev) {

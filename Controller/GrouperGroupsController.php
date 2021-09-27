@@ -37,7 +37,7 @@ App::uses('Identifier', 'Model');
 class GrouperGroupsController extends GrouperLiteAppController
 {
   public $helpers = array('Html', 'Form', 'Flash');
-  public $components = array('Flash', 'Paginator');
+  public $components = array('Flash', 'Paginator', 'RequestHandler');
 
   public $name = 'GrouperGroups';
 
@@ -168,6 +168,36 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     return $details;
   }
+  
+  /**
+   * Show all members of group in Grouper Group detail page
+   * Called from method GroupInfo
+   *
+   */
+  public function groupSubscribers() {
+    $groupName = urldecode($this->request->query['groupname']);
+
+    if ($this->request->is('ajax')) {
+      $ajax = true;
+    }
+
+    //Set initial
+    $scope = [
+      'groupName' => 'ref:incommon-collab:' . $groupName . ':users'
+    ];
+
+    try {
+      $subscribers = $this->GrouperGroup->membersInGroup($scope);
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+
+      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
+    }
+
+    $this->set(compact('subscribers'));
+    $this->set('_serialize', 'subscribers');
+  }
 
 
   /**
@@ -294,6 +324,7 @@ class GrouperGroupsController extends GrouperLiteAppController
         return;
       }
     }
+    $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.grouperUrl'));
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
@@ -521,9 +552,10 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     $p['index'] = true;
     $p['groupinfo'] = true;
-    $p['membersInGroup'] = true;
+    $p['membersingroup'] = true;
     $p['groupowner'] = true;
     $p['groupmember'] = true;
+    $p['groupSubscribers'] = true;
     $p['groupoptin'] = true;
     $p['emaillistsoptin'] = true;
     $p['emaillistsmember'] = true;

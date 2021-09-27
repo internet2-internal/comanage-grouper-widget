@@ -111,20 +111,20 @@ $numColumns = count($columns);
                                     data-id="<?php echo $wggroup['WGName']; ?>">
                                     <?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i>
                                 </button>
-                                <?php if ($isuserowner === 'T') : ?>
-                                    <?php
-                                    $baseUrl = $grouperbaseurl;
-                                    $path = '/grouper/grouperUi/app/UiV2Main.index';
-                                    $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
-                                    $groupUrlBase = $baseUrl . $path . $groupOperation;
-                                    $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
-                                    $attrUrlBase = $baseUrl . $path . $attrOperation;
-                                    ?>
-                                    <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
-                                        <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
-                                        <i class="fa fa-external-link"></i>
-                                    </a>
-                                <?php endif ?>
+<!--                                --><?php //if ($isuserowner === 'T') : ?>
+<!--                                    --><?php
+//                                    $baseUrl = $grouperbaseurl;
+//                                    $path = '/grouper/grouperUi/app/UiV2Main.index';
+//                                    $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
+//                                    $groupUrlBase = $baseUrl . $path . $groupOperation;
+//                                    $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
+//                                    $attrUrlBase = $baseUrl . $path . $attrOperation;
+//                                    ?>
+<!--                                    <a href="--><?php //echo $groupUrlBase . $groupergroupsdetail['uuid']; ?><!--" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">-->
+<!--                                        --><?php //echo _txt('pl.grouperlite.action.grouper'); ?><!-- &nbsp;-->
+<!--                                        <i class="fa fa-external-link"></i>-->
+<!--                                    </a>-->
+<!--                                --><?php //endif ?>
                             </span>
                         </td>
                     </tr>
@@ -169,4 +169,4 @@ $numColumns = count($columns);
         <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
     </div>
 <?php endif; ?>
-<?php echo $this->element('Components/subscriberList', array('subscribers' => $groupergroupssubscribers)); ?>
+<?php echo $this->element('Components/subscriberList', array('subscribers' => $subscribers)); ?>
