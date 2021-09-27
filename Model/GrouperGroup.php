@@ -44,16 +44,32 @@ class GrouperGroup extends GrouperLiteAppModel
 
   private $totalRecords = 0;
 
-  /** @var string  Group whose members can create Groups via Template process*/
+  /** @var string  Group whose members can create Groups via Template process */
   private $templateCreationGroup = 'ref:workinggroupadmins';
 
+
+  private $wgStemsTopLevel = array(
+    'ref:incommon-collab'
+  );
+
   // Current listing of groups that are associated to Working Groups
-  private $stemsWorkingGroup = array(
+  private $wgStemsAllGroups = array(
     'app:jira',
     'app:confluence',
     'app:sympa:internet2',
     'app:sympa:incommon',
     'ref:incommon-collab'
+  );
+
+  private $emailStem ='app:sympa';
+
+
+
+  // Current listing of stems that are allowed to be viewed in Comanage as AdHoc groups
+  private $stemsAdHocAllowed = array(
+    'app',
+    'org',
+    'ref'
   );
 
   /**
@@ -108,6 +124,20 @@ class GrouperGroup extends GrouperLiteAppModel
     }
   }
 
+  public function filteredMemberOfEmails(array $conditions) {
+
+    $memberOfEmails = $this->filteredMemberOfGroups($conditions);
+
+    // Strip out all Groups that are not in app:sympa Stem/Directory
+    foreach ($memberOfEmails as $key => $value) {
+      if (strpos(strtolower($value['name']), $this->emailStem) === false) {
+        unset($memberOfEmails[$key]);
+      }
+    }
+
+    return array_values($memberOfEmails);
+  }
+
   /**
    * Return all Groups that a User belongs to in Grouper.
    * Will also add OptOut Groups and flag them as joined so can display Optout option in UI.
@@ -148,20 +178,6 @@ class GrouperGroup extends GrouperLiteAppModel
     }
   }
 
-  public function filteredMemberOfEmails(array $conditions) {
-
-    $memberOfEmails = $this->filteredMemberOfGroups($conditions);
-
-    // Strip out all Groups that are not in Sympa Stem/Directory
-    foreach($memberOfEmails as $key => $value){
-      if(strpos($value['name'], 'sympa') === false) {
-        unset($memberOfEmails[$key]);
-      }
-    }
-
-    return array_values($memberOfEmails);
-  }
-
   /**
    * Internal process used by other functions to fetch Groups the User is a member of
    *
@@ -179,141 +195,6 @@ class GrouperGroup extends GrouperLiteAppModel
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
-  }
-
-  /**
-   * Return array of Working Groups for display on coManage site.
-   * Logic is for each WG to have one key=>value of main WG name, then array of all associated
-   * Groups.
-   *
-   * NOTE: This is a major hack due to Grouper not giving us the right logic for displaying, so have to run all
-   * groups through a mapped listing of types of Groups in a WG to see if match and then parse and massage to display
-   *
-   * @param array $groups Listing of Groups
-   * @return array Listing of Groups in WG format for display
-   *
-   */
-  private function getFriendlyWorkingGroupName(array $groups) {
-
-    $arrayIndex = 0;
-
-    //Loop through groups to see if possibly part of a Working Group
-    foreach ($groups as &$group) {
-      foreach($this->stemsWorkingGroup as $stem) {
-        $len = strlen($stem);
-        // if match to name of group within WG mapping then start making a WG group array
-        if (substr(strtolower($group['name']), 0, $len) === $stem){
-          $stemSections = explode(':', $group['name']);
-          //Get second to last stem section
-          $sectionCount = count($stemSections) - 2;
-          $group['WGName'] = $stemSections[$sectionCount];
-          //Get user type, which is after the WG name
-          if (isset($stemSections[$sectionCount + 1])){
-            $group['WGRole'] = $stemSections[$sectionCount + 1];
-          } else {
-            $group['WGRole'] = '';
-          }
-          $appCount = 0;
-          $appName = '';
-          foreach ($stemSections as $stemSection ) {
-            //Skip first entry
-            if ($appCount > 0) {
-              if ($appCount < $sectionCount) {
-                if ($appCount == 1) {
-                  $appName = $stemSection;
-                } else {
-                  $appName = $appName . " - " . $stemSection;
-                }
-              }
-            }
-            $appCount += 1;
-          }
-          //changed the way email list are displayed to actually show lists email address.
-          if ($appName == 'sympa - internet2' || $appName == 'sympa - incommon'){
-            if ($appName == 'sympa - internet2'){
-              $appName = $group['WGName'] . '@lists.' . 'internet2.edu';
-            } else {
-              $appName = $group['WGName'] . '@lists.' . 'incommon.org';
-            }
-
-          }
-          $group['WGApp'] = $appName;
-          //TODO - FOR DEMO PURPOSE THAT LEAVES OUT ADMIN GROUPS TO SHOW WHAT AVERAGE USER SEES
-          if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owners') {
-            $workingGroups[] = $group;
-          }
-          //$workingGroups[] = $group;
-          unset($groups[$arrayIndex]);
-        }
-      }
-      $arrayIndex += 1;
-    }
-
-    $finalWorkingGroups = array();
-
-    foreach ($workingGroups as $workingGroup) {
-      //Need to set first group in final Working Group array
-      if (count($finalWorkingGroups) == 0) {
-        $finalWorkingGroups[] = array('WGName' => $workingGroup['WGName'], 'Groups' => array($workingGroup));
-      } else {
-        $foundMatch = false;
-        foreach ($finalWorkingGroups as &$finalWorkingGroup) {
-          if($finalWorkingGroup['WGName'] == $workingGroup['WGName']){
-            $finalWorkingGroup['Groups'][] = $workingGroup;
-            $foundMatch = true;
-          }
-        }
-        if (!$foundMatch) {
-          $finalWorkingGroups[] = array('WGName' => $workingGroup['WGName'], 'Groups' => array($workingGroup));
-        }
-      }
-    }
-
-    $friendlyGroups = $this->getFriendlyName(array_values($groups));
-
-    //Now need to add the groups back together for one set
-    foreach($friendlyGroups as $friendlyGroup) {
-      $finalWorkingGroups[] = $friendlyGroup;
-    }
-
-    return $finalWorkingGroups;
-  }
-
-
-  /**
-   * Determine if result set contains friendly name, if so add as a new attribute in result set
-   *
-   * @param array $groups Current result set of Groups
-   * @return array Same result set with added param for friendly name
-   *
-   */
-  private function getFriendlyName(array $groups) {
-
-    //NOT fetching attributes now, just using name display name as friendly name, if different from name field
-//    foreach ($groups as &$group) {
-//      //$group['friendlyName'] = $group['displayName'];
-//      $nameSections = explode(':', $group['name']);
-//      $friendlySections = explode(':', $group['displayName']);
-//      $numberNameSections = count($nameSections);
-//      for ($x = 0; $x < $numberNameSections; $x++) {
-//        if ($nameSections[$x] == $friendlySections[$x]) {
-//          unset($friendlySections[$x]);
-//        } else {
-//          break;
-//        }
-//      }
-//      $group['friendlyName'] = implode(':', $friendlySections);
-//      if (strlen($group['friendlyName']) == 0) {
-//        $group['friendlyName'] = $group['name'];
-//      }
-//    }
-
-    //TODO - For now just returning Display name as Friendly name, till determined by Bill K.
-    foreach ($groups as &$group) {
-      $group['friendlyName'] = $group['displayName'];
-    }
-
-    return $groups;
   }
 
   /**
@@ -418,6 +299,8 @@ class GrouperGroup extends GrouperLiteAppModel
 
   /**
    * Get members associated to a specific Grouper Group
+   * NOTE: This list only shows members, it does not pull in other groups that may be attached in Grouper as
+   * members
    *
    * @param array $conditions Listing of conditions for display of records
    * @return array Listing of members in requested Grouper Group
@@ -428,12 +311,34 @@ class GrouperGroup extends GrouperLiteAppModel
     $this->initApi();
 
     try {
-      return $this->grouperAPI->getMembersInGroup($conditions);
+      $groupMembers = $this->grouperAPI->getMembersInGroup($conditions);
+
+      $finalMembers = array();
+      foreach ($groupMembers as $member) {
+        if ($member['sourceId'] !== 'g:gsa') {
+          $finalMembers[] = $member;
+        }
+
+      }
+      return $finalMembers;
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+  }
+
+  public function optinEmailGroups(array $conditions) {
+    $allGroups = $this->optinGroups($conditions);
+
+    // Strip out all Groups that are not in Sympa Stem/Directory
+    foreach ($allGroups as $key => $value) {
+      if (strpos($value['name'], $this->emailStem) === false) {
+        unset($allGroups[$key]);
+      }
+    }
+
+    return array_values($allGroups);
   }
 
   /**
@@ -475,21 +380,8 @@ class GrouperGroup extends GrouperLiteAppModel
     }
   }
 
-  public function optinEmailGroups(array $conditions) {
-    $allGroups = $this->optinGroups($conditions);
-
-    // Strip out all Groups that are not in Sympa Stem/Directory
-    foreach($allGroups as $key => $value){
-      if(strpos($value['name'], 'sympa') === false) {
-        unset($allGroups[$key]);
-      }
-    }
-
-    return array_values($allGroups);
-  }
-
   /**
-   * Determine if User can use the Grouper Template to create a suite of Groups including Email lists.
+   * Determine if User can use the Grouper Template to create a Working Group.
    *
    * @param string $userId Id of User
    * @return string T for True and F for False
@@ -531,7 +423,6 @@ class GrouperGroup extends GrouperLiteAppModel
 
   }
 
-
   /**
    * Create a new Grouper Group using the Template methodology in Grouper
    *
@@ -554,7 +445,7 @@ class GrouperGroup extends GrouperLiteAppModel
         'gsh_input_isJira'
       );
       // Template does not except true/false, so convert to string and send that way
-      foreach($fields as $field) {
+      foreach ($fields as $field) {
         ($groupData[$field] == '0') ? $groupData[$field] = 'false' : $groupData[$field] = 'true';
       }
 
@@ -572,6 +463,18 @@ class GrouperGroup extends GrouperLiteAppModel
       throw $e;
     }
 
+  }
+
+  /**
+   * Private function used to reset the IsUserOwner Session variable,
+   * that maintains the status of a user being an owner/admin of a group
+   *
+   * @see GrouperGroup::isUserOwner()
+   */
+  private function resetUserOwner() {
+    if (CakeSession::check('Plugin.Grouper.isUserOwner')) {
+      CakeSession::delete('Plugin.Grouper.isUserOwner');
+    }
   }
 
   /**
@@ -631,18 +534,6 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
-   * Private function used to reset the IsUserOwner Session variable,
-   * that maintains the status of a user being an owner/admin of a group
-   *
-   * @see GrouperGroup::isUserOwner()
-   */
-  private function resetUserOwner() {
-    if (CakeSession::check('Plugin.Grouper.isUserOwner')) {
-      CakeSession::delete('Plugin.Grouper.isUserOwner');
-    }
-  }
-
-  /**
    * Get Grouper Stems where User has authority to create a Grouper Group
    *
    * @param string $userId Id of User
@@ -666,6 +557,7 @@ class GrouperGroup extends GrouperLiteAppModel
 
   /**
    * Search for Groups/Lists related to Search term.
+   *
    * Will import all records the user can see and then do search in this code rather than call Grouper WS Search
    * functionality.  This is due to the fact that the grouperName is autogenerated and this app needs to search
    * attributes which the Grouper WS does not do.
@@ -715,9 +607,220 @@ class GrouperGroup extends GrouperLiteAppModel
 
     $resultSet = $this->$method($conditions);
 
-    $friendlyResults = $this->getFriendlyWorkingGroupName($resultSet);
+    if (isset($conditions['emailonly']) && $conditions['emailonly']) {
+      $friendlyResults = $this->getFriendlyEmailName($resultSet);
+    } else {
+      $friendlyResults = $this->getFriendlyWorkingGroupName($resultSet);
+    }
+
 
     return $this->paginateRecords($friendlyResults, $conditions);
+  }
+
+  /**
+   * Return array of Working Groups for display on coManage site.
+   * Logic is for each WG to have one key=>value of main WG name, then array of all associated
+   * Groups.
+   *
+   * NOTE: This is a major hack due to Grouper not giving us the right logic for displaying, so have to run all
+   * groups through a mapped listing of types of Groups in a WG to see if match and then parse and massage to display
+   *
+   * @param array $groups Listing of Groups
+   * @return array Listing of Groups in WG format for display
+   *
+   */
+  private function getFriendlyWorkingGroupName(array $groups) {
+
+    $arrayIndex = 0;
+
+    //First need to loop through all groups and pull in all top levels
+    $topLevelWG = array();
+    foreach ($groups as $group) {
+      foreach ($this->wgStemsTopLevel as $stem) {
+        $len = strlen($stem);
+        if (substr(strtolower($group['name']), 0, $len) === $stem) {
+          $stemSections = explode(':', $group['name']);
+          //Get second to last stem section
+          $sectionCount = count($stemSections) - 2;
+          if (in_array($stemSections[$sectionCount], $topLevelWG) === false){
+            $topLevelWG[] =  $stemSections[$sectionCount];
+          }
+        }
+      }
+    }
+
+    //Loop through groups to see if possibly part of a Working Group
+    foreach ($groups as &$group) {
+      foreach ($this->wgStemsAllGroups as $stem) {
+        $len = strlen($stem);
+        // if match to name of group within WG mapping then start making a WG group array
+        if (substr(strtolower($group['name']), 0, $len) === $stem) {
+          $stemSections = explode(':', $group['name']);
+          //Get second to last stem section
+          $sectionCount = count($stemSections) - 2;
+          //If group not part of a top level WG, then do not show!
+          if (in_array($stemSections[$sectionCount], $topLevelWG) === false){
+            break;
+          }
+          $group['WGName'] = $stemSections[$sectionCount];
+          //Get user type, which is after the WG name
+          if (isset($stemSections[$sectionCount + 1])) {
+            $group['WGRole'] = $stemSections[$sectionCount + 1];
+          } else {
+            $group['WGRole'] = '';
+          }
+          $appCount = 0;
+          $appName = '';
+          foreach ($stemSections as $stemSection) {
+            //Skip first entry
+            if ($appCount > 0) {
+              if ($appCount < $sectionCount) {
+                if ($appCount == 1) {
+                  $appName = $stemSection;
+                } else {
+                  $appName = $appName . " - " . $stemSection;
+                }
+              }
+            }
+            $appCount += 1;
+          }
+          //changed the way email list are displayed to actually show lists email address.
+          if ($appName == 'sympa - internet2' || $appName == 'sympa - incommon') {
+            if ($appName == 'sympa - internet2') {
+              $appName = $group['WGName'] . '@lists.' . 'internet2.edu';
+            } else {
+              $appName = $group['WGName'] . '@lists.' . 'incommon.org';
+            }
+
+          }
+          $group['WGApp'] = $appName;
+          //TODO - FOR DEMO PURPOSE THAT LEAVES OUT ADMIN GROUPS TO SHOW WHAT AVERAGE USER SEES
+//          if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owners') {
+//            $workingGroups[] = $group;
+//          }
+          $workingGroups[] = $group;
+          unset($groups[$arrayIndex]);
+        }
+      }
+      $arrayIndex += 1;
+    }
+
+    $finalWorkingGroups = array();
+
+    foreach ($workingGroups as $workingGroup) {
+      //Need to set first group in final Working Group array
+      if (count($finalWorkingGroups) == 0) {
+        $finalWorkingGroups[] = array('WGName' => $workingGroup['WGName'], 'Groups' => array($workingGroup));
+      } else {
+        $foundMatch = false;
+        foreach ($finalWorkingGroups as &$finalWorkingGroup) {
+          if ($finalWorkingGroup['WGName'] == $workingGroup['WGName']) {
+            $finalWorkingGroup['Groups'][] = $workingGroup;
+            $foundMatch = true;
+          }
+        }
+        if (!$foundMatch) {
+          $finalWorkingGroups[] = array('WGName' => $workingGroup['WGName'], 'Groups' => array($workingGroup));
+        }
+      }
+    }
+
+    $filteredGroups = $this->verifyAdHocStem(array_values($groups));
+    $friendlyGroups = $this->getFriendlyName($filteredGroups);
+
+    //Now need to add the groups back together for one set
+    foreach ($friendlyGroups as $friendlyGroup) {
+      $finalWorkingGroups[] = $friendlyGroup;
+    }
+
+    return $finalWorkingGroups;
+  }
+
+  private function getFriendlyEmailName(array $groups) {
+
+    foreach($groups as &$group) {
+      $appCount = 0;
+      $appName = '';
+      $stems = explode(':', $group['name']);
+      $sectionCount = count($stems) - 2;
+      $groupName = $stems[$sectionCount];
+      $domain = $stems[2];
+      if (strtolower($domain) == 'incommon') {
+        $address = $groupName . '@lists.incommon.org';
+      } elseif (strtolower($domain) == 'internet2') {
+        $address = $groupName . '@lists.internet2.edu';
+      } else {
+        $address = $groupName . '@lists.' . strtolower($domain) . '.org';
+      }
+      $group['friendlyEmail'] = $address;
+    }
+    return $groups;
+  }
+
+  /**
+   * Verify that the AdHoc groups are only coming from stems listed in $stemsAdHocAllowed
+   *
+   * @param array $groups Array of Ad Hoc groups
+   * @return array Ad Hoc groups that are coming from approved stems
+   *
+   */
+  private function verifyAdHocStem(array $groups) {
+
+    foreach ($groups as $key => $value) {
+      $legit = true;
+      foreach ($this->stemsAdHocAllowed as $legitStem) {
+        $len = strlen($legitStem);
+        if (substr(strtolower($value['name']), 0, $len) === $legitStem) {
+          $legit = true;
+          break;
+        } else {
+          $legit = false;
+        }
+      }
+      if (!$legit) {
+        unset($groups[$key]);
+      }
+
+    }
+
+    return $groups;
+  }
+
+  /**
+   * Determine if result set contains friendly name, if so add as a new attribute in result set
+   * NOTE: Used by Ad-Hoc groups only, since WG are listed under a Grouping
+   *
+   * @param array $groups Current result set of Groups
+   * @return array Same result set with added param for friendly name
+   *
+   */
+  private function getFriendlyName(array $groups) {
+
+    //NOT fetching attributes now, just using name display name as friendly name, if different from name field
+//    foreach ($groups as &$group) {
+//      //$group['friendlyName'] = $group['displayName'];
+//      $nameSections = explode(':', $group['name']);
+//      $friendlySections = explode(':', $group['displayName']);
+//      $numberNameSections = count($nameSections);
+//      for ($x = 0; $x < $numberNameSections; $x++) {
+//        if ($nameSections[$x] == $friendlySections[$x]) {
+//          unset($friendlySections[$x]);
+//        } else {
+//          break;
+//        }
+//      }
+//      $group['friendlyName'] = implode(':', $friendlySections);
+//      if (strlen($group['friendlyName']) == 0) {
+//        $group['friendlyName'] = $group['name'];
+//      }
+//    }
+
+    //TODO - For now just returning Display name as Friendly name, till determined by Bill K.
+    foreach ($groups as &$group) {
+      $group['friendlyName'] = $group['displayName'];
+    }
+
+    return $groups;
   }
 
   /**
@@ -737,7 +840,7 @@ class GrouperGroup extends GrouperLiteAppModel
     if (strtolower($conditions['limit']) == 'all') {
       return $recSet;
     }
-    
+
     //Now slice recordset to return correct set of records.
     $page = $conditions['page'] - 1;
     $limit = $conditions['limit'];
@@ -760,8 +863,7 @@ class GrouperGroup extends GrouperLiteAppModel
    * @return int Total number of Grouper Records returned by Grouper API call
    *
    */
-  public function paginateCount($conditions = null, $recursive = 0,
-                                $extra = array()) {
+  public function paginateCount($conditions = null, $recursive = 0, $extra = array()) {
     return $this->totalRecords;
   }
 }
