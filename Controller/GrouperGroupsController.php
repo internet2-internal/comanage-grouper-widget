@@ -181,9 +181,16 @@ class GrouperGroupsController extends GrouperLiteAppController
       $ajax = true;
     }
 
+    //Need to see if coming from AdHoc or from a WG (Working Group)
+    if (strpos($groupName, ':') === false ) {
+      $groupNameFormatted = 'ref:incommon-collab:' . $groupName . ':users';
+    } else {
+      $groupNameFormatted = $groupName;
+    }
+
     //Set initial
     $scope = [
-      'groupName' => 'ref:incommon-collab:' . $groupName . ':users'
+      'groupName' => $groupNameFormatted
     ];
 
     try {
@@ -258,6 +265,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
 
     }
+    $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.grouperUrl'));
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
   }
