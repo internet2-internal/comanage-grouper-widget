@@ -45,15 +45,7 @@ $numColumns = count($columns);
                 <?php foreach ($groupmemberships as $key => $group) : ?>
                     <tr class="collapse collapse-adhoc-group-parent">
                         <td class="pl-3">
-                            <a href="<?php echo $this->Html->url(
-                                            array(
-                                                'controller' => 'grouper_groups',
-                                                'action' => 'groupinfo',
-                                                '?' => array('groupname' => urlencode($group['name']))
-                                            )
-                                        ) ?>" title="<?php echo $group['name']; ?>">
-                                <?php echo $group['friendlyName'] ?? "No Name"; ?>
-                            </a>
+                            <?php echo $group['friendlyName'] ?? "No Name"; ?>
                         </td>
                         <?php if ($isuserowner === 'T') { ?>
                             <td>&mdash;</td>
@@ -67,8 +59,7 @@ $numColumns = count($columns);
                                     'group' => $group['name'],
                                     'idx' => $key
                                 )) : ''; ?>
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn"
-                                    data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i></button>
+                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i></button>
                                 <?php if ($isuserowner === 'T') : ?>
                                     <?php
                                     $baseUrl = $grouperbaseurl;
@@ -139,14 +130,7 @@ $numColumns = count($columns);
                     <?php foreach ($wggroup['Groups'] as $key => $group) : ?>
                         <tr class="collapse collapse-wg-<?php echo $wggroup['WGName']; ?>" id="collapse-wg-<?php echo $wggroup['WGName'] . '-' . $key; ?>">
                             <td class="pl-3">
-                                <a href="<?php echo $this->Html->url(
-                                                array(
-                                                    'controller' => 'grouper_groups',
-                                                    'action' => 'groupinfo',
-                                                    '?' => array('groupname' => urlencode($group['name']))
-                                                )
-                                            ) ?>" title="<?php echo $group['name']; ?>">
-                                    <?php echo $group['WGApp'] ?? "No Name"; ?></a>
+                                <?php echo $group['WGApp'] ?? "No Name"; ?>
                             </td>
                             <?php if ($isuserowner === 'T') : ?>
                                 <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>

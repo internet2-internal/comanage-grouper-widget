@@ -44,13 +44,7 @@ $numColumns = count($columns);
         </tr>
         <?php foreach ($groupoptins as $key => $group) : ?>
           <tr class="collapse collapse-adhoc-group-parent">
-            <td class="pl-3"><a href="<?php echo $this->Html->url(
-                                        array(
-                                          'controller' => 'grouper_groups',
-                                          'action' => 'groupinfo',
-                                          '?' => array('groupname' => urlencode($group['name']))
-                                        )
-                                      ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a>
+            <td class="pl-3"><?php echo $group['friendlyName'] ?? "No Name"; ?>
             </td>
             <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
             <td>

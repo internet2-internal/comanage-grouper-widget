@@ -52,14 +52,7 @@ $numColumns = count($columns);
         <?php endif; ?>
         <?php foreach ($groupsowners as $group) : ?>
           <tr class="collapse collapse-adhoc-group-parent">
-            <td class="pl-3"><a href="<?php echo $this->Html->url(
-                                        array(
-                                          'controller' => 'grouper_groups',
-                                          'action' => 'groupinfo',
-                                          '?' => array('groupname' => urlencode($group['name']))
-                                        )
-                                      ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['friendlyName'] ?? "No Name"; ?></a>
-            </td>
+            <td class="pl-3"><?php echo $group['friendlyName'] ?? "No Name"; ?></td>
             <?php if ($isuserowner === 'T') { ?>
               <td>&mdash;</td>
             <?php } ?>
@@ -119,14 +112,7 @@ $numColumns = count($columns);
           </tr>
           <?php foreach ($wgowner['Groups'] as $key => $group) : ?>
             <tr class="collapse collapse-wg-<?php echo $wgowner['WGName']; ?>" id="collapse-wg-<?php echo $wgowner['WGName'] . '-' . $key; ?>">
-              <td class="pl-3"><a href="<?php echo $this->Html->url(
-                                          array(
-                                            'controller' => 'grouper_groups',
-                                            'action' => 'groupinfo',
-                                            '?' => array('groupname' => urlencode($group['name']))
-                                          )
-                                        ) ?>" title="<?php echo $group['name']; ?>"><?php echo $group['WGApp'] ?? "No Name"; ?></a>
-              </td>
+              <td class="pl-3"><?php echo $group['WGApp'] ?? "No Name"; ?></td>
               <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
               <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
               <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
@@ -163,16 +149,7 @@ $numColumns = count($columns);
           <?php endforeach; ?>
           <?php foreach ($wggroup['Groups'] as $key => $group) : ?>
             <tr class="collapse collapse-wg-<?php echo $wggroup['WGName']; ?>" id="collapse-wg-<?php echo $wggroup['WGName'] . '-' . $key; ?>">
-              <td class="pl-3">
-                <a href="<?php echo $this->Html->url(
-                            array(
-                              'controller' => 'grouper_groups',
-                              'action' => 'groupinfo',
-                              '?' => array('groupname' => urlencode($group['name']))
-                            )
-                          ) ?>" title="<?php echo $group['name']; ?>">
-                  <?php echo $group['WGApp'] ?? "No Name"; ?></a>
-              </td>
+              <td class="pl-3"><?php echo $group['WGApp'] ?? "No Name"; ?></td>
               <?php if ($isuserowner === 'T') : ?>
                 <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
               <?php endif; ?>
