@@ -114,8 +114,6 @@ class GrouperGroupsController extends GrouperLiteAppController
   public function groupInfo() {
     $name = urldecode($this->request->query['groupname']);
 
-    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
-
     $this->set('title', _txt('pl.grouperlite.title.groupinfo'));
 
     try {
@@ -139,6 +137,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
     }
 
+    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.grouperUrl'));
   }
 
@@ -752,11 +751,10 @@ class GrouperGroupsController extends GrouperLiteAppController
           $wgRec['workingDesc'] = $this->hackDescription($rec['description']);
           //Capturing record for incommon-collab since deleting a few lines below.
           if ($rec['WGApp'] == 'incommon-collab') {
-            $recToDelete = $subCount;
             if ($type == 'basic') {
               //Removing record with stem of 'incommon-collab' since displaying on groups Member page,
               // will show on Admin page
-              unset($wgRec['Groups'][$recToDelete]);
+              unset($wgRec['Groups'][$subCount]);
             }
           }
           $subCount += 1;
