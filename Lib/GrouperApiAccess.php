@@ -192,19 +192,66 @@ class GrouperApiAccess
    *
    */
   public function getOwnedGroups(array $queryData) {
-    $queryData['groupType'] = 'Owner';
 
     try {
-      $results = $this->useMembershipUrl($queryData);
+      $queryData['groupType'] = 'admin';
+      $resultsAdmin = $this->useMembershipUrl($queryData);
 
-      if (isset($results['WsGetMembershipsResults']['wsGroups']) && $results['WsGetMembershipsResults']['wsGroups'] != NULL) {
-        return $results['WsGetMembershipsResults']['wsGroups'];
+      $queryData['groupType'] = 'update';
+      $resultsUpdate = $this->useMembershipUrl($queryData);
+
+      if (isset($resultsAdmin['WsGetMembershipsResults']['wsGroups']) && $resultsAdmin['WsGetMembershipsResults']['wsGroups'] != NULL) {
+        $admins =  $resultsAdmin['WsGetMembershipsResults']['wsGroups'];
+      } else {
+        $admins = array();
       }
+
+      if (isset($resultsUpdate['WsGetMembershipsResults']['wsGroups']) && $resultsUpdate['WsGetMembershipsResults']['wsGroups'] != NULL) {
+        $updaters =  $resultsUpdate['WsGetMembershipsResults']['wsGroups'];
+      } else {
+        $updaters = array();
+      }
+
+      return $this->removeDuplicates($admins, $updaters);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ .  ': An error occurred');
       throw $e;
     }
     return array();
+  }
+
+
+  /**
+   * Currently not being used, but would be needed if Bill K does not want to show a group where
+   * the user is the admin and the updater.
+   *
+   * @param array $arrOne
+   * @param array $arrTwo
+   * @return array
+   */
+  public function removeDuplicates(array $arrOne, array $arrTwo) {
+
+    //Determine which array is bigger and use as base
+    $countOne = count($arrOne);
+    $countTwo = count($arrTwo);
+    if($countOne >= $countTwo) {
+      $arrL = $arrOne;
+      $arrS = $arrTwo;
+    } else {
+      $arrL = $arrTwo;
+      $arrS = $arrOne;
+    }
+
+    foreach ($arrL as $large) {
+      foreach ($arrS as $key => $val) {
+        if ($large['uuid'] == $val['uuid']) {
+          unset($arrS[$key]);
+        }
+      }
+    }
+
+    $results = array_merge_recursive($arrL, $arrS);
+    return $results;
   }
 
 
@@ -255,7 +302,7 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    */
   public function getOwnedStems(array $queryData) {
-    $queryData['groupType'] = 'StemOwner';
+    $queryData['groupType'] = 'stemAdmin';
 
     try {
       $results = $this->useMembershipUrl($queryData);
@@ -286,28 +333,20 @@ class GrouperApiAccess
     $groupType = $queryData['groupType'];
     $userId = $queryData['userId'];
 
-    if ($groupType == 'Optins') {
-      $fieldName = "optins";
+    if ($groupType == 'optins' || $groupType == 'optouts') {
       $subjectId = "GrouperAll";
-    } elseif ($groupType == 'Optouts') {
-      $fieldName = "optouts";
-      $subjectId = "GrouperAll";
-    } elseif ($groupType == 'Owner') {
-      $fieldName = "admin";
-      $subjectId = $userId;
-    } elseif ($groupType == 'StemOwner') {
-      $fieldName = "stemAdmin";
+    } elseif ($groupType == 'admin' || $groupType == 'update' || $groupType == 'stemAdmin') {
       $subjectId = $userId;
     } else {
       CakeLog::write('error', __METHOD__ .  ": Option of $groupType is not supported");
       throw new GrouperLiteException("Option of $groupType is not supported");
     }
 
-    if ($groupType == 'Optins' || $groupType == 'Optouts') {
+    if ($groupType == 'optins' || $groupType == 'optouts') {
       //Build request logic, 2 subjectId's, second is for when user in "Secret" Optin/Optout Group
       $groupsToShow = array(
         "WsRestGetMembershipsRequest" => array(
-          "fieldName" => $fieldName,
+          "fieldName" => $groupType,
           "wsSubjectLookups" => array(
             array("subjectId" => $subjectId),
             array("subjectId" => $userId)
@@ -318,14 +357,13 @@ class GrouperApiAccess
       //Build request logic
       $groupsToShow = array(
         "WsRestGetMembershipsRequest" => array(
-          "fieldName" => $fieldName,
+          "fieldName" => $groupType,
           "wsSubjectLookups" => array(
             array("subjectId" => $subjectId)
           )
         )
       );
     }
-
 
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
     $connectionUrl = "{$this->config['fullUrl']}/memberships";

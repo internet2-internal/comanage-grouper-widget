@@ -163,7 +163,7 @@ class GrouperGroup extends GrouperLiteAppModel
     $this->initApi();
 
     try {
-      $conditions['groupType'] = 'Optouts';
+      $conditions['groupType'] = 'optouts';
       $memberOfGroups = $this->memberOfGroups($conditions);
 
       // Determine which groups can be left by user, if want.
@@ -383,7 +383,7 @@ class GrouperGroup extends GrouperLiteAppModel
     $this->initApi();
 
     try {
-      $conditions['groupType'] = 'Optins';
+      $conditions['groupType'] = 'optins';
 
       $joinOrLeave = $this->grouperAPI->getOptionalGroups($conditions);
       $userGroups = $this->memberOfGroups($conditions);
