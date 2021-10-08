@@ -108,65 +108,31 @@ class GrouperGroupsController extends GrouperLiteAppController
   }
 
   /**
-   * Display of Grouper Group Information, such as Group Properties, Members and Attributes
-   *
-   */
-  public function groupInfo() {
-    $name = urldecode($this->request->query['groupname']);
-
-    $this->set('title', _txt('pl.grouperlite.title.groupinfo'));
-
-    try {
-      $details = $this->GrouperGroup->groupDescriptions($name);
-      $this->set('groupergroupsdetail', $details[0]);
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-
-      $this->set('groupergroupsdetail', array());
-      $this->Flash->set(_txt('pl.grouperlite.message.flash.info-group-failed'), array('key' => 'error'));
-    }
-
-    try {
-      $groupMembers = $this->membersInGroup();
-      $this->set('groupergroupssubscribers', $groupMembers);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-
-      $this->set('groupergroupssubscribers', array());
-      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
-    }
-
-    $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
-    $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.grouperUrl'));
-  }
-
-  /**
    * Show all members of group in Grouper Group detail page
    * Called from method GroupInfo
    *
    */
-  public function membersInGroup() {
-    $groupName = urldecode($this->request->query['groupname']);
-
-    //Set initial
-    $scope = [
-      'groupName' => $groupName
-    ];
-
-    $details = [];
-
-    try {
-      $details = $this->GrouperGroup->membersInGroup($scope);
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-
-      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
-    }
-
-    return $details;
-  }
+//  public function membersInGroup() {
+//    $groupName = urldecode($this->request->query['groupname']);
+//
+//    //Set initial
+//    $scope = [
+//      'groupName' => $groupName
+//    ];
+//
+//    $details = [];
+//
+//    try {
+//      $details = $this->GrouperGroup->membersInGroup($scope, $this->userId);
+//
+//    } catch (Exception $e) {
+//      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+//
+//      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
+//    }
+//
+//    return $details;
+//  }
   
   /**
    * Show all members of group in Grouper Group detail page
@@ -193,7 +159,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     ];
 
     try {
-      $subscribers = $this->GrouperGroup->membersInGroup($scope);
+      $subscribers = $this->GrouperGroup->membersInGroup($scope, $this->userId);
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));

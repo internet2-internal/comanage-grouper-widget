@@ -137,7 +137,8 @@ class GrouperHTTPWrapper extends HttpSocket
       $mainKey = key($resBody);
       $apiSuccess = $resBody[$mainKey]['resultMetadata']['resultCode'];
 
-      if ($apiSuccess != 'SUCCESS') {
+      // Had to add SUCCESS_NOT_ALLOWED and SUCCESS_ALLOWED for checking privs on a group for a user
+      if ($apiSuccess != 'SUCCESS' && $apiSuccess != 'SUCCESS_NOT_ALLOWED' && $apiSuccess != 'SUCCESS_ALLOWED') {
         CakeLog::write('error', __METHOD__ .  ': Result Code was ' . var_export($apiSuccess, true));
         CakeLog::write('error', __METHOD__ .  ': Error of ' . var_export($apiResults->body(), true));
         throw new GrouperLiteException('Result from Grouper WS was' . var_export($apiSuccess, true));

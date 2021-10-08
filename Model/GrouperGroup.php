@@ -315,15 +315,22 @@ class GrouperGroup extends GrouperLiteAppModel
    * members
    *
    * @param array $conditions Listing of conditions for display of records
+   * @param string $userId Id of User
    * @return array Listing of members in requested Grouper Group
    * @throws GrouperLiteException Captured in Controller
    *
    */
-  public function membersInGroup(array $conditions) {
+  public function membersInGroup(array $conditions, string $userId) {
     $this->initApi();
+
+    $conditions['userId'] = $userId;
 
     try {
       $groupMembers = $this->grouperAPI->getMembersInGroup($conditions);
+
+      if (count($groupMembers) < 1){
+        return $groupMembers;
+      }
 
       $finalMembers = array();
       foreach ($groupMembers as $member) {

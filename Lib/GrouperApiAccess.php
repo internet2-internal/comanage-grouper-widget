@@ -264,6 +264,16 @@ class GrouperApiAccess
    */
   public function getMembersInGroup(array $queryData) {
 
+    // First verify that user has read access to group
+    if ($this->verifyPrivileges($queryData, 'read') === false) {
+      return array(
+        array(
+          "sourceId" => "ldap",
+          "name" => "You do not have access to memberships"
+        )
+      );
+    }
+
     //Build request logic
     $usersToShow = array(
       "WsRestGetMembersRequest" => array(
@@ -292,6 +302,39 @@ class GrouperApiAccess
     }
 
     return array();
+  }
+
+  public function verifyPrivileges(array $queryData, string $privilege) {
+    //Build request logic
+    $verifyPrivs = array(
+      "WsRestGetGrouperPrivilegesLiteRequest" => array(
+        "privilegeName" => $privilege,
+        "groupName" => $queryData['groupName'],
+        "subjectId" => $queryData['userId']
+      )
+    );
+
+    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+    $connectionUrl = "{$this->config['fullUrl']}/grouperPrivileges";
+
+    try {
+      $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($verifyPrivs));
+
+      // Parse out relevant records to send front end
+      if (isset($results['WsGetGrouperPrivilegesLiteResult']['resultMetadata']['resultCode']) && $results['WsGetGrouperPrivilegesLiteResult']['resultMetadata']['resultCode'] != NULL) {
+        if ($results['WsGetGrouperPrivilegesLiteResult']['resultMetadata']['resultCode'] == 'SUCCESS_ALLOWED') {
+          return true;
+        } else {
+          return false;
+        }
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ .  ': An error occurred');
+      throw $e;
+    }
+
+    return array();
+
   }
 
   /**
