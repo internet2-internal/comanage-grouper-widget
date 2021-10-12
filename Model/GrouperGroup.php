@@ -299,9 +299,7 @@ class GrouperGroup extends GrouperLiteAppModel
     $this->initApi();
 
     try {
-      $ownGroups = $this->grouperAPI->getOwnedGroups($conditions);
-
-      return $ownGroups;
+      return $this->grouperAPI->getOwnedGroups($conditions);
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -464,7 +462,7 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    * @param string $userId Id of User
    * @param array $groupData Data needed to create new Grouper Group via Template
-   * @return bool True if successfully created record
+   * @return array status and error message, if applicable
    * @throws GrouperLiteException
    *
    */
@@ -667,11 +665,18 @@ class GrouperGroup extends GrouperLiteAppModel
 
   }
 
+  /**
+   * Process that parses the email list and makes it more user friendly
+   * <nameofgroup>@lists.<sympastem>
+   *
+   * @param array $groups - Array of email lists
+   * @param $method - User who is accessing, if plain member remove admin and owner email lists.
+   * @return array - Array of friendly email lists
+   */
   private function getFriendlyEmailName(array $groups, $method) {
 
     $arrayIndex = 0;
     foreach ($groups as &$group) {
-      $appName = '';
       if ($method == 'member') {
         if ($group['extension'] == 'admins' || $group['extension'] == 'owners') {
           unset($groups[$arrayIndex]);
@@ -709,6 +714,7 @@ class GrouperGroup extends GrouperLiteAppModel
   private function getFriendlyWorkingGroupName(array $groups, $method) {
 
     $arrayIndex = 0;
+    $workingGroups = array();
 
     //First need to loop through all groups and pull in all top levels
     $topLevelWG = array();
@@ -783,7 +789,6 @@ class GrouperGroup extends GrouperLiteAppModel
       }
       $arrayIndex += 1;
     }
-
     $finalWorkingGroups = array();
 
     foreach ($workingGroups as $workingGroup) {
@@ -838,7 +843,6 @@ class GrouperGroup extends GrouperLiteAppModel
       if (!$legit) {
         unset($groups[$key]);
       }
-
     }
 
     return $groups;

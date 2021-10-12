@@ -97,46 +97,20 @@ class GrouperGroupsController extends GrouperLiteAppController
   }
 
   /**
-   * No true Index page, so sent to default page of Optin
+   * No true Index page, so sent to default page of My Membership
    *
-   * @return CakeResponse Redirect to Optin page
+   * @return CakeResponse Redirect to MyMembership page
    */
   public function index() {
     return $this->redirect(
-      array('controller' => 'grouper_groups', 'action' => 'groupoptin')
+      array('controller' => 'grouper_groups', 'action' => 'groupmember')
     );
   }
 
+
   /**
-   * Show all members of group in Grouper Group detail page
-   * Called from method GroupInfo
-   *
-   */
-//  public function membersInGroup() {
-//    $groupName = urldecode($this->request->query['groupname']);
-//
-//    //Set initial
-//    $scope = [
-//      'groupName' => $groupName
-//    ];
-//
-//    $details = [];
-//
-//    try {
-//      $details = $this->GrouperGroup->membersInGroup($scope, $this->userId);
-//
-//    } catch (Exception $e) {
-//      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-//
-//      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
-//    }
-//
-//    return $details;
-//  }
-  
-  /**
-   * Show all members of group in Grouper Group detail page
-   * Called from method GroupInfo
+   * Show all members of a group
+   * Called from all pages via AJAX call
    *
    */
   public function groupSubscribers() {
@@ -376,13 +350,13 @@ class GrouperGroupsController extends GrouperLiteAppController
    */
   public function groupCreateTemplate() {
     if ($this->request->is('post')) {
-      if (!$this->GrouperGroup->createGroupWithTemplate($this->userId, $this->request->data)) {
-        $this->Flash->set("Error in creating group!", array('key' => 'error'));
-        return $this->redirect(array('action' => 'groupoptin'));
+      $status = $this->GrouperGroup->createGroupWithTemplate($this->userId, $this->request->data);
+      if ($status['status'] !== true) {
+        $this->Flash->set($status['message'], array('key' => 'error'));
       } else {
         $this->Flash->set("Success in creating group!", array('key' => 'success'));
-        return $this->redirect(array('action' => 'groupoptin'));
       }
+      return $this->redirect(array('action' => 'groupcreatetemplate'));
     }
     $this->set('title', _txt('pl.grouperlite.title.templatecreate'));
   }
@@ -400,33 +374,39 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('title', _txt('pl.grouperlite.title.templatecreate'));
   }
 
-
+  /**
+   * This method is currently not used.
+   *
+   * @return CakeResponse|void|null
+   */
   public function groupCreate() {
     if ($this->request->is('post')) {
       if (!$this->GrouperGroup->createUpdateGroup($this->userId, $this->request->data)) {
         $this->Flash->set("Error in creating group!", array('key' => 'error'));
-        return $this->redirect(array('action' => 'groupOwner'));
       } else {
         $this->Flash->set("Your Group has been created!", array('key' => 'success'));
-        return $this->redirect(array('action' => 'groupOwner'));
       }
+      return $this->redirect(array('action' => 'groupOwner'));
     }
 
     $this->set('title', _txt('pl.grouperlite.title.groupcreate'));
     $this->set('grouperstems', $this->GrouperGroup->getOwnedStems($this->userId));
   }
 
-  //TODO - Finish this call
+
+  /**
+   * This method is currently not used.
+   * @return CakeResponse|null
+   */
   public function groupDelete() {
     if (!$this->GrouperGroup->deleteGroup($this->userId, $this->request->data)) {
       $this->Flash->set("Error in deleting group!", array('key' => 'error'));
-      return $this->redirect(array('action' => 'groupOwner'));
     } else {
       $this->Flash->set("Your Group has been deleted!", array('key' => 'success'));
-      return $this->redirect(array('action' => 'groupOwner'));
     }
 
     $this->set('grouperstems', $this->GrouperGroup->getOwnedStems($this->userId));
+    return $this->redirect(array('action' => 'groupOwner'));
   }
 
 
@@ -449,7 +429,6 @@ class GrouperGroupsController extends GrouperLiteAppController
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
         $this->Flash->set(_txt('pl.grouperlite.message.flash.join-group-error'), array('key' => 'error'));
       }
-
     } else {
       $this->Flash->set(_txt('pl.grouperlite.message.flash.join-group-error'));
     }
@@ -751,7 +730,6 @@ class GrouperGroupsController extends GrouperLiteAppController
    *
    */
   private function hackDescription($description) {
-
     //Verify description has period in it.
     if (strpos($description, ".") === false) {
       return $description;
@@ -759,6 +737,5 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     $newString = substr($description, strpos($description, ".") + 1);
     return trim($newString);
-
   }
 }
