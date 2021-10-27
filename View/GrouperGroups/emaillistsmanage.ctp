@@ -17,14 +17,9 @@
             </thead>
             <tbody>
                 <tr>
-                    <td><?php echo $this->Html->link(
-                            isset($group['name']) ? $group['domain'] . ':' . $group['name'] : "--",
-                            array(
-                                'controller' => 'grouper_groups',
-                                'action' => 'emaillistinfo',
-                                '?' => array('groupname' => urlencode($group['name']))
-                            )
-                        ) ?></td>
+                    <td>
+                      <?php echo $group['friendlyEmail'] ?? "No Name"; ?>
+                    </td>
                     <td><?php echo isset($group['description']) ? $group['description'] : "--"; ?></td>
                     <td>
                         <a href="#"><?php echo _txt('pl.grouperlite.table.user-type-members'); ?> (10)</a> |

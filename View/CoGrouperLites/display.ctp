@@ -94,7 +94,7 @@ echo $this->element('GrouperLite.base-styles');
                                                                                             array(
                                                                                                 'plugin' => "grouper_lite",
                                                                                                 'controller' => 'grouper_groups',
-                                                                                                'action' => 'emaillistsMember',
+                                                                                                'action' => 'emaillistsmember',
                                                                                                 'co' => $coid,
                                                                                                 'glid' => $glid
                                                                                             )
@@ -117,7 +117,7 @@ echo $this->element('GrouperLite.base-styles');
                                                                                                 array(
                                                                                                     'plugin' => "grouper_lite",
                                                                                                     'controller' => 'grouper_groups',
-                                                                                                    'action' => 'emaillistsManage',
+                                                                                                    'action' => 'emaillistsmanage',
                                                                                                     'co' => $coid,
                                                                                                     'glid' => $glid
                                                                                                 )

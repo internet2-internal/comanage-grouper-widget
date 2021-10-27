@@ -113,39 +113,17 @@ class GrouperHTTPWrapper extends HttpSocket
     $this->_request['body'] = $body;
 
     try {
-      $results = $this->request($this->_request);
+      $apiResults = $this->request($this->_request);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ .  ': An error occurred: ' . var_export($e->getMessage(), true));
       throw new GrouperLiteException('An error occurred talking to Grouper WS');
     }
-    return $this->_verifyResults($results);
-  }
 
-  /**
-   * Verify data from Grouper Web Service came back successfully, if not log error and send to front end.
-   *
-   * @param HttpSocketResponse $apiResults Results from Grouper WS
-   * @return array array of records | array with error message
-   * @throws GrouperLiteException If issue with Grouper WS data returned
-   */
-  private function _verifyResults(HttpSocketResponse $apiResults): array {
-
-    $resBody = array();
-    if ($apiResults->isOk()) {
-      $resBody = json_decode($apiResults->body(), true);
-
-      $mainKey = key($resBody);
-      $apiSuccess = $resBody[$mainKey]['resultMetadata']['resultCode'];
-
-      if ($apiSuccess != 'SUCCESS') {
-        CakeLog::write('error', __METHOD__ .  ': Result Code was ' . var_export($apiSuccess, true));
-        CakeLog::write('error', __METHOD__ .  ': Error of ' . var_export($apiResults->body(), true));
-        throw new GrouperLiteException('Result from Grouper WS was' . var_export($apiSuccess, true));
-      }
-    } else {
-      CakeLog::write('error', __METHOD__ .  ': Verify error of ' . var_export($apiResults->body(), true));
-      throw new GrouperLiteException('An error occurred while talking to Grouper WS');
+    // Call may return non-200, which may be okay depending on call
+    if (!$apiResults->isOk()) {
+      CakeLog::write('error', __METHOD__ .  ': Grouper WS returned non-200 of ' . var_export($apiResults->body(), true));
     }
-    return $resBody;
+
+    return json_decode($apiResults->body(), true);
   }
 }

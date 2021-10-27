@@ -16,15 +16,9 @@
             <tbody>
                 <?php foreach ($emailgroups as $key => $group) : ?>
                     <tr>
-                        <td><?php echo $this->Html->link(
-
-                                $group['friendlyEmail'] ?? "No Name",
-                                array(
-                                    'controller' => 'grouper_groups',
-                                    'action' => 'emaillistinfo',
-                                    '?' => array('groupname' => urlencode($group['name']))
-                                )
-                            ) ?></td>
+                        <td>
+                          <?php echo $group['friendlyEmail'] ?? "No Name"; ?>
+                        </td>
                         <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                         <td>
                             <?php echo $group['optedin'] ? $this->element('GrouperLite.Components/optAction', array(
