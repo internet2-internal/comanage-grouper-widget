@@ -27,4 +27,9 @@ $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => '
             btn.find('i').removeClass('fa-caret-down').addClass('fa-caret-right');
         }
     })
+
+    $('.collapse-wg-working-group-parent').on('hide.bs.collapse', function(ev) {
+        $(this).siblings('.collapse-wg-working-group').collapse('hide');
+        $(this).parent().find('.collapse-btn .fa-caret-down').removeClass('fa-caret-down').addClass('fa-caret-right');
+    });
 </script>
