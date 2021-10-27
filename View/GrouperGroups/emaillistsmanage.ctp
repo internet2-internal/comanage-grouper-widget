@@ -52,6 +52,6 @@
 <?php endif; ?>
 <?php if (count($emailgroups) < 1) : ?>
     <div class="alert alert-info">
-        <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.working-groups.zero-state'); ?></p>
+        <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.email-lists.zero-state'); ?></p>
     </div>
 <?php endif; ?>

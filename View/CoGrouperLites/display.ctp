@@ -48,7 +48,7 @@ echo $this->element('GrouperLite.base-styles');
                         </div>
                     </div>
                     <div class="col-xs-12 col-md-6 col-lg-4">
-                        <h6 class="text-center mb-2 mt-2"><i class="fa fa-users"></i>&nbsp; <?php echo _txt('pl.grouperlite.dashboard.heading.groups'); ?></h6>
+                        <h3 class="text-center mb-2 mt-2 h6"><i class="fa fa-users"></i>&nbsp; <?php echo _txt('pl.grouperlite.dashboard.heading.groups'); ?></h3>
                         <div class="px-4 d-flex flex-column justify-content-center align-items-center">
                             <a class="btn btn-primary btn-block text-nowrap" href="<?php print $this->Html->url(
                                                                                         array(
@@ -88,7 +88,7 @@ echo $this->element('GrouperLite.base-styles');
                         </div>
                     </div>
                     <div class="col-xs-12 col-md-6 col-lg-4 border-left">
-                        <h6 class="text-center mb-2 mt-2"><i class="fa fa-envelope"></i>&nbsp; <?php echo _txt('pl.grouperlite.dashboard.heading.email-lists'); ?></h6>
+                        <h3 class="text-center mb-2 mt-2 h6"><i class="fa fa-envelope"></i>&nbsp; <?php echo _txt('pl.grouperlite.dashboard.heading.email-lists'); ?></h3>
                         <div class="px-4 d-flex flex-column justify-content-center align-items-center">
                             <a class="btn btn-secondary btn-block text-nowrap" href="<?php print $this->Html->url(
                                                                                             array(

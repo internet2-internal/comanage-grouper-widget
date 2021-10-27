@@ -88,6 +88,11 @@ $numColumns = count($columns);
                         </button>
                     </td>
                 </tr>
+                <?php if (!count($wggroup)) : ?>
+                    <tr class="table-light collapse collapse-wg-working-group-parent show">
+                        <td colspan="5" class="text-center">No working groups.</td>
+                    </tr>
+                <?php endif; ?>
                 <?php foreach ($wgmemberships as $wggroup) : ?>
                     <tr class="table-light collapse collapse-wg-working-group-parent show">
                         <td colspan="<?php echo $numColumns - 2; ?>">

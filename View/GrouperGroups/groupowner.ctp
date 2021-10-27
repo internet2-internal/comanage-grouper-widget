@@ -101,6 +101,11 @@ $numColumns = count($columns);
             </button>
           </td>
         </tr>
+        <?php if (!count($wgowner)) : ?>
+          <tr class="table-light collapse collapse-wg-working-group-parent show">
+            <td colspan="5" class="text-center">No working groups.</td>
+          </tr>
+        <?php endif; ?>
         <?php foreach ($wgowners as $wgowner) : ?>
           <tr class="table-light collapse collapse-wg-working-group-parent show">
             <td colspan="<?php echo $numColumns; ?>">
@@ -110,6 +115,7 @@ $numColumns = count($columns);
               </button>
             </td>
           </tr>
+
           <?php foreach ($wgowner['Groups'] as $key => $group) : ?>
             <tr class="collapse collapse-wg-<?php echo $wgowner['WGName']; ?> collapse-wg-working-group" id="collapse-wg-<?php echo $wgowner['WGName'] . '-' . $key; ?>">
               <td class="pl-3"><?php echo $group['WGApp'] ?? "No Name"; ?></td>
