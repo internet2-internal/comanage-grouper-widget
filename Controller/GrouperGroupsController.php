@@ -350,20 +350,27 @@ class GrouperGroupsController extends GrouperLiteAppController
    */
   public function groupCreateTemplate() {
     if ($this->request->is('post')) {
-      $status = $this->GrouperGroup->createGroupWithTemplate($this->userId, $this->request->data);
-      if ($status['status'] !== true) {
-        $this->Flash->set($status['message'], array('key' => 'error'));
-      } else {
-        $this->Flash->set("Success in creating group!", array('key' => 'success'));
+      try {
+        $status = $this->GrouperGroup->createGroupWithTemplate($this->userId, $this->request->data);
+
+        if ($status['status'] !== true) {
+          $this->Flash->set($status['message'], array('key' => 'error'));
+        } else {
+          $this->Flash->set("Success in creating group!", array('key' => 'success'));
+          return $this->redirect(array('action' => 'groupowner'));
+        }
+
+      } catch (Exception $e) {
+        CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+        $this->Flash->set(var_export($e->getMessage(), true), array('key' => 'error'));
       }
-      return $this->redirect(array('action' => 'groupcreatetemplate'));
     }
     $this->set('title', _txt('pl.grouperlite.title.templatecreate'));
   }
 
   /**
    * Delete a Grouper Group via Grouper Template
-   *
+   *  NOT USED IN CODE
    */
   public function groupDeleteTemplate() {
     if (!$this->GrouperGroup->deleteGroupWithTemplate($this->userId, $this->request->data)) {
@@ -375,7 +382,8 @@ class GrouperGroupsController extends GrouperLiteAppController
   }
 
   /**
-   * This method is currently not used.
+   * @deprecated
+   *  NOT USED IN CODE
    *
    * @return CakeResponse|void|null
    */

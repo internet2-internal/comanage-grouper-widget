@@ -488,6 +488,8 @@ class GrouperApiAccess
             $status = false;
             $message = 'An error occurred, please try again later.';
           }
+        } elseif (stripos($results['WsGshTemplateExecResult']['resultMetadata']['resultCode'], "EXCEPTION", 0) !== false) {
+          throw new GrouperLiteException("An error occurred in creating your Working Group!");
         }
       }
     } catch (Exception $e) {

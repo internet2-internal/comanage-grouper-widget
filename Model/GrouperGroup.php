@@ -63,12 +63,6 @@ class GrouperGroup extends GrouperLiteAppModel
   //Stem for email groups, only email groups using this stem are viewable
   private $emailStem = 'app:sympa';
 
-  // Current listing of stems that are allowed to be viewed in Comanage as AdHoc groups
-  private $stemsAdHocAllowed = array(
-    'app',
-    'org',
-    'ref'
-  );
 
   /**
    * Verifies if user is an owner/admin of a group and then stores results in Session.
@@ -809,8 +803,7 @@ class GrouperGroup extends GrouperLiteAppModel
       }
     }
 
-    $filteredGroups = $this->verifyAdHocStem(array_values($groups));
-    $friendlyGroups = $this->getFriendlyName($filteredGroups);
+    $friendlyGroups = $this->getFriendlyName(array_values($groups));
 
     //Now need to add the groups back together for one set
     foreach ($friendlyGroups as $friendlyGroup) {
@@ -820,33 +813,6 @@ class GrouperGroup extends GrouperLiteAppModel
     return $finalWorkingGroups;
   }
 
-  /**
-   * Verify that the AdHoc groups are only coming from stems listed in $stemsAdHocAllowed
-   *
-   * @param array $groups Array of Ad Hoc groups
-   * @return array Ad Hoc groups that are coming from approved stems
-   *
-   */
-  private function verifyAdHocStem(array $groups) {
-
-    foreach ($groups as $key => $value) {
-      $legit = true;
-      foreach ($this->stemsAdHocAllowed as $legitStem) {
-        $len = strlen($legitStem);
-        if (substr(strtolower($value['name']), 0, $len) === $legitStem) {
-          $legit = true;
-          break;
-        } else {
-          $legit = false;
-        }
-      }
-      if (!$legit) {
-        unset($groups[$key]);
-      }
-    }
-
-    return $groups;
-  }
 
   /**
    * Determine if result set contains friendly name, if so add as a new attribute in result set
