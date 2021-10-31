@@ -265,7 +265,8 @@ class GrouperApiAccess
 
     try {
       // First verify that user has read access to group
-      if ($this->verifyPrivileges($queryData, 'read') === false) {
+      $privs = array('read', 'admin', 'update');
+      if ($this->verifyPrivileges($queryData, $privs) === false) {
         return array(
           array(
             "sourceId" => "ldap",
@@ -305,11 +306,11 @@ class GrouperApiAccess
 
   /**
    * @param array $queryData Array of conditions for querying
-   * @param string $privilege attribute verifying user has set
+   * @param array $privilege attributes that need verifying for a user
    * @return bool If user has said attribute correctly set
    * @throws GrouperLiteException
    */
-  public function verifyPrivileges(array $queryData, string $privilege) {
+  public function verifyPrivileges(array $queryData, array $privileges) {
     //Build request logic
     $verifyPrivs = array(
       "WsRestGetGrouperPrivilegesLiteRequest" => array(
@@ -329,8 +330,6 @@ class GrouperApiAccess
       if (isset($results['WsGetGrouperPrivilegesLiteResult']['resultMetadata']['resultCode']) && $results['WsGetGrouperPrivilegesLiteResult']['resultMetadata']['resultCode'] != NULL) {
         if ($results['WsGetGrouperPrivilegesLiteResult']['resultMetadata']['resultCode'] == 'SUCCESS_ALLOWED') {
           return true;
-        } else {
-          return false;
         }
       }
     } catch (Exception $e) {

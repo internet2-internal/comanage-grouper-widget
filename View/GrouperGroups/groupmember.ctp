@@ -88,7 +88,7 @@ $numColumns = count($columns);
                         </button>
                     </td>
                 </tr>
-                <?php if (!count($wggroup)) : ?>
+                <?php if (!count($wgmemberships)) : ?>
                     <tr class="table-light collapse collapse-wg-working-group-parent show">
                         <td colspan="5" class="text-center">No working groups.</td>
                     </tr>
