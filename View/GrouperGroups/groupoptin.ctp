@@ -44,7 +44,10 @@ $numColumns = count($columns);
         </tr>
         <?php foreach ($groupoptins as $key => $group) : ?>
           <tr class="collapse collapse-adhoc-group-parent">
-            <td class="pl-3"><?php echo $group['friendlyName'] ?? "No Name"; ?>
+            <td class="pl-3">
+              <span class="grpr-popover-toggle" data-container="body" data-toggle="popover" data-placement="top" data-content="<?php echo $group['name']; ?>">
+                <?php echo $group['friendlyName'] ?? "No Name"; ?>
+              </span>
             </td>
             <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
             <td>
@@ -94,6 +97,12 @@ $numColumns = count($columns);
       'counter' => false
     )); ?>
   </div>
+  <script>
+    $('.grpr-popover-toggle').popover({
+      placement: 'top',
+      trigger: 'hover'
+    });
+  </script>
 <?php endif; ?>
 <?php if (count($groupoptins) < 1 && count($wgoptins) < 1) : ?>
   <div class="alert alert-info">

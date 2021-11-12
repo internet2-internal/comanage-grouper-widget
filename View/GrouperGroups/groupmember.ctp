@@ -45,7 +45,9 @@ $numColumns = count($columns);
                 <?php foreach ($groupmemberships as $key => $group) : ?>
                     <tr class="collapse collapse-adhoc-group-parent">
                         <td class="pl-3">
-                            <?php echo $group['friendlyName'] ?? "No Name"; ?>
+                            <span class="grpr-popover-toggle" data-container="body" data-toggle="popover" data-placement="top" data-content="<?php echo $group['name']; ?>">
+                                <?php echo $group['friendlyName'] ?? "No Name"; ?>
+                            </span>
                         </td>
                         <?php if ($isuserowner === 'T') { ?>
                             <td>&mdash;</td>
@@ -160,6 +162,12 @@ $numColumns = count($columns);
             'counter' => false
         )); ?>
     </div>
+    <script>
+        $('.grpr-popover-toggle').popover({
+            placement: 'top',
+            trigger: 'hover'
+        });
+    </script>
 <?php endif; ?>
 <?php if (count($groupmemberships) < 1 && count($wgmemberships) < 1) : ?>
     <div class="alert alert-info">
