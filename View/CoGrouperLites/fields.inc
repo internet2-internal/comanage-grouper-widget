@@ -199,7 +199,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
             $attrs['required'] = true;
 
             if ($e) {
-                print $this->Form->input('connPass', $attrs);
+                print $this->Form->password('connPass', $attrs);
 
                 if ($this->Form->isFieldError('connPass')) {
                     print $this->Form->error('connPass');
