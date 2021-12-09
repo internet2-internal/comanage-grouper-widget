@@ -9,6 +9,12 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.config.grouper-ws-version' => 'Grouper Webservice Version',
   'pl.grouperlite.config.grouper-ws-un' => 'Webservice Username',
   'pl.grouperlite.config.grouper-ws-pw' => 'Webservice Password',
+  'pl.grouperlite.config.ad-hoc-heading' => 'Ad-hoc Group Heading',
+  'pl.grouperlite.config.ad-hoc-subscript' => '',
+  'pl.grouperlite.config.wg-heading' => 'Working Group Heading',
+  'pl.grouperlite.config.wg-subscript' => '',
+  'pl.grouperlite.config.default-collapse' => 'Collapse groups by default?',
+  'pl.grouperlite.config.default-collapse-subscript' => '',
 
   'pl.grouperlite.crumb.root' => 'Grouper',
   'pl.grouperlite.nav.groups-can-join' => 'Groups I can join',

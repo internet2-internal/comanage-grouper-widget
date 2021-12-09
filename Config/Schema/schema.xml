@@ -38,6 +38,9 @@
     <field name="grouperUrl" type="C" size="256" />
     <field name="connUser" type="C" size="64" />
     <field name="connPass" type="C" size="64" />
+    <field name="adHocHeading" type="C" size="64" />
+    <field name="wgHeading" type="C" size="64" />
+    <field name="defaultCollapse" type="C" size="64" />
     <field name="created" type="T" />
     <field name="modified" type="T" />
     

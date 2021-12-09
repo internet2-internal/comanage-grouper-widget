@@ -37,7 +37,7 @@
             ?>
         </div>
     </div>
-    <?php if ($isuserowner === 'T') { ?>
+    <?php /* if ($isuserowner === 'T') { ?>
         <div class="align-self-center">
             <?php
             $createGroupUrl = $this->Html->url(
@@ -52,7 +52,7 @@
                 <i class="fa fa-plus-circle"></i>&nbsp; <?php echo _txt('pl.grouperlite.nav.create-group'); ?>
             </a>
         </div>
-    <?php } ?>
+    <?php } */ ?>
     <?php if ($isTemplateUser === 'T') { ?>
         <div class="align-self-center">
             <?php

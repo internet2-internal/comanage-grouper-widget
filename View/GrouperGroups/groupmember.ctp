@@ -15,6 +15,8 @@ if ($isuserowner !== 'T') {
 }
 
 $numColumns = count($columns);
+
+$collapsed = true;
 ?>
 <?php if (count($groupmemberships) > 0 || count($wgmemberships) > 0) : ?>
     <div class="grouper-table">
@@ -36,14 +38,14 @@ $numColumns = count($columns);
             <tbody>
                 <tr class="table-secondary">
                     <td colspan="<?php echo $numColumns; ?>">
-                        <button type="button" class="btn btn-link btn-text collapse-btn collapsed fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="false">
-                            Ad-hoc groups
-                            <i class="fa fa-caret-right fa-sm"></i>
+                        <button type="button" class="btn btn-link btn-text collapse-btn <?php echo $collapsed ? 'collapsed' : ''; ?> fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
+                            <?php echo $config->adHocHeading ?? 'Ad-hoc groups'; ?>
+                            <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
                         </button>
                     </td>
                 </tr>
                 <?php foreach ($groupmemberships as $key => $group) : ?>
-                    <tr class="collapse collapse-adhoc-group-parent">
+                    <tr class="<?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-adhoc-group-parent">
                         <td class="pl-3">
                             <span class="grpr-popover-toggle" data-container="body" data-toggle="popover" data-placement="top" data-content="<?php echo $group['name']; ?>">
                                 <?php echo $group['friendlyName'] ?? "No Name"; ?>
@@ -54,14 +56,14 @@ $numColumns = count($columns);
                         <?php } ?>
                         <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                         <td>
-                            <span class="btn-group d-flex flex-row justify-content-center align-items-center">
+                            <span class="d-flex flex-row justify-content-center align-items-center">
                                 <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
                                     'member' => $group['optOut'],
                                     'action' => 'leavegroup',
                                     'group' => $group['name'],
                                     'idx' => $key
                                 )) : ''; ?>
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i></button>
+                                <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i></button>
                                 <?php if ($isuserowner === 'T') : ?>
                                     <?php
                                     $baseUrl = $grouperbaseurl;
@@ -84,37 +86,37 @@ $numColumns = count($columns);
             <tbody>
                 <tr class="table-secondary">
                     <td colspan="<?php echo $numColumns; ?>">
-                        <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0 work-group-heading-btn" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="false">
-                            Working groups
-                            <i class="fa fa-caret-down fa-sm"></i>
+                        <button type="button" class="btn btn-link btn-text <?php echo $collapsed ? 'collapsed' : ''; ?>  collapse-btn fw-bold m-0 work-group-heading-btn" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
+                            <?php echo $config->wgHeading ?? 'Working groups'; ?>
+                            <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
                         </button>
                     </td>
                 </tr>
                 <?php if (!count($wgmemberships)) : ?>
-                    <tr class="table-light collapse collapse-wg-working-group-parent show">
-                        <td colspan="5" class="text-center">No working groups.</td>
+                    <tr class="table-light <?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group-parent">
+                        <td colspan="<?php echo $numColumns; ?>" class="text-center">No working groups.</td>
                     </tr>
                 <?php endif; ?>
                 <?php foreach ($wgmemberships as $wggroup) : ?>
-                    <tr class="table-light collapse collapse-wg-working-group-parent show">
+                    <tr class="table-light <?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group-parent">
                         <td colspan="<?php echo $numColumns - 2; ?>">
-                            <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0 collapsed" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="false">
+                            <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0 <?php echo $collapsed ? 'collapsed' : ''; ?>" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
                                 <?php echo $wggroup['WGName'] ?? "No Name"; ?>
-                                <i class="fa fa-caret-right fa-sm"></i>
+                                <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
                             </button>
                         </td>
                         <td>
                             <?php echo $wggroup['workingDesc'] ?? " "; ?>
                         </td>
                         <td>
-                            <span class="btn-group d-flex flex-row justify-content-center align-items-center">
+                            <span class="d-flex flex-row justify-content-center align-items-center">
                                 <?php echo $wggroup['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
                                     'member' => $wggroup['optOut'],
                                     'action' => 'leavegroup',
                                     'group' => $wggroup['workingGroupId'],
                                     'idx' => $key
                                 )) : ''; ?>
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm my-1 text-nowrap members-btn" data-id="<?php echo $wggroup['WGName']; ?>">
+                                <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn" data-id="<?php echo $wggroup['WGName']; ?>">
                                     <?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i>
                                 </button>
                                 <?php if ($isuserowner === 'T') : ?>
@@ -135,7 +137,7 @@ $numColumns = count($columns);
                         </td>
                     </tr>
                     <?php foreach ($wggroup['Groups'] as $key => $group) : ?>
-                        <tr class="collapse collapse-wg-working-group collapse-wg-<?php echo $wggroup['WGName']; ?>" id="collapse-wg-<?php echo $wggroup['WGName'] . '-' . $key; ?>">
+                        <tr class="<?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group collapse-wg-<?php echo $wggroup['WGName']; ?>" id="collapse-wg-<?php echo $wggroup['WGName'] . '-' . $key; ?>">
                             <td class="pl-3">
                                 <?php echo $group['WGApp'] ?? "No Name"; ?>
                             </td>
@@ -145,11 +147,8 @@ $numColumns = count($columns);
                             <?php if (strpos($group['WGApp'], '@lists') !== false) : ?>
                                 <td><?php echo _txt('pl.grouperlite.value.email'); ?></td>
                             <?php else : ?>
-                                <td><?php echo _txt('pl.grouperlite.value.' . $group['WGApp']) ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                                <td><?php echo _txt('pl.grouperlite.value.' . strtolower($group['WGApp'])) ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                             <?php endif; ?>
-                            <td>
-
-                            </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endforeach; ?>

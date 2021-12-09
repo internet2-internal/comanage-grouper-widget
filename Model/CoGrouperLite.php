@@ -78,6 +78,20 @@ class CoGrouperLite extends CoDashboardWidgetBackend {
       'rule' => array('minLength', 1),
       'required' => true
     ),
+    'adHocHeading' => array(
+      'rule' => array('minLength', 1),
+      'required' => false,
+      'default' => 'Ad-hoc groups'
+    ),
+    'wgHeading' => array(
+      'rule' => array('minLength', 1),
+      'required' => false,
+      'default' => 'Working groups'
+    ),
+    'defaultCollapse' => array(
+      'rule' => array('minLength', 1),
+      'required' => true
+    ),
   );
 
 }

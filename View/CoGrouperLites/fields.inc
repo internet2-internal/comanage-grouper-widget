@@ -72,32 +72,32 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
     <li>
         <div class="field-name">
             <div class="field-title">
-              <?php print($e ? $this->Form->label('grouperUrl', _txt('pl.grouperlite.config.grouper-url')) : _txt('pl.grouperlite.config.grouper-url')); ?>
+                <?php print($e ? $this->Form->label('grouperUrl', _txt('pl.grouperlite.config.grouper-url')) : _txt('pl.grouperlite.config.grouper-url')); ?>
                 <span class="required">*</span>
-              <br/><sub>
-                <?php print($e ? $this->Form->label('grouperUrl', _txt('pl.grouperlite.config.grouper-url-subscript')) : _txt('pl.grouperlite.config.grouper-url-subscript')); ?>
-              </sub>
+                <br /><sub>
+                    <?php print($e ? $this->Form->label('grouperUrl', _txt('pl.grouperlite.config.grouper-url-subscript')) : _txt('pl.grouperlite.config.grouper-url-subscript')); ?>
+                </sub>
             </div>
         </div>
         <div class="field-info">
-          <?php
-          $attrs = array();
-          $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['grouperUrl'] ?? '');
-          $attrs['empty'] = true;
-          $attrs['required'] = true;
+            <?php
+            $attrs = array();
+            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['grouperUrl'] ?? '');
+            $attrs['empty'] = true;
+            $attrs['required'] = true;
 
-          if ($e) {
-            print $this->Form->input('grouperUrl', $attrs);
+            if ($e) {
+                print $this->Form->input('grouperUrl', $attrs);
 
-            if ($this->Form->isFieldError('grouperUrl')) {
-              print $this->Form->error('grouperUrl');
+                if ($this->Form->isFieldError('grouperUrl')) {
+                    print $this->Form->error('grouperUrl');
+                }
+            } else {
+                if (!empty($co_grouper_lites[0]['CoGrouperLite']['grouperUrl'])) {
+                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['grouperUrl'], FILTER_SANITIZE_SPECIAL_CHARS);
+                }
             }
-          } else {
-            if (!empty($co_grouper_lites[0]['CoGrouperLite']['grouperUrl'])) {
-              print filter_var($co_grouper_lites[0]['CoGrouperLite']['grouperUrl'], FILTER_SANITIZE_SPECIAL_CHARS);
-            }
-          }
-          ?>
+            ?>
         </div>
     </li>
     <li>
@@ -207,6 +207,93 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
             } else {
                 if (!empty($co_grouper_lites[0]['CoGrouperLite']['connPass'])) {
                     print filter_var($co_grouper_lites[0]['CoGrouperLite']['connPass'], FILTER_SANITIZE_SPECIAL_CHARS);
+                }
+            }
+            ?>
+        </div>
+    </li>
+
+    <li>
+        <div class="field-name">
+            <div class="field-title">
+                <?php print($e ? $this->Form->label('adHocHeading', _txt('pl.grouperlite.config.ad-hoc-heading')) : _txt('pl.grouperlite.config.ad-hoc-heading')); ?>
+            </div>
+        </div>
+        <div class="field-info">
+            <?php
+            $attrs = array();
+            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['adHocHeading'] ?? '');
+            $attrs['empty'] = true;
+            $attrs['required'] = false;
+
+            if ($e) {
+                print $this->Form->input('adHocHeading', $attrs);
+
+                if ($this->Form->isFieldError('adHocHeading')) {
+                    print $this->Form->error('adHocHeading');
+                }
+            } else {
+                if (!empty($co_grouper_lites[0]['CoGrouperLite']['adHocHeading'])) {
+                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['adHocHeading'], FILTER_SANITIZE_SPECIAL_CHARS);
+                }
+            }
+            ?>
+        </div>
+    </li>
+
+    <li>
+        <div class="field-name">
+            <div class="field-title">
+                <?php print($e ? $this->Form->label('wgHeading', _txt('pl.grouperlite.config.wg-heading')) : _txt('pl.grouperlite.config.wg-heading')); ?>
+            </div>
+        </div>
+        <div class="field-info">
+            <?php
+            $attrs = array();
+            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['wgHeading'] ?? '');
+            $attrs['empty'] = true;
+            $attrs['required'] = false;
+
+            if ($e) {
+                print $this->Form->input('wgHeading', $attrs);
+
+                if ($this->Form->isFieldError('wgHeading')) {
+                    print $this->Form->error('wgHeading');
+                }
+            } else {
+                if (!empty($co_grouper_lites[0]['CoGrouperLite']['wgHeading'])) {
+                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['wgHeading'], FILTER_SANITIZE_SPECIAL_CHARS);
+                }
+            }
+            ?>
+        </div>
+    </li>
+
+    <li>
+        <div class="field-name">
+            <div class="field-title">
+                <?php print($e ? $this->Form->label('defaultCollapse', _txt('pl.grouperlite.config.default-collapse')) : _txt('pl.grouperlite.config.default-collapse')); ?>
+            </div>
+        </div>
+        <div class="field-info">
+            <?php
+
+            if ($e) {
+                print $this->Form->radio('defaultCollapse', array(
+                    'collapsed' => 'True',
+                    'expanded' => 'False'
+                ), array(
+                    'value' => $co_grouper_lites[0]['CoGrouperLite']['defaultCollapse'] === 'expanded',
+                    'legend' => false,
+                    'separator' => '&nbsp;&nbsp;'
+                ));
+
+                if ($this->Form->isFieldError('defaultCollapse')) {
+                    print $this->Form->error('defaultCollapse');
+                }
+            } else {
+                if (!empty($co_grouper_lites[0]['CoGrouperLite']['defaultCollapse'])) {
+                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['defaultCollapse'], FILTER_SANITIZE_SPECIAL_CHARS);
                 }
             }
             ?>
