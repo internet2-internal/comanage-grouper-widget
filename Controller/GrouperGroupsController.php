@@ -50,7 +50,6 @@ class GrouperGroupsController extends GrouperLiteAppController
     'page' => 1
   );
 
-
   /**
    * Overrides parent beforeFilter to verify that Session contains the correct API settings.
    *
@@ -63,7 +62,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     //Need to find which plugin instance choosing, if more than one from cm_co_grouper_lites
     // table being used in COmanage.
     $grouperConnData = $this->Session->read('Plugin.Grouper.Api');
-    if ($this->Session->check('Plugin.Grouper.Api.id') && count($grouperConnData) == 6) {
+    if ($this->Session->check('Plugin.Grouper.Api.id') && count($grouperConnData) == 9) {
       if (isset($this->passedArgs['glid'])) {
         if ($this->Session->read('Plugin.Grouper.Api.id') !== $this->passedArgs['glid']) {
           $this->setConnection();
@@ -94,6 +93,10 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->Session->write('Plugin.Grouper.Api.user', $connectionInfo['CoGrouperLite']['connUser']);
     $this->Session->write('Plugin.Grouper.Api.pass', $connectionInfo['CoGrouperLite']['connPass']);
     $this->Session->write('Plugin.Grouper.Api.grouperUrl', $connectionInfo['CoGrouperLite']['grouperUrl']);
+
+    $this->Session->write('Plugin.Grouper.Api.adHocHeading', $connectionInfo['CoGrouperLite']['adHocHeading']);
+    $this->Session->write('Plugin.Grouper.Api.wgHeading', $connectionInfo['CoGrouperLite']['wgHeading']);
+    $this->Session->write('Plugin.Grouper.Api.defaultCollapse', $connectionInfo['CoGrouperLite']['defaultCollapse']);
   }
 
   /**
@@ -207,6 +210,12 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.grouperUrl'));
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+    $config = [
+      "defaultCollapse" => CakeSession::read('Plugin.Grouper.Api.defaultCollapse'),
+      "adHocHeading" => CakeSession::read('Plugin.Grouper.Api.adHocHeading'),
+      "wgHeading" => CakeSession::read('Plugin.Grouper.Api.wgHeading')
+    ];
+    $this->set('config', $config);
   }
 
 
@@ -274,6 +283,12 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.grouperUrl'));
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+    $config = [
+      "defaultCollapse" => CakeSession::read('Plugin.Grouper.Api.defaultCollapse'),
+      "adHocHeading" => CakeSession::read('Plugin.Grouper.Api.adHocHeading'),
+      "wgHeading" => CakeSession::read('Plugin.Grouper.Api.wgHeading')
+    ];
+    $this->set('config', $config);
   }
 
   /**
@@ -281,6 +296,7 @@ class GrouperGroupsController extends GrouperLiteAppController
    */
   public function groupOptin() {
     $this->set('title', _txt('pl.grouperlite.title.groupoptin'));
+
 
     //Set initial settings for pagination
     $scope = [
@@ -338,6 +354,12 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+    $config = [
+      "defaultCollapse" => CakeSession::read('Plugin.Grouper.Api.defaultCollapse'),
+      "adHocHeading" => CakeSession::read('Plugin.Grouper.Api.adHocHeading'),
+      "wgHeading" => CakeSession::read('Plugin.Grouper.Api.wgHeading')
+      ];
+    $this->set('config', $config);
   }
 
   /**
