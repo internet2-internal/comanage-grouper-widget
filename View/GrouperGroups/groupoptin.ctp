@@ -16,7 +16,7 @@ if ($isuserowner !== 'T') {
 
 $numColumns = count($columns);
 
-$collapsed = $config->defaultCollapse ?? false;
+$collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
 
 ?>
 <?php if (count($groupoptins) > 0 || count($wgoptins) > 0) : ?>
@@ -40,7 +40,7 @@ $collapsed = $config->defaultCollapse ?? false;
         <tr class="table-secondary">
           <td colspan="<?php echo $numColumns; ?>">
             <button type="button" class="btn btn-link btn-text collapse-btn <?php echo $collapsed ? 'collapsed' : ''; ?> fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
-              <?php echo $config->adHocHeading ?? 'Ad-hoc groups'; ?>
+              <?php echo $config['adHocHeading'] ?? 'Ad-hoc groups'; ?>
               <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
             </button>
           </td>
@@ -68,7 +68,7 @@ $collapsed = $config->defaultCollapse ?? false;
         <tr class="table-secondary">
           <td colspan="<?php echo $numColumns; ?>">
             <button type="button" class="btn btn-link btn-text collapse-btn <?php echo $collapsed ? 'collapsed' : ''; ?> fw-bold m-0" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
-              <?php echo $config->wgHeading ?? 'Working groups'; ?>
+              <?php echo $config['wgHeading'] ?? 'Working groups'; ?>
               <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
             </button>
           </td>

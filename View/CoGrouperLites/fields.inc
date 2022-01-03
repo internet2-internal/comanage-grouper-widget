@@ -270,6 +270,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
     </li>
 
     <li>
+
         <div class="field-name">
             <div class="field-title">
                 <?php print($e ? $this->Form->label('defaultCollapse', _txt('pl.grouperlite.config.default-collapse')) : _txt('pl.grouperlite.config.default-collapse')); ?>
@@ -283,7 +284,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     'collapsed' => 'True',
                     'expanded' => 'False'
                 ), array(
-                    'value' => $co_grouper_lites[0]['CoGrouperLite']['defaultCollapse'] === 'expanded',
+                    'value' => $co_grouper_lites[0]['CoGrouperLite']['defaultCollapse'],
                     'legend' => false,
                     'separator' => '&nbsp;&nbsp;'
                 ));
@@ -311,7 +312,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         </li>
     <?php endif; ?>
 </ul>
-
+<?php print_r($co_grouper_lites); ?>
 <div id="grouper-plugin" class="pt-2">
     <div class="d-flex align-items-center">
         <h2><?php echo $params['title']; ?></h2>

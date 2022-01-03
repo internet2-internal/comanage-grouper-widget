@@ -90,7 +90,8 @@ class CoGrouperLite extends CoDashboardWidgetBackend {
     ),
     'defaultCollapse' => array(
       'rule' => array('minLength', 1),
-      'required' => true
+      'required' => false,
+      'default' => 'collapsed'
     ),
   );
 
