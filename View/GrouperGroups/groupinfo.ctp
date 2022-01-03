@@ -1,3 +1,4 @@
+<!--nocache-->
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.title.groupinfo')); ?>
 <?php
@@ -13,7 +14,7 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
     <div class="border-bottom py-4 mb-4 d-flex justify-content-between">
         <h2><strong><?php echo _txt('pl.grouperlite.group.info.page-heading'); ?></strong> <?php echo $groupergroupsdetail['friendlyName']; ?></h2>
         <div class="d-flex align-items-center">
-            
+
         </div>
     </div>
     <div class="row">
@@ -42,3 +43,4 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
         </div>
     </div>
 </div>
+<!--/nocache-->

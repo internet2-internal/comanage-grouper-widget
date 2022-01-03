@@ -1,4 +1,21 @@
 <?php
+echo $this->Html->meta(
+    array('http-equiv' => 'Cache-Control', 'content' => 'no-cache, no-store, must-revalidate'),
+    null,
+    array('inline' => false)
+);
+echo $this->Html->meta(
+    array('http-equiv' => 'Pragma', 'content' => 'no-cache'),
+    null,
+    array('inline' => false)
+);
+echo $this->Html->meta(
+    array('http-equiv' => 'Expires', 'content' => '0'),
+    null,
+    array('inline' => false)
+);
+?>
+<?php
 print $this->element('GrouperLite.base-styles');
 print $this->Html->css('GrouperLite.co-grouper-plugin') . "\n    ";
 ?>

@@ -1,3 +1,4 @@
+<!--nocache-->
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
 <?php echo $this->element('GrouperLite.Components/navigation-groups', array('active' => 'groupmember')); ?>
@@ -176,3 +177,4 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
 <?php endif; ?>
 
 <?php echo $this->element('Components/subscriberList'); ?>
+<!--/nocache-->
