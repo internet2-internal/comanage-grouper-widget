@@ -509,22 +509,22 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     //TODO - This is needed for my dev enviro since I do not log in via I2 IdP
 
-    if ($this->Session->check('Auth.User.username')) {
-      $this->userId = $this->Session->read('Auth.User.username');
-    }
+//    if ($this->Session->check('Auth.User.username')) {
+//      $this->userId = $this->Session->read('Auth.User.username');
+//    }
 
 
     /*
     * TODO - Need to make the following code configurable in getting the user ID. In this case the code is
     * specific to the needs of I2.
     */
-//
-//    if ($this->Session->check('Plugin.Grouper.UserId')) {
-//      $this->userId = $this->Session->read('Plugin.Grouper.UserId');
-//    } else {
-//      $this->userId = $this->getUserId($this->Session->read('Auth.User.co_person_id'));
-//      $this->Session->write('Plugin.Grouper.UserId', $this->userId);
-//    }
+
+    if ($this->Session->check('Plugin.Grouper.UserId')) {
+      $this->userId = $this->Session->read('Plugin.Grouper.UserId');
+    } else {
+      $this->userId = $this->getUserId($this->Session->read('Auth.User.co_person_id'));
+      $this->Session->write('Plugin.Grouper.UserId', $this->userId);
+    }
 
     // Determine what operations this user can perform
 
