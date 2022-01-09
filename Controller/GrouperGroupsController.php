@@ -726,11 +726,7 @@ class GrouperGroupsController extends GrouperLiteAppController
           $wgRec['workingDesc'] = $this->hackDescription($rec['description']);
           //Capturing record for incommon-collab since deleting a few lines below.
           if ($rec['WGApp'] == 'incommon-collab') {
-            if ($type == 'basic') {
-              //Removing record with stem of 'incommon-collab' since displaying on groups Member page,
-              // will show on Admin page
-              unset($wgRec['Groups'][$subCount]);
-            }
+            unset($wgRec['Groups'][$subCount]);
           }
           $subCount += 1;
         }
