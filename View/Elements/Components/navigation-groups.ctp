@@ -68,6 +68,7 @@
             </a>
         </div>
     <?php } ?>
+    <?php /*
     <div class="align-self-center ml-auto">
         <?php
         $gotoEmailListsUrl = $this->Html->url(
@@ -81,4 +82,5 @@
             <i class="fa fa-envelope"></i>&nbsp; <?php echo _txt('pl.grouperlite.nav.emaillists'); ?>
         </a>
     </div>
+    */ ?>
 </nav>
