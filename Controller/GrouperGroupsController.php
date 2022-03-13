@@ -148,6 +148,83 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('_serialize', 'subscribers');
   }
 
+  /**
+   * Add a new member to a group
+   * Called from all pages via AJAX call
+   *
+   */
+  public function addSubscriber() {
+    $groupName = urldecode($this->request->query['group']);
+    $addUserId = urldecode($this->request->query['userId']);
+
+    if ($this->request->is('ajax')) {
+      $ajax = true;
+    }
+
+    //Need to see if coming from AdHoc or from a WG (Working Group)
+    if (strpos($groupName, ':') === false ) {
+      $groupNameFormatted = 'ref:incommon-collab:' . $groupName . ':users';
+    } else {
+      $groupNameFormatted = $groupName;
+    }
+
+    //Set initial
+    $scope = [
+      'groupName' => $groupNameFormatted,
+      'addUserId' => $addUserId
+    ];
+
+    try {
+      $subscribers = $this->GrouperGroup->addMemberToGroup($scope, $this->userId);
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+
+      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
+    }
+
+    $this->set(compact('subscribers'));
+    $this->set('_serialize', 'subscribers');
+  }
+
+  /**
+   * Remove a member from a group
+   * Called from all pages via AJAX call
+   *
+   */
+  public function removeSubscriber() {
+    $groupName = urldecode($this->request->query['group']);
+    $remUserId = urldecode($this->request->query['userId']);
+
+    if ($this->request->is('ajax')) {
+      $ajax = true;
+    }
+
+    //Need to see if coming from AdHoc or from a WG (Working Group)
+    if (strpos($groupName, ':') === false ) {
+      $groupNameFormatted = 'ref:incommon-collab:' . $groupName . ':users';
+    } else {
+      $groupNameFormatted = $groupName;
+    }
+
+    //Set initial
+    $scope = [
+      'groupName' => $groupNameFormatted,
+      'remUserId' => $remUserId
+    ];
+
+    try {
+      $subscribers = $this->GrouperGroup->removeMemberToGroup($scope, $this->userId);
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+
+      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
+    }
+
+    $this->set(compact('subscribers'));
+    $this->set('_serialize', 'subscribers');
+  }
 
   /**
    * Listing of all Grouper Groups owned/admin by User Or search those Grouper Groups
@@ -538,6 +615,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     $p['groupowner'] = true;
     $p['groupmember'] = true;
     $p['groupSubscribers'] = true;
+    $p['addSubscriber'] = true;
+    $p['removeSubscriber'] = true;
     $p['groupoptin'] = true;
     $p['emaillistsoptin'] = true;
     $p['emaillistsmember'] = true;

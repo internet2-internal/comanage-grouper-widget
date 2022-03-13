@@ -63,7 +63,7 @@
                                 )
                             ); ?>';
 
-        var removeUrl = '<?php print $this->Html->url(
+        var addUrl = '<?php print $this->Html->url(
                                 array(
                                     'plugin' => "grouper_lite",
                                     'controller' => 'grouper_groups',
@@ -143,7 +143,7 @@
             var user = $(ev.target).data('user');
             $.ajax({
                 method: 'DELETE',
-                url: removeUrl + '?userId=' + user,
+                url: removeUrl + '?group=' + group + '&userId=' + user,
                 dataType: 'json',
                 success: function(data) {
                     load();
@@ -162,7 +162,7 @@
         function onAddUser(user, group, field) {
             $.ajax({
                 method: 'POST',
-                url: removeUrl + '?group=' + group + '&userId=' + user,
+                url: addUrl + '?group=' + group + '&userId=' + user,
                 dataType: 'json',
                 success: function(data) {
                     load();

@@ -345,6 +345,64 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
+   * Add a member to a specific Grouper Group
+   *
+   * @param array $conditions Listing of conditions for display of records
+   * @param string $userId Id of User
+   * @return array Listing of members in requested Grouper Group
+   * @throws GrouperLiteException Captured in Controller
+   *
+   */
+  public function addMemberToGroup(array $conditions, string $userId) {
+    $this->initApi();
+
+    $conditions['userId'] = $userId;
+
+    try {
+      $groupMembers = $this->grouperAPI->addMemberToGroup($conditions);
+
+      if ($groupMembers != 'SUCCESS'){
+        return [];
+      }
+
+      return $groupMembers;
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+  }
+
+  /**
+   * Remove a member from a specific Grouper Group
+   *
+   * @param array $conditions Listing of conditions for display of records
+   * @param string $userId Id of User
+   * @return array Listing of members in requested Grouper Group
+   * @throws GrouperLiteException Captured in Controller
+   *
+   */
+  public function removeMemberToGroup(array $conditions, string $userId) {
+    $this->initApi();
+
+    $conditions['userId'] = $userId;
+
+    try {
+      $groupMembers = $this->grouperAPI->removeMemberToGroup($conditions);
+
+      if (count($groupMembers) < 1){
+        return $groupMembers;
+      }
+
+      return $groupMembers['resultCode'];
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+  }
+
+  /**
    * ======================== NOT BEING USED  ========================
    *
    * List of Email Groups a user can opt into.
