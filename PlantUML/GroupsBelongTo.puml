@@ -17,14 +17,14 @@
                 "displayName": "app:confluence:Axel Working Group:admins",
                 "description": "Admins of confluence space for working group.  Axel's working group for testing",
                 "displayExtension": "admins",
-                "name": "app:confluence:AxelWorkingGroup:admins"
+                "name": "app:confluence:ExampleWGName:admins"
             },
             {
                 "extension": "users",
                 "displayName": "app:confluence:Axel Working Group:users",
                 "description": "Users of confluence space for working group.  Axel's working group for testing",
                 "displayExtension": "users",
-                "name": "app:confluence:AxelWorkingGroup:users"
+                "name": "app:confluence:ExampleWGName:users"
             },
             {
                 "extension": "admins",
@@ -35,17 +35,17 @@
             },
             {
                 "extension": "admins",
-                "displayName": "app:jira:AxelWorkingGroup:admins",
+                "displayName": "app:jira:ExampleWGName:admins",
                 "description": "Users of jira project for working group.  Axel's working group for testing",
                 "displayExtension": "admins",
-                "name": "app:jira:AxelWorkingGroup:admins"
+                "name": "app:jira:ExampleWGName:admins"
             },
             {
                 "extension": "users",
-                "displayName": "app:jira:AxelWorkingGroup:users",
+                "displayName": "app:jira:ExampleWGName:users",
                 "description": "Subscribers list receives working group emails.  Axel's working group for testing",
                 "displayExtension": "users",
-                "name": "app:jira:AxelWorkingGroup:users"
+                "name": "app:jira:ExampleWGName:users"
             },
             {
                 "extension": "admins",
@@ -56,17 +56,17 @@
             },
             {
                 "extension": "owners",
-                "displayName": "app:sympa:internet2:AxelWorkingGroup:owners",
+                "displayName": "app:sympa:internet2:ExampleWGName:owners",
                 "description": "Owners list manages the email list for the working group.  Axel's working group for testing",
                 "displayExtension": "owners",
-                "name": "app:sympa:internet2:AxelWorkingGroup:owners"
+                "name": "app:sympa:internet2:ExampleWGName:owners"
             },
             {
                 "extension": "subscribers",
-                "displayName": "app:sympa:internet2:AxelWorkingGroup:subscribers",
+                "displayName": "app:sympa:internet2:ExampleWGName:subscribers",
                 "description": "Subscribers list receives working group emails.  Axel's working group for testing",
                 "displayExtension": "subscribers",
-                "name": "app:sympa:internet2:AxelWorkingGroup:subscribers"
+                "name": "app:sympa:internet2:ExampleWGName:subscribers"
             },
             {
                 "extension": "owners",
@@ -91,17 +91,17 @@
             },
             {
                 "extension": "admins",
-                "displayName": "ref:InCommon-collab:AxelWorkingGroup:AxelWorkingGroup admins",
+                "displayName": "ref:InCommon-collab:ExampleWGName:ExampleWGName admins",
                 "description": "Admins role means can manage / attest the working group.  Axel's working group for testing",
-                "displayExtension": "AxelWorkingGroup admins",
-                "name": "ref:incommon-collab:AxelWorkingGroup:admins"
+                "displayExtension": "ExampleWGName admins",
+                "name": "ref:incommon-collab:ExampleWGName:admins"
             },
             {
                 "extension": "users",
-                "displayName": "ref:InCommon-collab:AxelWorkingGroup:AxelWorkingGroup users",
+                "displayName": "ref:InCommon-collab:ExampleWGName:ExampleWGName users",
                 "description": "Users role means members of the working group with access to collaboration tools.  Axel's working group for testing",
-                "displayExtension": "AxelWorkingGroup users",
-                "name": "ref:incommon-collab:AxelWorkingGroup:users"
+                "displayExtension": "ExampleWGName users",
+                "name": "ref:incommon-collab:ExampleWGName:users"
             },
             {
                 "extension": "admins",
@@ -143,7 +143,7 @@ start
 * "ref:InCommon-collab";
 
 partition "For Each Group" {
-if (Does "app:jira:AxelWorkingGroup:users" start with any **Working Group Stem**?) then (yes)
+if (Does "app:jira:ExampleWGName:users" start with any **Working Group Stem**?) then (yes)
         :Hold as part of a Working Group;
 else (no)
   :Next record";
@@ -180,29 +180,29 @@ fork again
     "displayName": "app:confluence:Axel Working Group:users",
     "description": "Users of confluence space for working group."
     "displayExtension": "users",
-    "name": "app:confluence:AxelWorkingGroup:users"
+    "name": "app:confluence:ExampleWGName:users"
 };
 fork again
 :Group 3
 {
     "extension": "admins",
-    "displayName": "app:jira:AxelWorkingGroup:admins",
+    "displayName": "app:jira:ExampleWGName:admins",
     "description": "Users of jira project for working group."
     "displayExtension": "admins",
-    "name": "app:jira:AxelWorkingGroup:admins"
+    "name": "app:jira:ExampleWGName:admins"
 };
 end fork
 partition "Compare Each Group to see if same Working Group" {
 :Compare Group 1 and Group 2
 **Group 1 name** = "app:confluence:BillWorkingGroup:admins"
-**Group 2 name** = "app:confluence:AxelWorkingGroup:users";
+**Group 2 name** = "app:confluence:ExampleWGName:users";
 :Assumption = Last section of name value is **ALWAYS** Members (users, admins) , therefore second to last section is Working Group Name;
-if (Does "BillWorkingGroup" == "AxelWorkingGroup"?) then (yes)
+if (Does "BillWorkingGroup" == "ExampleWGName"?) then (yes)
         :Save to BillWorkingGroup;
 endif
 :Compare Group 2 and Group 3;
-if (Does "AxelWorkingGroup" == "AxelWorkingGroup"?) then (yes)
-        :Save to AxelWorkingGroup;
+if (Does "ExampleWGName" == "ExampleWGName"?) then (yes)
+        :Save to ExampleWGName;
 endif
 }
 stop

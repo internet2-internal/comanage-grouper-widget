@@ -188,7 +188,7 @@ class GrouperApiAccess
   }
 
   /**
-   * Gets all groups in Grouper where user is an admin/owner
+   * Gets all groups in Grouper where user is an admin/owner or has update privs
    *
    * @param array $queryData Array of conditions for querying
    * @return array Array of groups from Grouper
@@ -297,6 +297,10 @@ class GrouperApiAccess
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
+   * Potential use was for creating adhoc group by a user, not associated to WG.
+   *
    * Gets all Stems/Folders where User is admin/owner
    *
    * @param array $queryData Array of conditions for querying
@@ -460,6 +464,8 @@ class GrouperApiAccess
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
    * Method used to DELETE a Group in Grouper via the Template method.
    *
    * @param array $queryData Array of conditions and data adding new Grouper Group
@@ -511,6 +517,8 @@ class GrouperApiAccess
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
    * For creating/updating Ad-Hoc groups not using the Grouper Template format
    *
    * Create or Update a Group where User is Admin/Owner
@@ -520,7 +528,6 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    */
   public function createUpdateGroup(array $queryData) {
-    //TODO Currently only supporting create group, need to test if update a group will work!
 
     $groupName = htmlentities($queryData['name']);
     $stemName = htmlentities($queryData['stem']);
@@ -573,6 +580,9 @@ class GrouperApiAccess
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   * Used to be used for Grouper group info page.
+   *
    * Grouper Group information plus a listing of attributes in Grouper for that given Group
    *
    * @param array $queryData Array of conditions for querying

@@ -205,6 +205,10 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
+   * Used to be used for Grouper group information page. leaving in case want to reincorporate.
+   *
    * Gets the Grouper Groups params and values as well as its associated attributes.
    *
    * @param string $groupName Name of Group, do not confuse with DisplayName field!
@@ -341,6 +345,8 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
    * List of Email Groups a user can opt into.
    *
    * @param array $conditions Listing of conditions for display of records, including UserId
@@ -507,6 +513,8 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
    * Delete a Grouper Group using the Template methodology in Grouper
    *
    * @param string $userId Id of User
@@ -536,7 +544,9 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
-   * Creates/Updates a new Grouper Group not Template related
+   * ======================== NOT BEING USED  ========================
+   *
+   * Creates/Updates a new Grouper Group not WG Template related
    *
    * @param string $userId Id of user
    * @param array $data Data from form to Save in Grouper as a Group
@@ -563,6 +573,8 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
    * Get Grouper Stems where User has authority to create a Grouper Group
    *
    * @param string $userId Id of User
@@ -661,6 +673,10 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
+   * This is specifically for email listings only tabs/pages, that are now not being used.
+   *
    * Process that parses the email list and makes it more user friendly
    * <nameofgroup>@lists.<sympastem>
    *
