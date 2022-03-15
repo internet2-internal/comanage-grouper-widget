@@ -118,6 +118,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.message.user-not-found-error' => 'Error: User not found.',
   'pl.grouperlite.message.user-not-added-error' => 'Error: Unable to add user.',
   'pl.grouperlite.message.user-not-removed-error' => 'Error: Unable to remove user.',
+  'pl.grouperlite.message.user-authorization-error' => 'Error: Not authorized to add user.',
 
   'pl.grouperlite.form.group.template.label' => 'Select a template',
   'pl.grouperlite.form.group.template.empty' => '(choose one)',

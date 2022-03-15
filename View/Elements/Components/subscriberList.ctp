@@ -64,12 +64,12 @@
                             ); ?>';
 
         var addUrl = '<?php print $this->Html->url(
-                                array(
-                                    'plugin' => "grouper_lite",
-                                    'controller' => 'grouper_groups',
-                                    'action' => 'addSubscriber.json'
-                                )
-                            ); ?>';
+                            array(
+                                'plugin' => "grouper_lite",
+                                'controller' => 'grouper_groups',
+                                'action' => 'addSubscriber.json'
+                            )
+                        ); ?>';
         $('.members-btn').click(function(ev) {
             var $this = $(this);
             group = $this.data('id');
@@ -167,6 +167,8 @@
                 error: function(ev) {
                     var msg = ev.status === 404 ?
                         '<?php echo _txt('pl.grouperlite.message.user-not-found-error'); ?>' :
+                        ev.status === 401 ?
+                        '<?php echo _txt('pl.grouperlite.message.user-authorization-error'); ?>' :
                         '<?php echo _txt('pl.grouperlite.message.user-not-added-error'); ?>';
 
                     var err = $('#subscribers .error');
