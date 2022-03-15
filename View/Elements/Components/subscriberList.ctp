@@ -46,7 +46,7 @@
 </div>
 <script>
     (function($) {
-        var load, modal;
+        var load, modal, group;
         var loadUrl = '<?php print $this->Html->url(
                             array(
                                 'plugin' => "grouper_lite",
@@ -72,7 +72,7 @@
                             ); ?>';
         $('.members-btn').click(function(ev) {
             var $this = $(this);
-            var group = $this.data('id');
+            group = $this.data('id');
             modal = $('#subscribers');
             modal.modal('toggle');
 
@@ -152,9 +152,6 @@
                     $(ev.target).attr('disabled', 'disabled');
                     var err = $('#subscribers .error');
                     err.text('<?php echo _txt('pl.grouperlite.message.user-not-removed-error'); ?>').show();
-                },
-                complete: function() {
-
                 }
             });
         }
@@ -174,9 +171,6 @@
 
                     var err = $('#subscribers .error');
                     err.text(msg).show();
-                },
-                complete: function() {
-
                 }
             });
         }
