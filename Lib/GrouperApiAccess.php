@@ -52,7 +52,8 @@ class GrouperApiAccess
    *
    * @throws GrouperLiteException If issue with Grouper WS connection
    */
-  public function __construct() {
+  public function __construct()
+  {
 
     $this->http = new GrouperHTTPWrapper();
 
@@ -80,7 +81,8 @@ class GrouperApiAccess
    * @return array Membership records that User is a member of in Grouper
    * @throws GrouperLiteException
    */
-  public function getGrouperMemberOfGroups(array $queryData) {
+  public function getGrouperMemberOfGroups(array $queryData)
+  {
 
     //Build request logic
     $userId = $queryData['userId'];
@@ -109,7 +111,8 @@ class GrouperApiAccess
    * @return bool True if join or leave successful, False if not
    * @throws GrouperLiteException
    */
-  public function grouperGroupLeaveOrJoin(array $queryData) {
+  public function grouperGroupLeaveOrJoin(array $queryData)
+  {
 
     $groupName = $queryData['groupName'];
     $userId = $queryData['userId'];
@@ -172,7 +175,8 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    *
    */
-  public function getOptionalGroups(array $queryData) {
+  public function getOptionalGroups(array $queryData)
+  {
 
     try {
       $results = $this->useMembershipUrl($queryData);
@@ -195,7 +199,8 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    *
    */
-  public function getOwnedGroups(array $queryData) {
+  public function getOwnedGroups(array $queryData)
+  {
 
     try {
       $queryData['groupType'] = 'admin';
@@ -230,7 +235,8 @@ class GrouperApiAccess
    * @param array $arrTwo
    * @return array
    */
-  public function removeDuplicates(array $arrOne, array $arrTwo) {
+  public function removeDuplicates(array $arrOne, array $arrTwo)
+  {
 
     //Determine which array is bigger and use as base
     $countOne = count($arrOne);
@@ -261,7 +267,8 @@ class GrouperApiAccess
    * @return array Listing of Members belonging to Grouper Group
    * @throws GrouperLiteException
    */
-  public function getMembersInGroup(array $queryData) {
+  public function getMembersInGroup(array $queryData)
+  {
 
     try {
       //Build request logic
@@ -300,16 +307,17 @@ class GrouperApiAccess
    * Add a member to a specific Grouper Group
    *
    * @param array $queryData Array of conditions for querying
-   * @return array Listing of Members belonging to Grouper Group
+   * @return string Requests success or not
    * @throws GrouperLiteException
    */
-  public function addMemberToGroup(array $queryData) {
+  public function addMemberToGroup(array $queryData)
+  {
 
     try {
       $groupName = $queryData['groupName'];
 
       //Build request logic
-      $usersToShow = array(
+      $usersToAdd = array(
         "WsRestAddMemberRequest" => array(
           "subjectLookups" => array(
             array("subjectId" => $queryData['addUserId']),
@@ -324,7 +332,7 @@ class GrouperApiAccess
       $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
       $connectionUrl = "{$this->config['fullUrl']}/groups/$groupName/members";
 
-      $results = $this->http->sendRequest('PUT', $connectionUrl, json_encode($usersToShow));
+      $results = $this->http->sendRequest('PUT', $connectionUrl, json_encode($usersToAdd));
 
       // Parse out relevant records to send front end
       if (isset($results['WsAddMemberResults']['results'][0]['resultMetadata']) && $results['WsAddMemberResults']['results'][0]['resultMetadata'] != NULL) {
@@ -335,63 +343,48 @@ class GrouperApiAccess
       throw $e;
     }
 
-    return array();
+    return "";
   }
 
   /**
    * Remove a member from a specific Grouper Group
    *
    * @param array $queryData Array of conditions for querying
-   * @return array Listing of Members belonging to Grouper Group
+   * @return string Requests success or not
    * @throws GrouperLiteException
    */
-  public function removeMemberToGroup(array $queryData) {
+  public function removeMemberToGroup(array $queryData)
+  {
 
     try {
       $groupName = $queryData['groupName'];
-      $remUserId = $queryData['remUserId'];
+
+      //Build request logic
+      $userToDelete = array(
+        "WsRestDeleteMemberRequest" => array(
+          "subjectLookups" => array(
+            array("subjectId" => $queryData['remUserId']),
+          ),
+          "actAsSubjectLookup" => array(
+            "subjectId" => $queryData['userId']
+          )
+        )
+      );
 
       $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-      $connectionUrl = "{$this->config['fullUrl']}/groups/$groupName/members/$remUserId";
-      $results = $this->http->sendRequest('PUT', $connectionUrl);
+      $connectionUrl = "{$this->config['fullUrl']}/groups/$groupName/members";
+      $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($userToDelete));
 
       // Parse out relevant records to send front end
-      if (isset($results['WsGetMembersResults']['results'][0]['wsSubjects']) && $results['WsGetMembersResults']['results'][0]['wsSubjects'] != NULL) {
-        return $results['WsGetMembersResults']['results'][0]['wsSubjects'];
+      if (isset($results['WsDeleteMemberResults']['results'][0]['resultMetadata']) && $results['WsDeleteMemberResults']['results'][0]['resultMetadata'] != NULL) {
+        return $results['WsDeleteMemberResults']['results'][0]['resultMetadata']['resultCode'];
       }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
-    return array();
-  }
-
-  /**
-   * ======================== NOT BEING USED  ========================
-   *
-   * Potential use was for creating adhoc group by a user, not associated to WG.
-   *
-   * Gets all Stems/Folders where User is admin/owner
-   *
-   * @param array $queryData Array of conditions for querying
-   * @return array Array of Stems/Folders from Grouper
-   * @throws GrouperLiteException
-   */
-  public function getOwnedStems(array $queryData) {
-    $queryData['groupType'] = 'stemAdmin';
-
-    try {
-      $results = $this->useMembershipUrl($queryData);
-
-      if (isset($results['WsGetMembershipsResults']['wsStems']) && $results['WsGetMembershipsResults']['wsStems'] != NULL) {
-        return $results['WsGetMembershipsResults']['wsStems'];
-      }
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-    return array();
+    return "";
   }
 
   /**
@@ -406,7 +399,8 @@ class GrouperApiAccess
    * @see getOptOutGroups()
    * @see getOwnedGroups()
    */
-  private function useMembershipUrl(array $queryData) {
+  private function useMembershipUrl(array $queryData)
+  {
     $groupType = $queryData['groupType'];
     $userId = $queryData['userId'];
 
@@ -461,7 +455,8 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    *
    */
-  public function createGroupWithTemplate(array $queryData) {
+  public function createGroupWithTemplate(array $queryData)
+  {
     //Currently, only supporting create group, need to test if update a group will work!
 
     $data = $queryData['data'];
@@ -544,7 +539,8 @@ class GrouperApiAccess
    * @throws GrouperLiteException
    *
    */
-  public function deleteGroupWithTemplate(array $queryData) {
+  public function deleteGroupWithTemplate(array $queryData)
+  {
 
     $workingGroupExt = $queryData['workingGroupExt'];
     $userId = $queryData['userId'];
@@ -598,7 +594,8 @@ class GrouperApiAccess
    * @return bool True if added or updated successful
    * @throws GrouperLiteException
    */
-  public function createUpdateGroup(array $queryData) {
+  public function createUpdateGroup(array $queryData)
+  {
 
     $groupName = htmlentities($queryData['name']);
     $stemName = htmlentities($queryData['stem']);
@@ -660,7 +657,8 @@ class GrouperApiAccess
    * @return array Record of Grouper attributes for given GroupName
    * @throws GrouperLiteException
    */
-  public function getGrouperGroupInfo(array $queryData) {
+  public function getGrouperGroupInfo(array $queryData)
+  {
     $groupName = $queryData['groupName'];
     $groupInfo = array();
 
@@ -699,6 +697,34 @@ class GrouperApiAccess
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+  }
+
+  /**
+   * ======================== NOT BEING USED  ========================
+   *
+   * Potential use was for creating adhoc group by a user, not associated to WG.
+   *
+   * Gets all Stems/Folders where User is admin/owner
+   *
+   * @param array $queryData Array of conditions for querying
+   * @return array Array of Stems/Folders from Grouper
+   * @throws GrouperLiteException
+   */
+  public function getOwnedStems(array $queryData)
+  {
+    $queryData['groupType'] = 'stemAdmin';
+
+    try {
+      $results = $this->useMembershipUrl($queryData);
+
+      if (isset($results['WsGetMembershipsResults']['wsStems']) && $results['WsGetMembershipsResults']['wsStems'] != NULL) {
+        return $results['WsGetMembershipsResults']['wsStems'];
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+    return array();
   }
 
 }
