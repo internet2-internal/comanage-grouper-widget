@@ -90,8 +90,6 @@
             var field = $(ev.target).find('#addUser');
             var user = field.val();
             onAddUser(user, group, field);
-
-            console.log('onAddUserSubmit', ev);
         }
 
         function loadModalData(id) {
@@ -165,7 +163,6 @@
         }
 
         function onAddUser(user, group, field) {
-            console.log('onAddUser', user, group.field);
             $.ajax({
                 method: 'POST',
                 url: addUrl + '?group=' + group + '&userId=' + user,
