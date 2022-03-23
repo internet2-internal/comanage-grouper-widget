@@ -196,11 +196,13 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->response->statusCode(404);
       $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'EXCEPTION')));
       $this->response->send();
+      $resultAdd = '';
     } else {
       $this->response->type('json');
       $this->response->statusCode(401);
       $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'ERROR')));
       $this->response->send();
+      $resultAdd = '';
     }
     $this->set(compact('resultAdd'));
     $this->set('_serialize', 'resultAdd');
@@ -250,6 +252,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->response->statusCode(404);
       $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'ERROR')));
       $this->response->send();
+      $resultRemove = '';
     }
     $this->set(compact('resultRemove'));
     $this->set('_serialize', 'resultRemove');
@@ -501,8 +504,9 @@ class GrouperGroupsController extends GrouperLiteAppController
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
    * Delete a Grouper Group via Grouper Template
-   *  NOT USED IN CODE
    */
   public function groupDeleteTemplate()
   {
@@ -515,9 +519,10 @@ class GrouperGroupsController extends GrouperLiteAppController
   }
 
   /**
+   * ======================== NOT BEING USED  ========================
+   *
    * @return CakeResponse|void|null
    * @deprecated
-   *  NOT USED IN CODE
    *
    */
   public function groupCreate()
@@ -537,7 +542,8 @@ class GrouperGroupsController extends GrouperLiteAppController
 
 
   /**
-   * This method is currently not used.
+   * ======================== NOT BEING USED  ========================
+   *
    * @return CakeResponse|null
    */
   public function groupDelete()
