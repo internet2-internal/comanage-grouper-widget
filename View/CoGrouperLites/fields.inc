@@ -312,7 +312,6 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         </li>
     <?php endif; ?>
 </ul>
-<?php print_r($co_grouper_lites); ?>
 <div id="grouper-plugin" class="pt-2">
     <div class="d-flex align-items-center">
         <h2><?php echo $params['title']; ?></h2>
