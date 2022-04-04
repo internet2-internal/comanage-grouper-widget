@@ -124,6 +124,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $groupName = urldecode($this->request->query['groupname']);
 
     if ($this->request->is('ajax')) {
+      $ajax = true;
       $this->response->disableCache();
     }
 
@@ -163,6 +164,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $addUserId = urldecode($this->request->query['userId']);
 
     if ($this->request->is('ajax')) {
+      $ajax = true;
       $this->response->disableCache();
     }
 
@@ -220,6 +222,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $remUserId = urldecode($this->request->query['userId']);
 
     if ($this->request->is('ajax')) {
+      $ajax = true;
       $this->response->disableCache();
     }
 
