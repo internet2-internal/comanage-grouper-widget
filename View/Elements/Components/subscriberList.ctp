@@ -16,24 +16,30 @@
                 <p>There was an error retrieving the subscribers.</p>
             </div>
             <div class="modal-body subs">
-                <form class="add-user-form" id="add-user-form">
-                    <div class="d-flex mb-4">
-                        <label class="sr-only" for="addUser"><?php echo _txt('pl.grouperlite.search.tags.text'); ?></label>
-                        <div class="input-group">
-                            <?php echo $this->Form->input("addUser", array('label' => false, 'class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
-                            <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
-                            <div class="input-group-append">
-                                <button class="btn btn-grouper btn-primary px-4" type="submit" value="Submit">
-                                    <i class="fa fa-plus"></i>
-                                    <span class="ml-2"><?php echo _txt('pl.grouperlite.action.add-user'); ?></span>
-                                </button>
-                            </div>
+
+                <div class="d-flex mb-4">
+                    <?php echo $this->Form->create(false, array(
+                        'url' => array('controller' => 'grouper_groups', 'action' => 'groupSubscribers'),
+                        'class' => 'add-user-form w-100',
+                        'id' => 'add-user-form',
+                    )); ?>
+                    <label class="sr-only" for="addUser"><?php echo _txt('pl.grouperlite.search.tags.text'); ?></label>
+                    <div class="input-group">
+                        <?php echo $this->Form->input("addUser", array('label' => false, 'class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
+                        <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
+                        <div class="input-group-append">
+                            <button class="btn btn-grouper btn-primary px-4" type="submit" value="Submit">
+                                <i class="fa fa-plus"></i>
+                                <span class="ml-2"><?php echo _txt('pl.grouperlite.action.add-user'); ?></span>
+                            </button>
                         </div>
                     </div>
-                </form>
+                    <?php echo $this->Form->end(); ?>
+                </div>
                 <table class="table table-striped">
                     <tbody id="sub-body"></tbody>
                 </table>
+
             </div>
             <div class="modal-footer d-flex justify-content-between">
                 <div>
@@ -51,7 +57,7 @@
                             array(
                                 'plugin' => "grouper_lite",
                                 'controller' => 'grouper_groups',
-                                'action' => 'groupSubscribers.json'
+                                'action' => 'groupSubscribers'
                             )
                         ); ?>';
 
@@ -59,7 +65,7 @@
                                 array(
                                     'plugin' => "grouper_lite",
                                     'controller' => 'grouper_groups',
-                                    'action' => 'removeSubscriber.json'
+                                    'action' => 'removeSubscriber'
                                 )
                             ); ?>';
 
@@ -67,7 +73,7 @@
                             array(
                                 'plugin' => "grouper_lite",
                                 'controller' => 'grouper_groups',
-                                'action' => 'addSubscriber.json'
+                                'action' => 'addSubscriber'
                             )
                         ); ?>';
         $('.members-btn').click(function(ev) {
@@ -87,9 +93,30 @@
         function onAddUserSubmit(ev) {
             ev.preventDefault();
             ev.stopPropagation();
-            var field = $(ev.target).find('#addUser');
+            var form = $(ev.target);
+            var field = form.find('#addUser');
             var user = field.val();
-            onAddUser(user, group, field);
+            var token = form.find('[name="data[_Token][key]"]').val();
+
+            var data = form.serializeArray().reduce((o, kv) => ({
+                ...o,
+                [kv.name]: kv.value
+            }), {});
+
+            onAddUser(user, group, field, data);
+        }
+
+        function onRemoveUserSubmit(ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            var form = $(ev.target);
+            var button = form.find('button');
+            var user = button.data('user');
+            var data = form.serializeArray().reduce((o, kv) => ({
+                ...o,
+                [kv.name]: kv.value
+            }), {});
+            onRemoveUser(user, group, button, data);
         }
 
         function loadModalData(id) {
@@ -124,9 +151,18 @@
                     item.id,
                     '</td>',
                     '<td>',
+                    '<?php echo $this->Form->create(false, array(
+                            "url" => array(
+                                "controller" => "grouper_groups",
+                                "action" => "removeSubscriber"
+                            ),
+                            "class" => "remove-user-form",
+                            "id" => "remove-user-form"
+                        )); ?>',
                     '<button data-user="' + item.id + '" class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap member-del-btn">',
                     '<?php echo _txt('pl.grouperlite.action.remove-user'); ?>',
                     '</button>',
+                    '<?php echo $this->Form->end(); ?>',
                     '</td>',
                     '</tr>'
                 ].join('');
@@ -135,7 +171,7 @@
                 return table;
             }, ''));
 
-            $('.member-del-btn').on('click', onRemoveUser);
+            $('.remove-user-form').on('submit', onRemoveUserSubmit);
         }
 
         function clean() {
@@ -145,28 +181,30 @@
             // $('#add-user-form').off('submit', onAddUserSubmit);
         }
 
-        function onRemoveUser(ev) {
-            var user = $(ev.target).data('user');
+        function onRemoveUser(user, group, button, data) {
+
             $.ajax({
                 method: 'DELETE',
                 url: removeUrl + '?group=' + group + '&userId=' + user,
                 dataType: 'json',
+                data: data,
                 success: function(data) {
                     load();
                 },
                 error: function() {
-                    $(ev.target).attr('disabled', 'disabled');
+                    $(button).attr('disabled', 'disabled');
                     var err = $('#subscribers .error');
                     err.text('<?php echo _txt('pl.grouperlite.message.user-not-removed-error'); ?>').show();
                 }
             });
         }
 
-        function onAddUser(user, group, field) {
+        function onAddUser(user, group, field, data) {
             $.ajax({
                 method: 'POST',
                 url: addUrl + '?group=' + group + '&userId=' + user,
                 dataType: 'json',
+                data: data,
                 success: function(data) {
                     load();
                 },

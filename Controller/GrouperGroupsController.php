@@ -37,7 +37,10 @@ App::uses('Identifier', 'Model');
 class GrouperGroupsController extends GrouperLiteAppController
 {
   public $helpers = array('Html', 'Form', 'Flash');
-  public $components = array('Flash', 'Paginator', 'RequestHandler');
+  public $components = array('Flash', 'Paginator', 'RequestHandler', 'Security' => array(
+    'validatePost' => false,
+    'csrfUseOnce' => false
+  ));
 
   public $name = 'GrouperGroups';
 
