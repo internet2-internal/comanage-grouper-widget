@@ -102,6 +102,12 @@ class GrouperGroup extends GrouperLiteAppModel
     }
   }
 
+  public function beforeFilter()
+  {
+    $this->Security->csrfUseOnce = false;
+    // ...
+  }
+
   /**
    * Used to instantiate API class
    *
