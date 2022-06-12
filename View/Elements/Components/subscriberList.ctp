@@ -73,7 +73,7 @@
                             array(
                                 'plugin' => "grouper_lite",
                                 'controller' => 'grouper_groups',
-                                'action' => 'addSubscriber'
+                                'action' => 'findSubscriber'
                             )
                         ); ?>';
         $('.members-btn').click(function(ev) {
@@ -202,7 +202,7 @@
         function onAddUser(user, group, field, data) {
             $.ajax({
                 method: 'POST',
-                url: addUrl + '?group=' + group + '&userId=' + user,
+                url: addUrl + '?co=1&mode=AL&group=' + group + '&userId=' + user,
                 dataType: 'json',
                 data: data,
                 success: function(data) {
