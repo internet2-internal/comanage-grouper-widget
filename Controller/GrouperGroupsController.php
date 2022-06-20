@@ -227,8 +227,8 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->response->disableCache();
     }
 
-    $groupName = urldecode($this->request->query['group']);
-    $findUserId = urldecode($this->request->query['userId']);
+    // $groupName = urldecode($this->request->query['group']);
+    $findUserId = urldecode($this->request->query['term']);
     $co = urldecode($this->request->query['co']);
 
     $mode = urldecode($this->request->query['mode']);

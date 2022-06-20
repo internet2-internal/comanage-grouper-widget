@@ -72,4 +72,8 @@
     #subscribers .msg {
         display: none;
     }
+
+    .modal-open .ui-menu {
+        z-index: 2000;
+    }
 </style>
