@@ -105,7 +105,7 @@
                 select: function(event, ui) {
                     // $("#group-add-member").hide();
                     // $("#group-add-member-name").text(ui.item.label).show();
-                    $("#addUser").val(ui.item.email);
+                    $("#addUser").val(ui.item.identifier);
                     // $("#CoGroupMemberCoPersonLabel").val(ui.item.label);
                     $("#addUserbutton").prop('disabled', false).focus();
                     $("#group-add-member-clear-button").show();
