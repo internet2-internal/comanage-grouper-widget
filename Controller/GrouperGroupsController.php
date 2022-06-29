@@ -84,7 +84,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
 
     //Also check for CO of Organization
-    if (!$this->Session->check('Plugin.Grouper.Api.id')) {
+    if (!$this->Session->check('Plugin.Grouper.Api.co')) {
       $this->Session->write('Plugin.Grouper.Api.co', $this->passedArgs['co']);
     }
   }
