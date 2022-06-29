@@ -98,9 +98,9 @@
                                 array(
                                     'controller' => 'grouper_groups',
                                     'action' => 'findSubscriber',
-                                    '?' => array('co' => 1, 'mode' => PeoplePickerModeEnum::All)
+                                    '?' => array('co' => $config['co'])
                                 )
-                            ); ?>",
+                            ); ?>&mode=All",
                 minLength: 3,
                 select: function(event, ui) {
                     // $("#group-add-member").hide();
