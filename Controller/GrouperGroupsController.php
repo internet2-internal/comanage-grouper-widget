@@ -247,7 +247,12 @@ class GrouperGroupsController extends GrouperLiteAppController
       foreach(array('Name', 'EmailAddress', 'Identifier') as $m) {
         $hits = $this->CoPerson->$m->search($co, $findUserId, 25);
 
-        $coPersonIds = array_merge($coPersonIds, Hash::extract($hits, '{n}.CoPerson.id'));
+        foreach($hits as $hit) {
+          if ($hit['CoPerson']['status'] == 'A') {
+            $coPersonIds[] = $hit['CoPerson']['id'];
+          }
+        }
+        // $coPersonIds = array_merge($coPersonIds, Hash::extract($hits, '{n}.CoPerson.id'));
       }
     }
 
