@@ -48,7 +48,8 @@ class GrouperGroup extends GrouperLiteAppModel
   private $templateCreationGroup = 'ref:workinggroupadmins';
 
   private $wgStemsTopLevel = array(
-    'ref:incommon-collab'
+    'ref:incommon-collab',
+    'ref:internet2-collab'
   );
 
   // Current listing of groups that are associated to Working Groups
@@ -57,7 +58,8 @@ class GrouperGroup extends GrouperLiteAppModel
     'app:confluence',
     'app:sympa:internet2',
     'app:sympa:incommon',
-    'ref:incommon-collab'
+    'ref:incommon-collab',
+    'ref:Internet2-collab'
   );
 
   //Stem for email groups, only email groups using this stem are viewable
