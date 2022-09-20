@@ -42,7 +42,7 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
           <td colspan="<?php echo $numColumns; ?>">
             <button type="button" class="btn btn-link btn-text collapse-btn <?php echo $collapsed ? 'collapsed' : ''; ?> fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
               <?php echo $config['adHocHeading'] ?? 'Ad-hoc groups'; ?>
-              <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
+              <em class="material-icons mt-0" aria-hidden="true"><?php echo $collapsed ? 'arrow_drop_down' : 'arrow_right' ?></em>
             </button>
           </td>
         </tr>
@@ -70,14 +70,14 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
           <td colspan="<?php echo $numColumns; ?>">
             <button type="button" class="btn btn-link btn-text collapse-btn <?php echo $collapsed ? 'collapsed' : ''; ?> fw-bold m-0" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
               <?php echo $config['wgHeading'] ?? 'Working groups'; ?>
-              <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
+              <em class="material-icons mt-0" aria-hidden="true"><?php echo $collapsed ? 'arrow_drop_down' : 'arrow_right' ?></em>
             </button>
           </td>
         </tr>
         <?php foreach ($wgoptins as $i => $wgoptin) : ?>
           <tr class="<?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group-parent">
             <td colspan="<?php echo $numColumns - 2; ?>">
-              <span class="h6"><?php echo $wgoptin['WGName'] ?? "No Name"; ?></span>
+              <span class="h6"><?php echo $wgoptin['WGShowName'] ?? "No Name"; ?></span>
             </td>
             <td>
               <?php echo $wgoptin['workingDesc'] ?? " "; ?>

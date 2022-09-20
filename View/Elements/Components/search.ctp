@@ -11,12 +11,12 @@
             <div class="input-group-append">
                 <?php if (isset($searchcriteria) && $searchcriteria !== '') { ?>
                     <button class="btn btn-grouper btn-outline-secondary shadow-none" type="button" value="Clear" id="reset-search" aria-label="<?php echo _txt("pl.grouperlite.action.clear"); ?>">
-                        <i class="fa fa-times"></i>
+                        <em class="material-icons lg" aria-hidden="true">close</em>
                         <span class="sr-only"><?php echo _txt("pl.grouperlite.action.clear"); ?></span>
                     </button>
                 <?php } ?>
                 <button class="btn btn-grouper btn-primary px-4" type="submit" value="Submit">
-                    <i class="fa fa-search"></i>
+                    <em class="material-icons" aria-hidden="true">search</em>
                     <span class="ml-2"><?php echo _txt('pl.grouperlite.action.search'); ?></span>
                 </button>
             </div>

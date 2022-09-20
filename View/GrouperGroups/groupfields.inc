@@ -75,7 +75,7 @@ $PRIVILEGES = array('READ', 'VIEW', 'OPTIN', 'OPTOUT', 'ATTRIBUTE_READ');
                     '<span class="sr-only">',
                     '<?php echo _txt('pl.grouperlite.action.remove') ?>',
                     '</span>',
-                    '<i class="fa fa-times"></i>',
+                    '<em class="material-icons" aria-hidden="true">close</em>',
                     '</button>'
                 ].join('');
 

@@ -13,12 +13,12 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
         <h2><strong><?php echo _txt('pl.grouperlite.group.info.page-heading'); ?></strong> <?php echo $groupergroupsdetail['displayName']; ?></h2>
         <div class="d-flex align-items-center">
             <?php if ($isuserowner === 'T') : ?>
-                <button class="btn btn-grouper btn btn-primary mr-2" data-toggle="modal" data-target="#subscribers"><?php echo _txt('pl.grouperlite.action.view-members'); ?> <i class="fa fa-group"></i></button>
-            <?php endif ?>
-            <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn btn-primary btn btn-raised" target="_blank" role="button">
-                <?php echo _txt('pl.grouperlite.action.view-in-grouper'); ?> &nbsp;
-                <i class="fa fa-external-link"></i>
-            </a>
+                <button class="btn btn-grouper btn btn-primary mr-2" data-toggle="modal" data-target="#subscribers"><?php echo _txt('pl.grouperlite.action.view-members'); ?> <em class="material-icons mt-0" aria-hidden="true">group</em>
+                <?php endif ?>
+                <a href="<?php echo $groupUrlBase . $groupergroupsdetail['uuid']; ?>" class="btn btn-grouper btn btn-primary btn btn-raised" target="_blank" role="button">
+                    <?php echo _txt('pl.grouperlite.action.view-in-grouper'); ?> &nbsp;
+                    <em class="material-icons link" aria-hidden="true">group</em>
+                </a>
         </div>
     </div>
     <div class="row">

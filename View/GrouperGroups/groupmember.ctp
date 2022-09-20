@@ -42,7 +42,7 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                     <td colspan="<?php echo $numColumns; ?>">
                         <button type="button" class="btn btn-link btn-text collapse-btn <?php echo $collapsed ? 'collapsed' : ''; ?> fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
                             <?php echo $config['adHocHeading'] ?? 'Ad-hoc groups'; ?>
-                            <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
+                            <em class="material-icons mt-0" aria-hidden="true"><?php echo $collapsed ? 'arrow_drop_down' : 'arrow_right' ?></em>
                         </button>
                     </td>
                 </tr>
@@ -65,21 +65,22 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                                     'group' => $group['name'],
                                     'idx' => $key
                                 )) : ''; ?>
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i></button>
-                                <?php if ($isuserowner === 'T') : ?>
-                                    <?php
-                                    $baseUrl = $grouperbaseurl;
-                                    $path = '/grouper/grouperUi/app/UiV2Main.index';
-                                    $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
-                                    $groupUrlBase = $baseUrl . $path . $groupOperation;
-                                    $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
-                                    $attrUrlBase = $baseUrl . $path . $attrOperation;
-                                    ?>
-                                    <a href="<?php echo $groupUrlBase . $group['uuid']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
-                                        <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
-                                        <i class="fa fa-external-link"></i>
-                                    </a>
-                                <?php endif ?>
+                                <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <em class="material-icons mt-0" aria-hidden="true">group</em>
+                                </button>
+                                    <?php if ($isuserowner === 'T') : ?>
+                                        <?php
+                                        $baseUrl = $grouperbaseurl;
+                                        $path = '/grouper/grouperUi/app/UiV2Main.index';
+                                        $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
+                                        $groupUrlBase = $baseUrl . $path . $groupOperation;
+                                        $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
+                                        $attrUrlBase = $baseUrl . $path . $attrOperation;
+                                        ?>
+                                        <a href="<?php echo $groupUrlBase . $group['uuid']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
+                                            <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
+                                            <em class="material-icons mt-0" aria-hidden="true">link</em>
+                                        </a>
+                                    <?php endif ?>
                             </span>
                         </td>
                     </tr>
@@ -90,21 +91,21 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                     <td colspan="<?php echo $numColumns; ?>">
                         <button type="button" class="btn btn-link btn-text <?php echo $collapsed ? 'collapsed' : ''; ?>  collapse-btn fw-bold m-0 work-group-heading-btn" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
                             <?php echo $config['wgHeading'] ?? 'Working groups'; ?>
-                            <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
+                            <em class="material-icons mt-0" aria-hidden="true"><?php echo $collapsed ? 'arrow_drop_down' : 'arrow_right' ?></em>
                         </button>
                     </td>
                 </tr>
                 <?php if (!count($wgmemberships)) : ?>
                     <tr class="table-light <?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group-parent">
-                        <td colspan="<?php echo $numColumns; ?>" class="text-center">No working groups.</td>
+                        <td colspan="<?php echo $numColumns; ?>" class="text-center">None</td>
                     </tr>
                 <?php endif; ?>
                 <?php foreach ($wgmemberships as $wggroup) : ?>
                     <tr class="table-light <?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group-parent">
                         <td colspan="<?php echo $numColumns - 2; ?>">
                             <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0 <?php echo $collapsed ? 'collapsed' : ''; ?>" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
-                                <?php echo $wggroup['WGName'] ?? "No Name"; ?>
-                                <i class="fa <?php echo $collapsed ? 'fa-caret-right' : 'fa-caret-down' ?> fa-sm"></i>
+                                <?php echo $wggroup['WGShowName'] ?? "No Name"; ?>
+                                <em class="material-icons mt-0" aria-hidden="true"><?php echo $collapsed ? 'arrow_drop_down' : 'arrow_right' ?></em>
                             </button>
                         </td>
                         <td>
@@ -119,7 +120,7 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                                     'idx' => $key
                                 )) : ''; ?>
                                 <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn" data-id="<?php echo $wggroup['WGName']; ?>">
-                                    <?php echo _txt('pl.grouperlite.action.members'); ?> <i class="fa fa-group"></i>
+                                    <?php echo _txt('pl.grouperlite.action.members'); ?> <em class="material-icons mt-0" aria-hidden="true">group</em>
                                 </button>
                                 <?php if ($isuserowner === 'T') : ?>
                                     <?php
@@ -130,10 +131,6 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                                     $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
                                     $attrUrlBase = $baseUrl . $path . $attrOperation;
                                     ?>
-                                    <a href="<?php echo $groupUrlBase . $wggroup['workingGroupUUID']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
-                                        <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
-                                        <i class="fa fa-external-link"></i>
-                                    </a>
                                 <?php endif ?>
                             </span>
                         </td>
