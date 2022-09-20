@@ -77,7 +77,7 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
         <?php foreach ($wgoptins as $i => $wgoptin) : ?>
           <tr class="<?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group-parent">
             <td colspan="<?php echo $numColumns - 2; ?>">
-              <span class="h6"><?php echo $wgoptin['WGName'] ?? "No Name"; ?></span>
+              <span class="h6"><?php echo $wgoptin['WGShowName'] ?? "No Name"; ?></span>
             </td>
             <td>
               <?php echo $wgoptin['workingDesc'] ?? " "; ?>
