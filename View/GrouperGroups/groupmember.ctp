@@ -66,6 +66,7 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                                     'idx' => $key
                                 )) : ''; ?>
                                 <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <em class="material-icons mt-0" aria-hidden="true">group</em>
+                                </button>
                                     <?php if ($isuserowner === 'T') : ?>
                                         <?php
                                         $baseUrl = $grouperbaseurl;
