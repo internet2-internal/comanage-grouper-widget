@@ -39,14 +39,14 @@ $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => '
     $('.grouper-table .collapse-btn').on('click', function(ev) {
         var btn = $(ev.currentTarget);
         if (btn.hasClass('collapsed')) {
-            btn.find('i').removeClass('fa-caret-right').addClass('fa-caret-down');
+            btn.find('em.material-icons').text('arrow_right');
         } else {
-            btn.find('i').removeClass('fa-caret-down').addClass('fa-caret-right');
+            btn.find('em.material-icons').text('arrow_drop_down');
         }
     });
 
     $('.collapse-wg-working-group-parent').on('hide.bs.collapse', function(ev) {
         $(this).siblings('.collapse-wg-working-group').collapse('hide');
-        $(this).parent().find('.collapse-btn .fa-caret-down').removeClass('fa-caret-down').addClass('fa-caret-right');
+        $(this).parent().find('.collapse-btn .material-icons').text('arrow_drop_down');
     });
 </script>

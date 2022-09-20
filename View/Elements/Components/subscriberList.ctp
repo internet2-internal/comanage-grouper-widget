@@ -9,7 +9,12 @@
                 </button>
             </div>
             <div class="modal-body loader text-center">
-                <i class="fa fa-spinner fa-pulse fa-3x fa-fw" aria-hidden="true"></i>
+                <svg id="grouper-loader" class="fade-out-half" role="status" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">
+                    <circle r="20%" cx="15%" cy="50%" color="#000" />
+                    <circle r="20%" cx="50%" cy="50%" color="#000" />
+                    <circle r="20%" cx="85%" cy="50%" color="#000" />
+                </svg>
+
                 <p class="sr-only">Loading...</p>
             </div>
             <div class="modal-body msg">
@@ -29,7 +34,7 @@
                         <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
                         <div class="input-group-append">
                             <button id="addUserbutton" class=" btn btn-grouper btn-primary px-4" type="submit" value="Submit">
-                                <i id="btn-icon" class="fa fa-plus"></i>
+                                <em class="material-icons lg" aria-hidden="true">add</em>
                                 <span class="ml-2"><?php echo _txt('pl.grouperlite.action.add-user'); ?></span>
                             </button>
                         </div>
