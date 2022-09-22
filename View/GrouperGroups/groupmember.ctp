@@ -67,20 +67,6 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                                 )) : ''; ?>
                                 <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <em class="material-icons mt-0" aria-hidden="true">group</em>
                                 </button>
-                                    <?php if ($isuserowner === 'T') : ?>
-                                        <?php
-                                        $baseUrl = $grouperbaseurl;
-                                        $path = '/grouper/grouperUi/app/UiV2Main.index';
-                                        $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
-                                        $groupUrlBase = $baseUrl . $path . $groupOperation;
-                                        $attrOperation = '?operation=UiV2AttributeDefName.viewAttributeDefName&attributeDefNameId=';
-                                        $attrUrlBase = $baseUrl . $path . $attrOperation;
-                                        ?>
-                                        <a href="<?php echo $groupUrlBase . $group['uuid']; ?>" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
-                                            <?php echo _txt('pl.grouperlite.action.grouper'); ?> &nbsp;
-                                            <em class="material-icons mt-0" aria-hidden="true">link</em>
-                                        </a>
-                                    <?php endif ?>
                             </span>
                         </td>
                     </tr>
