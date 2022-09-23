@@ -120,6 +120,10 @@
         animation: fadeInHalf 0.9s -0.3s infinite reverse;
     }
 
+    .popover {
+        max-width: 400px;
+    }
+
     @keyframes fadeInHalf {
         from {
             opacity: 0.5;
