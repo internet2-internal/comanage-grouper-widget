@@ -443,9 +443,11 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
 
     }
+
     $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.grouperUrl'));
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+    $this->set('isGrouperVisible', $this->GrouperGroup->isGrouperVisible($this->userId));
     $config = [
       "defaultCollapse" => CakeSession::read('Plugin.Grouper.Api.defaultCollapse'),
       "adHocHeading" => CakeSession::read('Plugin.Grouper.Api.adHocHeading'),
@@ -521,6 +523,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->set('grouperbaseurl', $this->Session->read('Plugin.Grouper.Api.grouperUrl'));
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+    $this->set('isGrouperVisible', $this->GrouperGroup->isGrouperVisible($this->userId));
     $config = [
       "defaultCollapse" => CakeSession::read('Plugin.Grouper.Api.defaultCollapse'),
       "adHocHeading" => CakeSession::read('Plugin.Grouper.Api.adHocHeading'),
@@ -594,6 +597,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+    $this->set('isGrouperVisible', $this->GrouperGroup->isGrouperVisible($this->userId));
     $config = [
       "defaultCollapse" => CakeSession::read('Plugin.Grouper.Api.defaultCollapse'),
       "adHocHeading" => CakeSession::read('Plugin.Grouper.Api.adHocHeading'),
@@ -893,6 +897,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+    $this->set('isGrouperVisible', $this->GrouperGroup->isGrouperVisible($this->userId));
   }
 
   public function emaillistsMember()
@@ -949,6 +954,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+    $this->set('isGrouperVisible', $this->GrouperGroup->isGrouperVisible($this->userId));
   }
 
   public function emaillistsManage()
@@ -965,6 +971,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     $this->set('isuserowner', $this->GrouperGroup->isUserOwner($this->userId));
     $this->set('isTemplateUser', $this->GrouperGroup->isTemplateUser($this->userId));
+    $this->set('isGrouperVisible', $this->GrouperGroup->isGrouperVisible($this->userId));
   }
 
 

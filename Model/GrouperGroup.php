@@ -47,6 +47,9 @@ class GrouperGroup extends GrouperLiteAppModel
   /** @var string  Group whose members can create Groups via Template process */
   private $templateCreationGroup = 'ref:workinggroupadmins';
 
+  /** @var string  Group whose members cannot see Grouper button, even if admin */
+  private $grouperVisibleGroup = 'app:comanage:LiteUI:grouperNotVisible';
+
   private $wgStemsTopLevel = array(
     'ref:incommon-collab',
     'ref:internet2-collab'
@@ -103,6 +106,53 @@ class GrouperGroup extends GrouperLiteAppModel
       throw $e;
     }
   }
+
+  /**
+   * Verifies if user can see the Grouper link button. Even if owner, may be not allowed to see it.
+   *
+   * @param string $userId Id of User
+   * @return String T or F
+   * @throws GrouperLiteException
+   *
+   */
+  public function isGrouperVisible(string $userId)
+  {
+    if (CakeSession::check('Plugin.Grouper.isGrouperVisible')) {
+      return CakeSession::read('Plugin.Grouper.isGrouperVisible');
+    }
+
+    $this->initApi();
+
+    try {
+      $args = array();
+      $args['userId'] = $userId;
+
+      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
+
+      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
+
+      //now cycle through and see if part of correct group to be able to use template
+      $member = 'T';
+      foreach ($memberOfGroups as $memberOfGroup) {
+        if ($memberOfGroup['name'] == $this->grouperVisibleGroup) {
+          $member = 'F';
+          break;
+        }
+      }
+
+      if ($member == 'T') {
+        CakeSession::write('Plugin.Grouper.isGrouperVisible', 'T');
+        return 'T';
+      }
+      CakeSession::write('Plugin.Grouper.isGrouperVisible', 'F');
+      return 'F';
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+  }
+
 
   /**
    * Used to instantiate API class
@@ -678,7 +728,7 @@ class GrouperGroup extends GrouperLiteAppModel
           }
           $group['WGApp'] = $appName;
           if ($method == 'member') {
-            if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owners') {
+            if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owner') {
               $workingGroups[] = $group;
             }
           } else {
