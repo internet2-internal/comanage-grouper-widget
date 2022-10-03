@@ -97,21 +97,8 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                                 </span>
                             </button>
                         </td>
-                        <td>
+                        <td colspan="2">
                             <?php echo $wggroup['workingDesc'] ?? " "; ?>
-                        </td>
-                        <td>
-                            <span class="d-flex flex-row justify-content-center align-items-center">
-                                <?php echo $wggroup['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
-                                    'member' => $wggroup['optOut'],
-                                    'action' => 'leavegroup',
-                                    'group' => $wggroup['workingGroupId'],
-                                    'idx' => $key
-                                )) : ''; ?>
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn" data-id="<?php echo $wggroup['workingGroupId']; ?>">
-                                    <?php echo _txt('pl.grouperlite.action.members'); ?> <em class="material-icons mt-0" aria-hidden="true">group</em>
-                                </button>
-                            </span>
                         </td>
                     </tr>
                     <?php foreach ($wggroup['Groups'] as $key => $group) : ?>
