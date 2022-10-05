@@ -410,10 +410,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
 
-        $finalData = $this->breakoutGroups($data, 'admin');
-
-        $this->set('groupsowners', $finalData['adHocGroups']);
-        $this->set('wgowners', $finalData['workingGroups']);
+        $this->set('groupsowners', $data);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
@@ -428,10 +425,7 @@ class GrouperGroupsController extends GrouperLiteAppController
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
 
-        $finalData = $this->breakoutGroups($data, 'admin');
-
-        $this->set('groupsowners', $finalData['adHocGroups']);
-        $this->set('wgowners', $finalData['workingGroups']);
+        $this->set('groupsowners', $data);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -483,6 +477,7 @@ class GrouperGroupsController extends GrouperLiteAppController
         $scope['method'] = 'getSearchedGroups';
         $scope['searchcriteria'] = $searchCriteria;
         $scope['searchpage'] = 'filteredMemberOfGroups';
+        $scope['ContainsWG'] = true;
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
 
@@ -559,12 +554,8 @@ class GrouperGroupsController extends GrouperLiteAppController
         $scope['searchpage'] = 'optinGroups';
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
-        //$this->set('groupoptin', $data);
 
-        $finalData = $this->breakoutGroups($data, 'optin');
-
-        $this->set('groupoptins', $finalData['adHocGroups']);
-        $this->set('wgoptins', $finalData['workingGroups']);
+        $this->set('groupoptins', $data);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . 'Search: ' . var_export($e->getMessage(), true));
@@ -580,12 +571,8 @@ class GrouperGroupsController extends GrouperLiteAppController
         $scope['method'] = 'optinGroups';
 
         $data = $this->Paginator->paginate('GrouperGroup', $scope);
-        //$this->set('groupoptin', $data);
 
-        $finalData = $this->breakoutGroups($data, 'optin');
-
-        $this->set('groupoptins', $finalData['adHocGroups']);
-        $this->set('wgoptins', $finalData['workingGroups']);
+        $this->set('groupoptins', $data);
 
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -1008,35 +995,6 @@ class GrouperGroupsController extends GrouperLiteAppController
         $wgData[] = $record;
       } else {
         $notWGData[] = $record;
-      }
-    }
-
-    if ($type == 'basic' || $type == 'admin') {
-      //Need to surface Optout flag to top level of a Working Group
-      foreach ($wgData as &$wgRec) {
-        $subCount = 0;
-        foreach ($wgRec['Groups'] as $rec) {
-          if (isset($rec['optOut'])) {
-            $wgRec['optOut'] = true;
-          }
-          $wgRec['workingGroupId'] = $rec['name'];
-          $wgRec['workingGroupUUID'] = $rec['uuid'];
-          $wgRec['workingDesc'] = $this->hackDescription($rec['description']);
-          //Capturing record for incommon-collab since deleting a few lines below.
-          if ($rec['WGApp'] == 'incommon-collab') {
-            unset($wgRec['Groups'][$subCount]);
-          }
-          $subCount += 1;
-        }
-
-      }
-    } elseif ($type == 'optin') {
-      //Working Groups that will show up on the Optin Page
-      foreach ($wgData as &$wgRec) {
-        $wgRec['workingGroupId'] = $wgRec['Groups'][0]['name'];
-        $wgRec['workingGroupUUID'] = $wgRec['Groups'][0]['uuid'];
-        $wgRec['workingDesc'] = $this->hackDescription($wgRec['Groups'][0]['description']);
-        unset($wgRec['Groups']);
       }
     }
 

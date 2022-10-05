@@ -632,10 +632,12 @@ class GrouperGroup extends GrouperLiteAppModel
         }
 
       } else {
-        if ($method == 'getSearchedGroups' || $method == 'filteredMemberOfGroups') {
+        if (isset($conditions['ContainsWG']) && $method == 'getSearchedGroups') {
+          $friendlyResults = $this->getFriendlyWorkingGroupName($resultSet, 'member');
+        } elseif ($method == 'filteredMemberOfGroups') {
           $friendlyResults = $this->getFriendlyWorkingGroupName($resultSet, 'member');
         } else {
-          $friendlyResults = $this->getFriendlyWorkingGroupName($resultSet, '');
+          $friendlyResults = $this->getFriendlyName(array_values($resultSet));
         }
       }
 
@@ -661,7 +663,6 @@ class GrouperGroup extends GrouperLiteAppModel
    */
   private function getFriendlyWorkingGroupName(array $groups, $method)
   {
-
     $arrayIndex = 0;
     $workingGroups = array();
 
@@ -686,6 +687,12 @@ class GrouperGroup extends GrouperLiteAppModel
         $len = strlen($stem);
         // if match to name of group within WG mapping then start making a WG group array
         if (substr(strtolower($group['name']), 0, $len) === $stem) {
+          $tempGroup = $group;
+          if ($stem == 'ref:incommon-collab' || $stem == 'ref:internet2-collab') {
+            $mainGroup = true;
+          } else {
+            $mainGroup = false;
+          }
           $stemSections = explode(':', $group['name']);
           $displaySections = explode(':', $group['displayName']);
           //Get second to last stem section
@@ -694,13 +701,13 @@ class GrouperGroup extends GrouperLiteAppModel
           if (in_array($stemSections[$sectionCount], $topLevelWG) === false) {
             break;
           }
-          $group['WGName'] = $stemSections[$sectionCount];
-          $group['WGShowName'] = $displaySections[$sectionCount];
-          //Get user type, which is after the WG name
+          $tempGroup['WGName'] = $stemSections[$sectionCount];
+          $tempGroup['WGShowName'] = $displaySections[$sectionCount];
+          // Get user type, which is after the WG name
           if (isset($stemSections[$sectionCount + 1])) {
-            $group['WGRole'] = $stemSections[$sectionCount + 1];
+            $tempGroup['WGRole'] = $stemSections[$sectionCount + 1];
           } else {
-            $group['WGRole'] = '';
+            $tempGroup['WGRole'] = '';
           }
           $appCount = 0;
           $appName = '';
@@ -720,21 +727,26 @@ class GrouperGroup extends GrouperLiteAppModel
           //changed the way email list are displayed to actually show lists email address.
           if ($appName == 'sympa - internet2' || $appName == 'sympa - incommon') {
             if ($appName == 'sympa - internet2') {
-              $appName = $group['WGName'] . '@lists.' . 'internet2.edu';
+              $appName = $tempGroup['WGName'] . '@lists.' . 'internet2.edu';
             } else {
-              $appName = $group['WGName'] . '@lists.' . 'incommon.org';
+              $appName = $tempGroup['WGName'] . '@lists.' . 'incommon.org';
             }
 
           }
-          $group['WGApp'] = $appName;
+          $tempGroup['WGApp'] = $appName;
           if ($method == 'member') {
-            if ($group['WGRole'] !== 'admins' && $group['WGRole'] !== 'owner') {
-              $workingGroups[] = $group;
+            // Screening out groups owned since this page show memberships not ownership!
+//            if ($tempGroup['WGRole'] !== 'admin' && $tempGroup['WGRole'] !== 'owner' && !$mainGroup ) {
+//              $workingGroups[] = $tempGroup;
+//            }
+            if(!$mainGroup) {
+              $workingGroups[] = $tempGroup;
+              unset($groups[$arrayIndex]);
             }
           } else {
-            $workingGroups[] = $group;
+            $workingGroups[] = $tempGroup;
+            unset($groups[$arrayIndex]);
           }
-          unset($groups[$arrayIndex]);
         }
       }
       $arrayIndex += 1;
