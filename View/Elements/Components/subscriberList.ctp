@@ -2,7 +2,10 @@
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title h5" id="modal-title"><?php echo _txt('pl.grouperlite.group.info.members-heading'); ?></h3>
+                <h3 class="modal-title h5" id="modal-title">
+                    <?php echo _txt('pl.grouperlite.group.info.members-heading'); ?>:
+                    <span id="model-title-group-name"></span>
+                </h3>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                     <span class="sr-only">Close</span>
@@ -84,6 +87,7 @@
         $('.members-btn').click(function(ev) {
             var $this = $(this);
             group = $this.data('id');
+            name = $this.data('name');
             modal = $('#subscribers');
             modal.modal('toggle').on('hide.bs.modal', function() {
                 modal.find('#add-user-form').off('submit', onAddUserSubmit);
@@ -91,7 +95,7 @@
 
             modal.find('#add-user-form').on('submit', onAddUserSubmit);
 
-            load = loadModalData(group);
+            load = loadModalData(group, name);
             load();
 
             attachAutoComplete();
@@ -159,7 +163,8 @@
             onRemoveUser(user, group, button, data);
         }
 
-        function loadModalData(id) {
+        function loadModalData(id, name) {
+            $('#model-title-group-name').text(name);
             return function() {
                 modal.addClass('loading');
                 clean();
