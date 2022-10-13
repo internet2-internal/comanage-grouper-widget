@@ -116,7 +116,7 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                             <?php if (strpos($group['WGApp'], '@lists') !== false) : ?>
                                 <td><?php echo _txt('pl.grouperlite.value.email'); ?></td>
                             <?php else : ?>
-                                <td><?php echo _txt('pl.grouperlite.value.' . strtolower($group['WGApp'])) ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
+                                <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
                             <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
