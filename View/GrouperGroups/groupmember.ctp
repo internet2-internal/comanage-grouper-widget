@@ -65,7 +65,9 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                                     'group' => $group['name'],
                                     'idx' => $key
                                 )) : ''; ?>
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn" data-id="<?php echo urlencode($group['name']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <em class="material-icons mt-0" aria-hidden="true">group</em>
+                                <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
+                                    data-id="<?php echo urlencode($group['name']); ?>"
+                                    data-name="<?php echo ($group['friendlyName']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <em class="material-icons mt-0" aria-hidden="true">group</em>
                                 </button>
                             </span>
                         </td>
