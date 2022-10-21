@@ -143,9 +143,10 @@ class GrouperGroup extends GrouperLiteAppModel
       if ($member == 'T') {
         CakeSession::write('Plugin.Grouper.isGrouperVisible', 'T');
         return 'T';
+      } else {
+        CakeSession::write('Plugin.Grouper.isGrouperVisible', 'F');
+        return 'F';
       }
-      CakeSession::write('Plugin.Grouper.isGrouperVisible', 'F');
-      return 'F';
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
