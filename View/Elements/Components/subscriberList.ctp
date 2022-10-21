@@ -175,7 +175,10 @@
                     success: function(data) {
                         createModalContent(data);
                     },
-                    error: function() {
+                    error: function(xhr) {
+                        if (xhr.status === 403) {
+                            $('#model-title-group-name').text(name + ' (no access)');
+                        }
                         modal.addClass('error');
                     },
                     complete: function() {
