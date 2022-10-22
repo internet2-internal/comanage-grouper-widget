@@ -157,9 +157,16 @@ class GrouperGroupsController extends GrouperLiteAppController
 
       $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
     }
+    if(count($subscribers) < 1){
+      $this->response->type('json');
+      $this->response->statusCode(403);
+      //$this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'NO ACCESS')));
+      $this->response->send();
+      $subscribers = '';
+    }
+      $this->set(compact('subscribers'));
+      $this->set('_serialize', 'subscribers');
 
-    $this->set(compact('subscribers'));
-    $this->set('_serialize', 'subscribers');
   }
 
   /**
