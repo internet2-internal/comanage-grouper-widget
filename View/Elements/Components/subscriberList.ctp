@@ -21,7 +21,7 @@
                 <p class="sr-only">Loading...</p>
             </div>
             <div class="modal-body msg">
-                <p>There was an error retrieving the subscribers.</p>
+                <p>You do not have access to view memberships.</p>
             </div>
             <div class="modal-body subs">
 
@@ -165,6 +165,7 @@
 
         function loadModalData(id, name) {
             $('#model-title-group-name').text(name);
+            modal.removeClass('error');
             return function() {
                 modal.addClass('loading');
                 clean();
@@ -175,7 +176,10 @@
                     success: function(data) {
                         createModalContent(data);
                     },
-                    error: function() {
+                    error: function(xhr) {
+                        if (xhr.status === 403) {
+                            $('#model-title-group-name').text(name + ' (no access)');
+                        }
                         modal.addClass('error');
                     },
                     complete: function() {
