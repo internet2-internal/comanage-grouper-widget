@@ -48,7 +48,7 @@ class GrouperGroup extends GrouperLiteAppModel
   private $templateCreationGroup = 'ref:workinggroupadmins';
 
   /** @var string  Group whose members cannot see Grouper button, even if admin */
-  private $grouperVisibleGroup = 'app:comanage:LiteUI:grouperNotVisible';
+  private $grouperVisibleGroup = 'app:comanage:LiteUI:grouperVisible';
 
   private $wgStemsTopLevel = array(
     'ref:incommon-collab',
@@ -132,10 +132,10 @@ class GrouperGroup extends GrouperLiteAppModel
       $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
 
       //now cycle through and see if part of correct group to be able to use template
-      $member = 'T';
+      $member = 'F';
       foreach ($memberOfGroups as $memberOfGroup) {
         if ($memberOfGroup['name'] == $this->grouperVisibleGroup) {
-          $member = 'F';
+          $member = 'T';
           break;
         }
       }
