@@ -24,33 +24,35 @@
                 <p>You do not have access to view memberships.</p>
             </div>
             <div class="modal-body subs">
+                <?php if ($addSubscribers) : ?>
+                    <div class="d-flex mb-4">
+                        <?php echo $this->Form->create(false, array(
+                            'url' => array('controller' => 'grouper_groups', 'action' => 'groupSubscribers'),
+                            'class' => 'add-user-form w-100',
+                            'id' => 'add-user-form',
+                        )); ?>
+                        <label class="sr-only" for="addUser"><?php echo _txt('pl.grouperlite.search.tags.text'); ?></label>
+                        <div class="input-group">
+                            <?php echo $this->Form->input("addUser", array('label' => false, 'class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
+                            <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
 
-                <div class="d-flex mb-4">
-                    <?php echo $this->Form->create(false, array(
-                        'url' => array('controller' => 'grouper_groups', 'action' => 'groupSubscribers'),
-                        'class' => 'add-user-form w-100',
-                        'id' => 'add-user-form',
-                    )); ?>
-                    <label class="sr-only" for="addUser"><?php echo _txt('pl.grouperlite.search.tags.text'); ?></label>
-                    <div class="input-group">
-                        <?php echo $this->Form->input("addUser", array('label' => false, 'class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
-                        <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
-                        <div class="input-group-append">
-                            <button id="addUserbutton" class=" btn btn-grouper btn-primary px-4" type="submit" value="Submit">
-                                <em class="material-icons lg" aria-hidden="true">add</em>
-                                <span class="ml-2"><?php echo _txt('pl.grouperlite.action.add-user'); ?></span>
-                            </button>
+                            <div class="input-group-append">
+                                <button id="addUserbutton" class=" btn btn-grouper btn-primary px-4" type="submit" value="Submit">
+                                    <em class="material-icons lg" aria-hidden="true">add</em>
+                                    <span class="ml-2"><?php echo _txt('pl.grouperlite.action.add-user'); ?></span>
+                                </button>
+                            </div>
+
                         </div>
+                        <?php echo $this->Form->end(); ?>
                     </div>
-                    <?php echo $this->Form->end(); ?>
-                </div>
-                <div>
-                    <p class="alert alert-danger error"></p>
-                </div>
+                    <div>
+                        <p class="alert alert-danger error"></p>
+                    </div>
+                <?php endif; ?>
                 <table class="table table-striped">
                     <tbody id="sub-body"></tbody>
                 </table>
-
             </div>
             <div class="modal-footer d-flex justify-content-end">
                 <button type="button" class="btn btn-grouper btn-link" data-dismiss="modal"><?php echo _txt('pl.grouperlite.action.close'); ?></button>
@@ -208,9 +210,11 @@
                             "class" => "remove-user-form",
                             "id" => "remove-user-form"
                         )); ?>',
+                    <?php if ($addSubscribers) : ?>
                     '<button data-user="' + item.id + '" class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap member-del-btn">',
                     '<?php echo _txt('pl.grouperlite.action.remove-user'); ?>',
                     '</button>',
+                    <?php endif; ?>
                     '<?php echo $this->Form->end(); ?>',
                     '</td>',
                     '</tr>'

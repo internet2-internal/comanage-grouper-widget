@@ -115,5 +115,5 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
     <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
   </div>
 <?php endif; ?>
-<?php echo $this->element('Components/subscriberList'); ?>
+<?php echo $this->element('Components/subscriberList', array('addSubscribers' => true)); ?>
 <!--/nocache-->

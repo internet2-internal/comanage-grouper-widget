@@ -143,5 +143,5 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
     </div>
 <?php endif; ?>
 
-<?php echo $this->element('Components/subscriberList'); ?>
+<?php echo $this->element('Components/subscriberList', array('addSubscribers' => false)); ?>
 <!--/nocache-->
