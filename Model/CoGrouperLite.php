@@ -58,37 +58,37 @@ class CoGrouperLite extends CoDashboardWidgetBackend {
       'rule' => 'alphaNumeric',
       'required' => true
     ),
-    'connUrl' => array(
+    'conn_url' => array(
       'rule' => array('custom', '/^https?:\/\/.*/'),
       'required' => true
     ),
-    'connVer' => array(
+    'conn_ver' => array(
       'rule' => array('minLength', 4),
       'required' => true
     ),
-    'grouperUrl' => array(
+    'grouper_url' => array(
       'rule' => array('custom', '/^https?:\/\/.*/'),
       'required' => true
     ),
-    'connUser' => array(
+    'conn_user' => array(
       'rule' => array('minLength', 1),
       'required' => true
     ),
-    'connPass' => array(
+    'conn_pass' => array(
       'rule' => array('minLength', 1),
       'required' => true
     ),
-    'adHocHeading' => array(
+    'adhoc_heading' => array(
       'rule' => array('minLength', 1),
       'required' => false,
       'default' => 'Ad-hoc groups'
     ),
-    'wgHeading' => array(
+    'wg_heading' => array(
       'rule' => array('minLength', 1),
       'required' => false,
       'default' => 'Working groups'
     ),
-    'defaultCollapse' => array(
+    'default_collapse' => array(
       'rule' => array('minLength', 1),
       'required' => false,
       'default' => 'collapsed'

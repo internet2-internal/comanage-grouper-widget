@@ -33,14 +33,14 @@
     <field name="co_dashboard_widget_id" type="I">
       <constraint>REFERENCES cm_co_dashboard_widgets(id)</constraint>
     </field>
-    <field name="connUrl" type="C" size="256" />
-    <field name="connVer" type="C" size="256" />
-    <field name="grouperUrl" type="C" size="256" />
-    <field name="connUser" type="C" size="64" />
-    <field name="connPass" type="C" size="64" />
-    <field name="adHocHeading" type="C" size="64" />
-    <field name="wgHeading" type="C" size="64" />
-    <field name="defaultCollapse" type="C" size="64" />
+    <field name="conn_url" type="C" size="256" />
+    <field name="conn_ver" type="C" size="256" />
+    <field name="grouper_url" type="C" size="256" />
+    <field name="conn_user" type="C" size="64" />
+    <field name="conn_pass" type="C" size="64" />
+    <field name="adhoc_heading" type="C" size="64" />
+    <field name="wg_heading" type="C" size="64" />
+    <field name="default_collapse" type="C" size="64" />
     <field name="created" type="T" />
     <field name="modified" type="T" />
     
