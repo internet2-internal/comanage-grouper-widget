@@ -19,8 +19,8 @@
         color: var(--primary);
     }
 
-    .material-icons.mt-0 {
-        margin-top: 0;
+    .text-sml {
+        font-size: 0.8rem;
     }
 
     #content .material-icons.lg {
@@ -104,6 +104,10 @@
         fill: var(--primary);
         transition: ease;
         animation-timing-function: ease-in-out !important;
+    }
+
+    #search {
+        background-color: #F6F6F6;
     }
 
     /* fade out half */

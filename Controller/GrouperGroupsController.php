@@ -695,12 +695,16 @@ class GrouperGroupsController extends GrouperLiteAppController
   {
     if ($this->request->is('post')) {
       $name = $this->request->data['GroupName'];
+      $display = $this->request->data['GroupDisplayName'];
 
       try {
         if ($this->GrouperGroup->joinGroup($this->userId, $name)) {
-          $this->Flash->set(_txt('pl.grouperlite.message.flash.join-group-success'), array('key' => 'success'));
+          $this->Flash->set(
+            _txt('pl.grouperlite.message.flash.join-group-success', array(filter_var($display, FILTER_SANITIZE_SPECIAL_CHARS))),
+            array('key' => 'success')
+          );
         } else {
-          $this->Flash->set(_txt('pl.grouperlite.message.flash.join-group-failed'), array('key' => 'error'));
+          $this->Flash->set(_txt('pl.grouperlite.message.flash.join-group-failed', array(filter_var($display, FILTER_SANITIZE_SPECIAL_CHARS))), array('key' => 'error'));
         }
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -722,12 +726,16 @@ class GrouperGroupsController extends GrouperLiteAppController
   {
     if ($this->request->is('post')) {
       $name = $this->request->data['GroupName'];
+      $display = $this->request->data['GroupDisplayName'];
 
       try {
         if ($this->GrouperGroup->leaveGroup($this->userId, $name)) {
-          $this->Flash->set(_txt('pl.grouperlite.message.flash.leave-group-success'), array('key' => 'success'));
+          $this->Flash->set(
+            _txt('pl.grouperlite.message.flash.leave-group-success', array(filter_var($display, FILTER_SANITIZE_SPECIAL_CHARS))),
+            array('key' => 'success')
+          );
         } else {
-          $this->Flash->set(_txt('pl.grouperlite.message.flash.leave-group-failed'), array('key' => 'error'));
+          $this->Flash->set(_txt('pl.grouperlite.message.flash.leave-group-failed', array(filter_var($display, FILTER_SANITIZE_SPECIAL_CHARS))), array('key' => 'error'));
         }
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
