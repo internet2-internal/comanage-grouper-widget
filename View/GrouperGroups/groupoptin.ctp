@@ -59,6 +59,7 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                 'member' => false,
                 'action' => 'joingroup',
                 'group' => $group['name'],
+                'groupDisplay' => $group['friendlyName'],
                 'idx' => $key
               )); ?>
             </td>

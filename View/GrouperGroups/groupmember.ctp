@@ -63,6 +63,7 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
                                     'member' => $group['optOut'],
                                     'action' => 'leavegroup',
                                     'group' => $group['name'],
+                                    'groupDisplay' => $group['friendlyName'],
                                     'idx' => $key
                                 )) : ''; ?>
                                 <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
