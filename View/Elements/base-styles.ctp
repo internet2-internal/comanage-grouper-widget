@@ -15,6 +15,15 @@
         --secondary: var(--darkteal)
     }
 
+    #subscriber-picker .ui-autocomplete {
+        max-height: 75vh;
+        overflow-y: auto;
+        /* prevent horizontal scrollbar */
+        overflow-x: hidden;
+        /* add padding to account for vertical scrollbar */
+        padding-right: 20px;
+    }
+
     .text-grouper {
         color: var(--primary);
     }
