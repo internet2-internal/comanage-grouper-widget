@@ -4,140 +4,112 @@
 <?php echo $this->element('GrouperLite.Components/navigation-groups', array('active' => 'groupmember')); ?>
 <?php echo $this->element('GrouperLite.Components/search', array('active' => 'groupmember')); ?>
 <?php
-$columns = [
-    'name' => 'pl.grouperlite.table.name',
-    'role' => 'pl.grouperlite.table.role',
-    'description' => 'pl.grouperlite.table.description',
-    'action' => 'pl.grouperlite.table.action'
-];
-
-if ($isuserowner !== 'T') {
-    array_splice($columns, 1, 1);
-}
-
-$numColumns = count($columns);
 
 $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
 
+$collapsed = false;
+
 ?>
-<?php if (count($groupmemberships) > 0 || count($wgmemberships) > 0) : ?>
-    <div class="grouper-table">
-        <?php print $this->element("pagination", array(
-            'goto' => false,
-            'limit' => false,
-            'numbers' => false,
-            'counter' => true,
-            'class' => 'counter'
-        )); ?>
-        <table class="table w-100 mb-0">
-            <thead>
-                <tr>
-                    <?php foreach ($columns as $key => $label) : ?>
-                        <th class="group <?php echo $key === 'action' ? $key . ' text-center' : $key; ?>"><?php echo _txt($label); ?></th>
-                    <?php endforeach; ?>
-                </tr>
-            </thead>
-            <tbody>
-                <tr class="table-secondary">
-                    <td colspan="<?php echo $numColumns; ?>">
-                        <button type="button" class="btn btn-link btn-text collapse-btn <?php echo $collapsed ? 'collapsed' : ''; ?> fw-bold m-0" data-toggle="collapse" data-target=".collapse-adhoc-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
-                            <?php echo $config['adHocHeading'] ?? 'Ad-hoc groups'; ?>
-                            <em class="material-icons mt-0" aria-hidden="true"><?php echo $collapsed ? 'arrow_right' : 'arrow_drop_down' ?></em>
-                        </button>
-                    </td>
-                </tr>
-                <?php foreach ($groupmemberships as $key => $group) : ?>
-                    <tr class="<?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-adhoc-group-parent">
-                        <td class="pl-3">
-                            <span class="grpr-popover-toggle" data-container="body" data-toggle="popover" data-placement="top" data-content="<?php echo $group['name']; ?>">
-                                <?php echo $group['friendlyName'] ?? "No Name"; ?>
-                            </span>
-                        </td>
-                        <?php if ($isuserowner === 'T') { ?>
-                            <td>&mdash;</td>
-                        <?php } ?>
-                        <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
-                        <td>
-                            <span class="d-flex flex-row justify-content-center align-items-center">
-                                <?php echo $group['optOut'] ? $this->element('GrouperLite.Components/optAction', array(
-                                    'member' => $group['optOut'],
-                                    'action' => 'leavegroup',
-                                    'group' => $group['name'],
-                                    'groupDisplay' => $group['friendlyName'],
-                                    'idx' => $key
-                                )) : ''; ?>
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
-                                    data-id="<?php echo urlencode($group['name']); ?>"
-                                    data-name="<?php echo ($group['friendlyName']); ?>"><?php echo _txt('pl.grouperlite.action.members'); ?> <em class="material-icons mt-0" aria-hidden="true">group</em>
-                                </button>
-                            </span>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-            <tbody>
-                <tr class="table-secondary">
-                    <td colspan="<?php echo $numColumns; ?>">
-                        <button type="button" class="btn btn-link btn-text <?php echo $collapsed ? 'collapsed' : ''; ?>  collapse-btn fw-bold m-0 work-group-heading-btn" data-toggle="collapse" data-target=".collapse-wg-working-group-parent" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
-                            <?php echo $config['wgHeading'] ?? 'Working groups'; ?>
-                            <em class="material-icons mt-0" aria-hidden="true"><?php echo $collapsed ? 'arrow_right' : 'arrow_drop_down' ?></em>
-                        </button>
-                    </td>
-                </tr>
-                <?php if (!count($wgmemberships)) : ?>
-                    <tr class="table-light <?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group-parent">
-                        <td colspan="<?php echo $numColumns; ?>" class="text-center">None</td>
-                    </tr>
-                <?php endif; ?>
-                <?php foreach ($wgmemberships as $wggroup) : ?>
-                    <tr class="table-light <?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group-parent">
-                        <td colspan="<?php echo $numColumns - 2; ?>">
-                            <button type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0 <?php echo $collapsed ? 'collapsed' : ''; ?>" data-toggle="collapse" data-target=".collapse-wg-<?php echo $wggroup['WGName']; ?>" role="button" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>">
-                                <?php $name = $wggroup['workingGroupId']; ?>
-                                <span class="grpr-popover-toggle" data-container="body" data-toggle="popover" data-placement="top" data-content="<?php echo substr($name, 0, strrpos($name, ':')); ?>" data-trigger="click">
-                                    <?php echo $wggroup['WGShowName'] ?? "No Name"; ?>
-                                    <em class="material-icons mt-0" aria-hidden="true"><?php echo $collapsed ? 'arrow_right' : 'arrow_drop_down' ?></em>
-                                </span>
-                            </button>
-                        </td>
-                        <td colspan="2">
-                            <?php echo $wggroup['workingDesc'] ?? " "; ?>
-                        </td>
-                    </tr>
-                    <?php foreach ($wggroup['Groups'] as $key => $group) : ?>
-                        <tr class="<?php echo $collapsed ? 'collapse' : 'show'; ?> collapse-wg-working-group collapse-wg-<?php echo $wggroup['WGName']; ?>" id="collapse-wg-<?php echo $wggroup['WGName'] . '-' . $key; ?>">
-                            <td class="pl-3">
-                                <span class="grpr-popover-toggle" data-container="body" data-toggle="popover" data-placement="top" data-content="<?php echo $group['name']; ?>">
-                                    <?php echo $group['WGApp'] ?? "No Name"; ?>
-                                </span>
-                            </td>
-                            <?php if ($isuserowner === 'T') : ?>
-                                <td><?php echo $group['WGRole'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
-                            <?php endif; ?>
-                            <?php if (strpos($group['WGApp'], '@lists') !== false) : ?>
-                                <td><?php echo _txt('pl.grouperlite.value.email'); ?></td>
-                            <?php else : ?>
-                                <td><?php echo $group['description'] ?? _txt('pl.grouperlite.value.descr.zerostate'); ?></td>
-                            <?php endif; ?>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-        <?php print $this->element("pagination", array(
-            'goto' => false,
-            'limit' => true,
-            'numbers' => true,
-            'counter' => false
-        )); ?>
+
+
+<script type="module">
+    <?php if(Configure::read('debug') > 0): ?>
+    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js?time=<?php print time()?>';
+    <?php else: ?>
+    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js';
+    <?php endif; ?>
+
+    const app = Vue.createApp({
+        data() {
+            return {
+                groups: <?php echo json_encode(array(
+                    'adhoc' => $groupmemberships,
+                    'working' => $wgmemberships
+                )) ?>,
+                columns: [
+                    {value: 'name', label: "<?php print _txt('pl.grouperlite.table.name'); ?>"},
+                    {value: 'role', label: "<?php print _txt('pl.grouperlite.table.role'); ?>"},
+                    {value: 'description', label: "<?php print _txt('pl.grouperlite.table.description'); ?>"},
+                    {value: 'action', label: "<?php print _txt('pl.grouperlite.table.action'); ?>"},
+                ],
+                config: {
+                    adhocHeading: "<?php echo $config['adHocHeading'] ? $config['adHocHeading'] : 'Ad-hoc groups' ; ?>",
+                    collapsed: <?php print $collapsed ? 'true' : 'false'; ?>
+                },
+                owner: <?php echo $isuserowner === 'T' ? 'true' : 'false'; ?>,
+                url: "<?php echo $this->Html->url([
+                    'controller' => 'grouper_groups', 'action' => 'leavegroup'
+                ]) ?>",
+                txt: {
+                    groups: "<?php echo _txt('pl.grouperlite.dashboard.heading.groups'); ?>",
+                    leave: "<?php echo _txt('pl.grouperlite.action.leave') ?>",
+                    descrZeroState: "<?php echo _txt('pl.grouperlite.value.descr.zerostate') ?>",
+                    members: "<?php echo _txt('pl.grouperlite.action.members') ?>",
+                    email: "<?php echo _txt('pl.grouperlite.value.email') ?>"
+                }
+            }
+        },
+        mounted() {
+            if (!this.owner) {
+                this.columns = this.columns.filter(c => c.value !== 'role');
+            }
+        },
+        components: {
+            GrouperGroupsView
+        }
+    }).mount('#grouper-lite-widget');
+</script>
+
+<div class="grouper-table">
+    <?php print $this->element("pagination", array(
+        'goto' => false,
+        'limit' => false,
+        'numbers' => false,
+        'counter' => true,
+        'class' => 'counter'
+    )); ?>
+    <div id="grouper-lite-widget">
+        <grouper-groups-view
+            :groups="groups"
+            :columns="columns"
+            :config="config"
+            :owner="owner"
+            action="leavegroup"
+            :url="url"
+            :txt="txt"
+        >
+        <template v-slot:actionform="actionform">
+            <?php echo $this->Form->create(false, array(
+                'url' => array('controller' => 'grouper_groups', 'action' => 'leavegroup'),
+                'class' => 'd-flex justify-content-center',
+                'id' => 'join-group'
+            )); ?>
+            <input type="hidden" name="data[GroupName]" :value="actionform.groupname" />
+            <input type="hidden" name="data[GroupDisplayName]" :value="actionform.groupdisplayname" />
+            <button
+                class="btn btn-sm btn-block text-nowrap m-1 btn-danger" type="submit">
+                {{ txt.leave }}
+                &nbsp;
+                <em class="material-icons mt-0" aria-hidden="true">{{ 'person_off' }}</em>
+            </button>
+            <?php echo $this->Form->end(null); ?>
+        </template>
+    </grouper-groups-view>
+</div>
+        
+    <?php print $this->element("pagination", array(
+        'goto' => false,
+        'limit' => true,
+        'numbers' => true,
+        'counter' => false
+    )); ?>
     </div>
-    <script>
-        $('.grpr-popover-toggle').popover({
-            placement: 'top',
-            trigger: 'hover'
-        });
-    </script>
-<?php endif; ?>
+<script>
+    $('.grpr-popover-toggle').popover({
+        placement: 'top',
+        trigger: 'hover'
+    });
+</script>
 <?php if (count($groupmemberships) < 1 && count($wgmemberships) < 1) : ?>
     <div class="alert alert-info">
         <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
@@ -145,4 +117,5 @@ $collapsed = $config['defaultCollapse'] === 'collapsed' ? true : false;
 <?php endif; ?>
 
 <?php echo $this->element('Components/subscriberList', array('addSubscribers' => false)); ?>
+
 <!--/nocache-->

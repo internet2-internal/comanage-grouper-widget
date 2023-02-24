@@ -1,4 +1,7 @@
+
+
 <?php
+
 echo $this->Html->meta(
     array('http-equiv' => 'Cache-Control', 'content' => 'no-cache, no-store, must-revalidate'),
     null,
@@ -14,17 +17,22 @@ echo $this->Html->meta(
     null,
     array('inline' => false)
 );
-?>
-<?php
+
 print $this->element('GrouperLite.base-styles');
 print $this->Html->css('GrouperLite.co-grouper-plugin') . "\n    ";
-?>
-<!-- Load JavaScript -->
-<?php /* only JQuery here - other scripts at bottom */
-print $this->Html->script('GrouperLite.typeahead.bundle.js') . "\n    ";
+print $this->Html->script('vue/vue-3.2.31.global.prod.js');
 
+?>
+
+
+<?php
 $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => 'grouper_groups', 'action' => 'groupmember'), array('prepend' => true));
 ?>
+
+
+
+<!-- Load JavaScript -->
+
 
 <div id="grouper-plugin" class="grouper pt-2">
     <div class="d-flex align-items-center mb-4">
@@ -32,6 +40,7 @@ $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => '
         <h1 class="h2"><?php echo $title; ?></h1>
         <!--<div class="ml-auto"><a href="#">Why Grouper?</a></div>-->
     </div>
+    
     <?php echo $this->fetch('content'); ?>
 </div>
 
