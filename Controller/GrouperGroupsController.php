@@ -65,6 +65,8 @@ class GrouperGroupsController extends GrouperLiteAppController
   {
     parent::beforeFilter();
 
+    $this->Security->unlockedActions = array('removeSubscriber', 'addSubscriber');
+
     //Need to find which plugin instance choosing, if more than one from cm_co_grouper_lites
     // table being used in COmanage.
     $grouperConnData = $this->Session->read('Plugin.Grouper.Api');
@@ -766,16 +768,16 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     //TODO - This is needed for my dev enviro since I do not log in via I2 IdP
     // BEGIN ===============================================
-//    if ($this->Session->check('Auth.User.username')) {
-//      $this->userId = $this->Session->read('Auth.User.username');
-//    }
+    if ($this->Session->check('Auth.User.username')) {
+      $this->userId = $this->Session->read('Auth.User.username');
+    }
     // END ===============================================
 
     //TODO - Need to make the following code configurable in getting the user ID. In this case the code is
     // specific to the needs of I2.
     // BEGIN ===============================================
 
-    $uid=$this->Session->read('Auth.User.co_person_id');
+    /*$uid=$this->Session->read('Auth.User.co_person_id');
     $username=$this->Session->read('Auth.User.username');
     error_log("HUBING ================ " . $username);
 
@@ -815,6 +817,7 @@ class GrouperGroupsController extends GrouperLiteAppController
       $this->Session->write('Plugin.Grouper.UserId', $this->userId);
     }
     // END ===============================================
+    */
 
     // Determine what operations this user can perform
     // Construct the permission set for this user, which will also be passed to the view.

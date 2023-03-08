@@ -159,5 +159,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.attributes.zero-state' => 'No Attributes Associated to this Group.',
   'pl.grouperlite.groups.zero-state' => 'No groups found.',
   'pl.grouperlite.working-groups.zero-state' => 'None.',
-  'pl.grouperlite.email-lists.zero-state' => 'No email lists found.'
+  'pl.grouperlite.email-lists.zero-state' => 'No email lists found.',
+  'pl.grouperlite.members.noaccess' => 'You do not have access to view memberships.',
+  'pl.grouperlite.members.empty' => 'This group has no members.'
 );

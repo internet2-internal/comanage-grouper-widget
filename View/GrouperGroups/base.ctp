@@ -1,5 +1,3 @@
-
-
 <?php
 
 echo $this->Html->meta(
@@ -23,7 +21,7 @@ print $this->Html->css('GrouperLite.co-grouper-plugin') . "\n    ";
 print $this->Html->script('vue/vue-3.2.31.global.prod.js');
 
 ?>
-
+<?php echo $this->element('GrouperLite.Components/plugins'); ?>
 
 <?php
 $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => 'grouper_groups', 'action' => 'groupmember'), array('prepend' => true));

@@ -1,5 +1,6 @@
 import Collapse from './collapse.js';
 import Popover from './popover.js';
+import Members from './members.js';
 
 export default {
     props: {
@@ -12,10 +13,12 @@ export default {
       },
       url: String,
       owner: Boolean,
-      txt: Object,
+      grouper: String,
     },
+    inject: ['txt'],
     components: {
-        Collapse
+        Collapse,
+        Members
     },
     computed: {
         numColumns() {
@@ -23,12 +26,24 @@ export default {
         },
         collapsed() {
             return this.config.collapsed;
+        },
+        role() {
+            return this.columns.some(c => c.value === 'role');
+        },
+        status() {
+            return this.columns.some(c => c.value === 'status');
         }
     },
     directives: {
       Popover
     },
+    methods: {
+        showSubscribers(group) {
+            this.$refs.members.show(group);
+        }
+    },
     template: /*html*/`
+      <members ref="members" :add="config.add"></members>
       <table class="table w-100 mb-0">
             <thead>
                 <tr>
@@ -58,23 +73,36 @@ export default {
                         </td>
                         <td v-if="owner">&mdash;</td>
                         <td>{{ group.description || txt.descrZeroState }}</td>
+                        <td v-if="status">{{ group.enabled && group.enabled === 'T' ? 'Enabled' : 'Disabled' }}</td>
                         <td>
                             <span class="d-flex flex-row justify-content-center align-items-center">
-                                <template v-if="group.optOut">
-                                <slot name="actionform" :groupname="group.name" :groupdisplayname="group.friendlyName"></slot>
+                                <template v-if="group.optOut || config.optAction">
+                                    <slot name="actionform"
+                                        :groupname="group.name"
+                                        :groupdisplayname="group.friendlyName"
+                                        :txt="txt"
+                                        :actionlabel="config.optAction === 'leavegroup' ? txt.leave : txt.join"
+                                        :actionicon="config.optAction === 'leavegroup' ? 'person_off' : 'person'"
+                                        :actiontype="config.optAction === 'leavegroup' ? 'btn-danger' : 'btn-success'"></slot>
                                 </template>
-                                    
-                                <button class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
+                                <button 
+                                    v-if="config.members"
+                                    class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
+                                    @click="showSubscribers(group)"
                                     :data-id="encodeURIComponent(group.name)"
                                     :data-name="group.friendlyName">{{ txt.members }}<em class="material-icons mt-0" aria-hidden="true">group</em>
                                 </button>
+                                <a v-if="grouper && owner" :href="grouper + group.uuid" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
+                                    {{ txt.grouper }} &nbsp;
+                                    <em class="material-icons mt-0" aria-hidden="true">link</em>
+                                </a>
                             </span>
                         </td>
                     </tr>
                 </template>
             </collapse>
             </tbody>
-            <tbody>
+            <tbody v-if="groups?.working?.length">
             <collapse :default="config.collapsed" v-slot="{toggle, show}">
                 <tr class="table-secondary">
                     <td :colspan="numColumns">
@@ -88,10 +116,10 @@ export default {
                         </button>
                     </td>
                 </tr>
-                <tr v-if="!groups.working.length" :class="collapsed ? 'collapse' : 'show'" class="table-light collapse-wg-working-group-parent">
+                <tr v-if="!groups?.working?.length" :class="collapsed ? 'collapse' : 'show'" class="table-light collapse-wg-working-group-parent">
                     <td :colspan="numColumns" class="text-center">None</td>
                 </tr>
-                <template v-for="wggroup in groups.working" v-if="show">
+                <template v-for="wggroup in groups?.working" v-if="show">
                     <collapse :default="config.collapsed" v-slot="{toggle, show}">
                         <tr class="table-light collapse-wg-working-group-parent">
                             <td :colspan="numColumns - 2">

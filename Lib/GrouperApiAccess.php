@@ -403,7 +403,7 @@ class GrouperApiAccess
   {
     $groupType = $queryData['groupType'];
     $userId = $queryData['userId'];
-
+    
     if ($groupType == 'optins' || $groupType == 'optouts') {
       $subjectId = "GrouperAll";
     } elseif ($groupType == 'admin' || $groupType == 'update' || $groupType == 'stemAdmin') {

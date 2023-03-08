@@ -1,0 +1,186 @@
+/**
+ * COmanage Registry GrouperLite Members Widget Component JavaScript - Dialog Box
+ *
+ * Portions licensed to the University Corporation for Advanced Internet
+ * Development, Inc. ("UCAID") under one or more contributor license agreements.
+ * See the NOTICE file distributed with this work for additional information
+ * regarding copyright ownership.
+ *
+ * UCAID licenses this file to you under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with the
+ * License. You may obtain a copy of the License at:
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @link          https://www.internet2.edu/comanage COmanage Project
+ * @package       registry
+ * @since         COmanage Registry v4.1.1
+ * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+ */
+
+import Autocomplete from './autocomplete.js';
+
+export default {
+    props: {
+        add: Boolean,
+        default: false
+    },
+    inject: ['txt', 'api'],
+    components: {
+        Autocomplete
+    },
+    data () {
+        return {
+            group: null,
+            loading: false,
+            search: '',
+            subscribers: [],
+            disabled: [],
+            error: null,
+        };
+    },
+    methods: {
+        show(group) {
+            this.group = group;
+            jQuery(this.$el).modal('show');
+            this.loadGroupSubscribers(group);
+        },
+        async loadGroupSubscribers({ name }) {
+            this.loading = true;
+            const resp = await fetch(`${this.api.group}?groupname=${encodeURIComponent(name)}`, {
+                headers: {
+                    "Accept": "application/json",
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                method: "GET"
+            });
+            if (resp.ok) {
+                this.subscribers = await resp.json();
+                
+            } else {
+                this.error = resp;
+            }
+            this.loading = false;
+
+        },
+        async removeSubscriber({name}, {id}) {
+            this.loading = true;
+            const resp = await fetch(`${this.api.remove}?group=${encodeURIComponent(name)}&userId=${id}`, {
+                method: "DELETE",
+                headers: {
+                    "Accept": "application/json",
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                }
+            });
+            if (resp.ok) {
+                this.subscribers = [];
+                this.loadGroupSubscribers(this.group);
+            } else {
+                this.disabled = [ ...this.disabled, id ];
+            }
+
+            this.loading = false;
+        },
+        async addSubscriber(id) {
+            this.loading = true;
+            const { name } = this.group;
+            const resp = await fetch(`${this.api.add}?group=${encodeURIComponent(name)}&userId=${id}`, {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                }
+            });
+            if (resp.ok) {
+                this.loadGroupSubscribers(this.group);
+            }
+
+            this.loading = false;
+        }
+    },
+    beforeMount() {
+      jQuery(this.$el).modal();
+    },
+    template: /*html*/`
+      <div 
+        className="modal modal-members modal-primary" 
+        id="cm-grouperlite-modal"
+        tabIndex="-1" 
+        role="dialog" 
+        aria-labelledby="cm-grouperlite-modal-title" 
+        aria-hidden="true">
+        <div className="modal-dialog modal-dialog-centered" role="document">
+          <div className="modal-content" v-if="group">
+            <div className="modal-header">
+              <h5 className="modal-title" id="cm-grouperlite-modal-title">
+                  {{ this.txt.members }}: {{ group.friendlyName }}
+              </h5>
+              <button type="button" className="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div className="modal-body">
+                <div v-if="loading">
+                    <svg id="grouper-loader" class="fade-out-half" role="status" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">
+                        <circle r="20%" cx="15%" cy="50%" color="#000" />
+                        <circle r="20%" cx="50%" cy="50%" color="#000" />
+                        <circle r="20%" cx="85%" cy="50%" color="#000" />
+                    </svg>
+                    <p class="sr-only">Loading...</p>
+                </div>
+                <div v-else>
+                    <div v-if="error">
+                        <span v-if="error.status === 403">{{ txt.noaccess }}</span>
+                        <span v-else>{{ txt.empty }}</span>
+                    </div>
+                    <div v-else>
+                        <div v-if="add">
+                            <div class="d-flex mb-4">
+                                <form id="add-user-form" class="add-user-form w-100">
+                                    <label class="sr-only" for="addUser">{{ txt.search }}</label>
+                                    <autocomplete :group="encodeURIComponent(this.group.name)" @add="(id) => addSubscriber(id)" />
+                                </form>
+                            </div>
+                            <div v-if="error">
+                                <p class="alert alert-danger error">{{ error }}</p>
+                            </div>
+                        </div>
+                        <table v-if="subscribers.length > 0" class="table table-striped">
+                            <tbody id="sub-body">
+                                <tr v-for="subscriber in subscribers">
+                                    <td>
+                                        {{ subscriber.name }}
+                                    </td>
+                                    <td>
+                                        {{ subscriber.id }}
+                                    </td>
+                                    <td>
+                                        <button :disabled="disabled.indexOf(subscriber.id) > -1" @click="removeSubscriber(group, subscriber)" class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap member-del-btn">
+                                            {{ txt.remove }}
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <span v-else>
+                            {{ txt.empty }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div className="modal-footer">
+              <button type="button" className="btn btn-grouper btn-link" data-dismiss="modal">
+                {{ this.txt.close }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      `
+  }
