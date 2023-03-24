@@ -552,8 +552,13 @@ class GrouperGroupsController extends GrouperLiteAppController
       'limit' => ($this->passedArgs['limit'] ?? $this->paginate['limit']),
     ];
 
-    if (isset($this->request->data['search'])) {
-      $searchCriteria = urldecode($this->request->data['search']);
+    if (isset($this->request->data['search']) || isset($this->request->query['search'])) {
+      if(isset($this->request->data['search'])){
+        $searchCriteria = urldecode($this->request->data['search']);
+      } else {
+        $searchCriteria = urldecode($this->request->query['search']);
+      }
+
       $this->set('searchcriteria', $searchCriteria);
 
       try {
@@ -777,6 +782,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     // specific to the needs of I2.
     // BEGIN ===============================================
 
+<<<<<<< Updated upstream
     /*$uid=$this->Session->read('Auth.User.co_person_id');
     $username=$this->Session->read('Auth.User.username');
     error_log("HUBING ================ " . $username);
@@ -818,6 +824,48 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
     // END ===============================================
     */
+=======
+//    $uid=$this->Session->read('Auth.User.co_person_id');
+//    $username=$this->Session->read('Auth.User.username');
+//    error_log("HUBING ================ " . $username);
+//
+//    switch ($username) {
+//      case "chubing@internet2.edu":
+//        error_log("username is " . $username);
+//        $uid=32;
+//        break;
+//      case "pcaskey@internet2.edu":
+//        error_log("username is " . $username);
+//        $uid=28;
+//        break;
+//      case "ij@internet2.edu":
+//        error_log("username is " . $username);
+//        $uid=6842;
+//        break;
+//      case "aaschenbrener@internet2.edu":
+//        error_log("username is " . $username);
+//        $uid=13643;
+//        // 12430 in dev
+//        break;
+//      case "sho@internet2.edu":
+//        error_log("username is " . $username);
+//        $uid=6103;
+//        break;
+//      case "wkaufman@internet2.edu":
+//        error_log("username is " . $username);
+//        $uid=6830;
+//        break;
+//    }
+//    error_log("UID IS  ================ " . $uid);
+//
+//    if ($this->Session->check('Plugin.Grouper.UserId')) {
+//      $this->userId = $this->Session->read('Plugin.Grouper.UserId');
+//    } else {
+//      $this->userId = $this->getUserId($uid);
+//      $this->Session->write('Plugin.Grouper.UserId', $this->userId);
+//    }
+    // END ===============================================
+>>>>>>> Stashed changes
 
     // Determine what operations this user can perform
     // Construct the permission set for this user, which will also be passed to the view.
