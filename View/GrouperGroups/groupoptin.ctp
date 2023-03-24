@@ -14,7 +14,6 @@
         array('value' => 'description', 'label' => _txt('pl.grouperlite.table.description')),
         array('value' => 'action', 'label' => _txt('pl.grouperlite.table.action')),
     )),
-    'collapsed' => $config['defaultCollapse'] === 'collapsed' ? true : false,
     'optAction' => "joingroup",
     'actionUrl' => $this->Html->url([
         'controller' => 'grouper_groups', 'action' => 'joingroup'

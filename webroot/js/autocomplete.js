@@ -8,21 +8,7 @@ export default {
     data() {
         return {
             search: '',
-            test: [{
-                "value": "8",
-                "label": "Susan S. Singularity",
-                "email": "ssingularity@another.org 1",
-                "emailLabel": "Email (official): ",
-                "identifier": "ssingularity@another.org",
-                "identifierLabel": ""
-            }, {
-                "value": "4",
-                "label": "Susan S. Susanity",
-                "email": "ssusanity@newbie.org 1",
-                "emailLabel": "Email (official): ",
-                "identifier": "ssingularity@another.org",
-                "identifierLabel": ""
-            }]
+            val: ''
         };
     },
     methods: {
@@ -34,12 +20,15 @@ export default {
         const input = $(this.$el).find('#add-user-input');
         input.autocomplete({
             source: `${this.api.find}?co=${this.api.co}&mode=${this.api.mode}`,
-            // source: [].concat(this.test, this.test, this.test),
-            minLength: 3,
-            maxShowItems: 5,
+            minLength: 1,
+            maxShowItems: 10,
+            focus: function( event, ui ) {
+                this.search = ui.item.label;
+                return false;
+            },
             select: (event, ui) => {
-                console.log(ui);
-                $("#add-user-input").val(ui.item.value);
+                this.val = ui.item.identifier;
+                this.search = ui.item.label;
                 $("#addUserbutton").prop('disabled', false).focus();
                 return false;
             },
@@ -47,9 +36,10 @@ export default {
     },
     template: /*html*/`
         <div class="input-group">
-            <input id="add-user-input" type="text"  name="addUser" class="form-control" v-model="search" />
+            <input id="add-user-value" type="hidden"  name="addUser" class="form-control" v-model="val" />
+            <input id="add-user-input" type="text"  name="display" class="form-control" v-model="search" />
             <div class="input-group-append">
-                <button id="addUserbutton" class=" btn btn-grouper btn-primary px-4" type="button" @click="addUser(search)">
+                <button id="addUserbutton" class=" btn btn-grouper btn-primary px-4" type="button" @click="addUser(val)">
                     <em class="material-icons lg" aria-hidden="true">add</em>
                     <span class="ml-2">{{ txt.addUser }}</span>
                 </button>

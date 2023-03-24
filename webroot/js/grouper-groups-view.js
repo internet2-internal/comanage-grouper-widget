@@ -40,6 +40,13 @@ export default {
     methods: {
         showSubscribers(group) {
             this.$refs.members.show(group);
+        },
+        showOptAction(group) {
+            if (this.config.optAction === 'leavegroup'){
+                return group.optOut;
+            } else {
+                return this.config.hasOwnProperty('optAction') && this.config.optAction !== 'none';
+            }
         }
     },
     template: /*html*/`
@@ -76,7 +83,7 @@ export default {
                         <td v-if="status">{{ group.enabled && group.enabled === 'T' ? 'Enabled' : 'Disabled' }}</td>
                         <td>
                             <span class="d-flex flex-row justify-content-center align-items-center">
-                                <template v-if="group.optOut || config.optAction">
+                                <template v-if="showOptAction(group)">
                                     <slot name="actionform"
                                         :groupname="group.name"
                                         :groupdisplayname="group.friendlyName"

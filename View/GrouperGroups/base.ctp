@@ -21,16 +21,12 @@ print $this->Html->css('GrouperLite.co-grouper-plugin') . "\n    ";
 print $this->Html->script('vue/vue-3.2.31.global.prod.js');
 
 ?>
-<?php echo $this->element('GrouperLite.Components/plugins'); ?>
 
 <?php
 $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => 'grouper_groups', 'action' => 'groupmember'), array('prepend' => true));
 ?>
 
-
-
 <!-- Load JavaScript -->
-
 
 <div id="grouper-plugin" class="grouper pt-2">
     <div class="d-flex align-items-center mb-4">
@@ -41,19 +37,3 @@ $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => '
     
     <?php echo $this->fetch('content'); ?>
 </div>
-
-<script>
-    $('.grouper-table .collapse-btn').on('click', function(ev) {
-        var btn = $(ev.currentTarget);
-        if (btn.hasClass('collapsed')) {
-            btn.find('em.material-icons').text('arrow_drop_down');
-        } else {
-            btn.find('em.material-icons').text('arrow_right');
-        }
-    });
-
-    $('.collapse-wg-working-group-parent').on('hide.bs.collapse', function(ev) {
-        $(this).siblings('.collapse-wg-working-group').collapse('hide');
-        $(this).parent().find('.collapse-btn .material-icons').text('arrow_right');
-    });
-</script>

@@ -24,11 +24,7 @@ if ($isuserowner !== 'T') {
     )),
     'treatAsOwner' => $isuserowner === 'T' ? 'true' : 'false',
     'columns' => json_encode($columns),
-    'collapsed' => $config['defaultCollapse'] === 'collapsed' ? true : false,
-    'optAction' => "leavegroup",
-    'actionUrl' => $this->Html->url([
-        'controller' => 'grouper_groups', 'action' => 'leavegroup'
-    ]),
+    'addSubscribers' => true,
     'members' => true
 )); ?>
 

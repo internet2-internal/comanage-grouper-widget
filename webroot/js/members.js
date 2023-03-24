@@ -45,6 +45,14 @@ export default {
             error: null,
         };
     },
+    computed: {
+        canAdd() {
+            if (!this.error) { return this.add; }
+            if (this.error) {
+                return this.error.status !== 403;
+            }
+        }
+    },
     methods: {
         show(group) {
             this.group = group;
@@ -53,6 +61,7 @@ export default {
         },
         async loadGroupSubscribers({ name }) {
             this.loading = true;
+            this.error = null;
             const resp = await fetch(`${this.api.group}?groupname=${encodeURIComponent(name)}`, {
                 headers: {
                     "Accept": "application/json",
@@ -62,7 +71,6 @@ export default {
             });
             if (resp.ok) {
                 this.subscribers = await resp.json();
-                
             } else {
                 this.error = resp;
             }
@@ -90,12 +98,16 @@ export default {
         async addSubscriber(id) {
             this.loading = true;
             const { name } = this.group;
-            const resp = await fetch(`${this.api.add}?group=${encodeURIComponent(name)}&userId=${id}`, {
+            const formData = new FormData();
+            formData.append("userId", id);
+            formData.append("group", name);
+            const resp = await fetch(`${this.api.add}?group=${name}&userId=${id}`, {
                 method: "POST",
                 headers: {
                     "Accept": "application/json",
                     // 'Content-Type': 'application/x-www-form-urlencoded',
-                }
+                },
+                body: formData
             });
             if (resp.ok) {
                 this.loadGroupSubscribers(this.group);
@@ -135,22 +147,19 @@ export default {
                     <p class="sr-only">Loading...</p>
                 </div>
                 <div v-else>
+                    <div v-if="canAdd">
+                        <div class="d-flex mb-4">
+                            <form id="add-user-form" class="add-user-form w-100">
+                                <label class="sr-only" for="addUser">{{ txt.search }}</label>
+                                <autocomplete :group="encodeURIComponent(this.group.name)" @add="(id) => addSubscriber(id)" />
+                            </form>
+                        </div>
+                    </div>
                     <div v-if="error">
                         <span v-if="error.status === 403">{{ txt.noaccess }}</span>
                         <span v-else>{{ txt.empty }}</span>
                     </div>
                     <div v-else>
-                        <div v-if="add">
-                            <div class="d-flex mb-4">
-                                <form id="add-user-form" class="add-user-form w-100">
-                                    <label class="sr-only" for="addUser">{{ txt.search }}</label>
-                                    <autocomplete :group="encodeURIComponent(this.group.name)" @add="(id) => addSubscriber(id)" />
-                                </form>
-                            </div>
-                            <div v-if="error">
-                                <p class="alert alert-danger error">{{ error }}</p>
-                            </div>
-                        </div>
                         <table v-if="subscribers.length > 0" class="table table-striped">
                             <tbody id="sub-body">
                                 <tr v-for="subscriber in subscribers">

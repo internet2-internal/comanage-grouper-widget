@@ -13,13 +13,13 @@
                 config: {
                     adhocHeading: "<?php echo $config['adHocHeading'] ? $config['adHocHeading'] : 'Ad-hoc groups' ; ?>",
                     wgHeading: "<?php echo $config['wgHeading'] ? $config['wgHeading'] : 'Working groups' ; ?>",
-                    collapsed: <?php print $collapsed ? 'true' : 'false'; ?>,
-                    optAction: "<?php echo $optAction; ?>",
-                    members: <?php echo $members ? 'true' : 'false' ?>,
-                    add: <?php echo $addSubscribers ? 'true' : 'false' ?>
+                    collapsed: <?php echo $config['defaultCollapse'] == 'collapsed' ? 'true' : 'false'; ?>,
+                    optAction: "<?php echo isset($optAction) ? $optAction : 'none'; ?>",
+                    members: <?php echo isset($members) && $members ? 'true' : 'false' ?>,
+                    add: <?php echo isset($addSubscribers) && $addSubscribers ? 'true' : 'false' ?>
                 },
                 owner: <?php echo $treatAsOwner ? 'true' : 'false'; ?>,
-                url: "<?php echo $actionUrl; ?>",
+                url: "<?php echo isset($actionUrl) ? $actionUrl : 'null'; ?>",
             }
         },
         provide: {
@@ -91,7 +91,7 @@
             >
             <template v-slot:actionform="actionform">
                 <?php echo $this->Form->create(false, array(
-                    'url' => array('controller' => 'grouper_groups', 'action' => $optAction),
+                    'url' => array('controller' => 'grouper_groups', 'action' => isset($optAction) ? $optAction : ''),
                     'class' => 'd-flex justify-content-center',
                     'id' => 'group-action'
                 )); ?>
