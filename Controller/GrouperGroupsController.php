@@ -407,8 +407,13 @@ class GrouperGroupsController extends GrouperLiteAppController
       'limit' => ($this->passedArgs['limit'] ?? $this->paginate['limit']),
     ];
 
-    if (isset($this->request->data['search'])) {
-      $searchCriteria = urldecode($this->request->data['search']);
+    if (isset($this->request->data['search']) || isset($this->request->query['search'])) {
+      if(isset($this->request->data['search'])){
+        $searchCriteria = urldecode($this->request->data['search']);
+      } else {
+        $searchCriteria = urldecode($this->request->query['search']);
+      }
+
       $this->set('searchcriteria', $searchCriteria);
 
       try {
@@ -477,8 +482,13 @@ class GrouperGroupsController extends GrouperLiteAppController
       'limit' => ($this->passedArgs['limit'] ?? $this->paginate['limit']),
     ];
 
-    if (isset($this->request->data['search'])) {
-      $searchCriteria = urldecode($this->request->data['search']);
+    if (isset($this->request->data['search']) || isset($this->request->query['search'])) {
+      if(isset($this->request->data['search'])){
+        $searchCriteria = urldecode($this->request->data['search']);
+      } else {
+        $searchCriteria = urldecode($this->request->query['search']);
+      }
+
       $this->set('searchcriteria', $searchCriteria);
 
       try {
