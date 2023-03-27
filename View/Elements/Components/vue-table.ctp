@@ -38,7 +38,7 @@
                 join: "<?php echo _txt('pl.grouperlite.action.join') ?>"
             },
             api: {
-                co: 1,
+                co: <?php echo $config['co'] ?>,
                 mode: "<?php echo PeoplePickerModeEnum::All ?>",
                 base: "<?php echo $this->webroot ?>grouper_lite/grouper_groups",
                 find: "<?php echo $this->Html->url(
