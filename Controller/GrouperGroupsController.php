@@ -161,6 +161,12 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
     if(count($subscribers) < 1){
       $this->response->type('json');
+      $this->response->statusCode(404);
+      //$this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'NO ACCESS')));
+      $this->response->send();
+      $subscribers = '';
+    } elseif (count($subscribers) == 1 && $subscribers[0]['sourceId'] == "NoAccess") {
+      $this->response->type('json');
       $this->response->statusCode(403);
       //$this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'NO ACCESS')));
       $this->response->send();

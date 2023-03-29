@@ -292,6 +292,11 @@ class GrouperApiAccess
       $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($usersToShow));
 
       // Parse out relevant records to send front end
+      if(isset($results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode']) && $results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'] != NULL){
+        if ($results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'] == 'GROUP_NOT_FOUND'){
+          return array(array("sourceId" => "NoAccess", "name" => "", "id" => ""));
+        }
+      }
       if (isset($results['WsGetMembersResults']['results'][0]['wsSubjects']) && $results['WsGetMembersResults']['results'][0]['wsSubjects'] != NULL) {
         return $results['WsGetMembersResults']['results'][0]['wsSubjects'];
       }
