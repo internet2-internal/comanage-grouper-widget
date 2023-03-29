@@ -32,7 +32,7 @@ export default {
                 $("#addUserbutton").prop('disabled', false).focus();
                 return false;
             },
-        });
+        }).autocomplete( "instance" )._renderItem = formatCoPersonAutoselectItem;
     },
     template: /*html*/`
         <div class="input-group">
