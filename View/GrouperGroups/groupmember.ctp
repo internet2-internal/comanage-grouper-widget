@@ -21,7 +21,7 @@
         'controller' => 'grouper_groups', 'action' => 'leavegroup'
     ]),
     'members' => true,
-    'addSubscribers' => true,
+    'addSubscribers' => false,
 )); ?>
 <?php if (count($groupmemberships) < 1 && count($wgmemberships) < 1) : ?>
     <div class="alert alert-info">

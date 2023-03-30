@@ -49,7 +49,8 @@ export default {
         canAdd() {
             if (!this.error) { return this.add; }
             if (this.error) {
-                return this.error.status !== 403;
+                const hasAccess = this.error.status !== 403;
+                return hasAccess && this.add;
             }
         }
     },
