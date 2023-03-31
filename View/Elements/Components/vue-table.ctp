@@ -65,7 +65,7 @@
 
 <style>
 .ui-autocomplete {
-    max-height: 220px;
+    max-height: 240px;
     overflow-y: auto;
     overflow-x: hidden;
     padding-right: 20px;
