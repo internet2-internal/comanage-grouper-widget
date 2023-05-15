@@ -31,23 +31,23 @@ a {
     margin-right: 2px;
 }
 
-#grouper-plugin .nav.nav-tabs .nav-item a.nav-link {
+#grouper-plugin .nav.nav-tabs .nav-item .nav-link {
     padding: 0.75rem 2rem;
     transition: background-color .2s cubic-bezier(.4, 0, .2, 1), color .2s cubic-bezier(.4, 0, .2, 1);
     border-radius: 0;
 }
 
-#grouper-plugin .nav.nav-tabs .nav-item a.nav-link:not(.active) {
+#grouper-plugin .nav.nav-tabs .nav-item .nav-link:not(.active) {
     color: white;
     background: var(--primary);
 }
 
-#grouper-plugin .nav.nav-tabs .nav-item a.nav-link:not(.active):hover {
+#grouper-plugin .nav.nav-tabs .nav-item .nav-link:not(.active):hover {
     border-color: black;
     background: black;
 }
 
-#grouper-plugin .nav.nav-tabs .nav-item a.nav-link:not(.active):focus {
+#grouper-plugin .nav.nav-tabs .nav-item .nav-link:not(.active):focus {
     border-color: transparent;
 }
 
@@ -225,6 +225,7 @@ a.list-group-item-action:hover .fa {
     background-color: var(--primary);
     color: white;
     padding: 2px;
+    border-radius: 0;
 }
 
 .grouper .counter {
@@ -232,25 +233,36 @@ a.list-group-item-action:hover .fa {
     font-size: 0.9rem;
 }
 
-.grouper .pagination a {
-    color: white;
+.grouper .pagination .pagination-item:not(:last-child) {
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 .grouper .pagination .pagination-element:not(.pagination-numbers):not(.pagination-limit) {
-    padding: 0.5rem;
     margin-right: 0.5rem;
 }
 
-.grouper .pagination .pagination-element.pagination-limit {
-    padding: 0 1rem;
+.grouper .pagination .pagination-item-list {
+    display: flex;
+}
+
+.grouper .pagination .pagination-item .pagination-item-btn {
+    padding: 0.5rem 1rem;
+    color: white;
+    border: none;
+    background: none;
+}
+
+.grouper .pagination .pagination-item .pagination-item-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.grouper .pagination .pagination-item.pagination-item-list .pagination-item-btn.current {
+    background: white;
+    color: var(--primary);
 }
 
 .grouper .pagination .pagination-element.pagination-numbers {
     margin-right: 1rem;
-}
-
-.grouper .pagination .pagination-element.pagination-numbers-link:not(:first-child) {
-    border-left: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 .grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-list>span {
@@ -261,11 +273,6 @@ a.list-group-item-action:hover .fa {
 .grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-link:not(:empty) {
     border-right: 1px solid rgba(255, 255, 255, 0.5);
     padding: 0.5rem 1rem;
-}
-
-.grouper .pagination .pagination-element.pagination-numbers .pagination-numbers-list .current.pagination-numbers-item {
-    background: white;
-    color: var(--primary);
 }
 
 .grouper .pagination .pagination-element.pagination-form * {
