@@ -154,7 +154,6 @@ class GrouperGroup extends GrouperLiteAppModel
     }
   }
 
-
   /**
    * Used to instantiate API class
    *
@@ -169,37 +168,6 @@ class GrouperGroup extends GrouperLiteAppModel
       $this->grouperAPI = new GrouperApiAccess();
     }
   }
-
-  /**
-   * NOT BEING USED
-   * Listing of members in an email group
-   *
-   * @param array $conditions Listing of conditions for display of records, including UserId
-   * @return array List of members that belong to email group
-   * @throws GrouperLiteException
-   *
-   */
-//  public function filteredMemberOfEmails(array $conditions)
-//  {
-//    $this->initApi();
-//
-//    try {
-//      $memberOfEmails = $this->filteredMemberOfGroups($conditions);
-//
-//      // Strip out all Groups that are not in app:sympa Stem/Directory
-//      foreach ($memberOfEmails as $key => $value) {
-//        if (strpos(strtolower($value['name']), $this->emailStem) === false) {
-//          unset($memberOfEmails[$key]);
-//        }
-//      }
-//      return array_values($memberOfEmails);
-//
-//    } catch (Exception $e) {
-//      CakeLog::write('error', __METHOD__ . ': An error occurred');
-//      throw $e;
-//    }
-//
-//  }
 
   /**
    * Return all Groups that a User belongs to in Grouper.
@@ -613,7 +581,6 @@ class GrouperGroup extends GrouperLiteAppModel
       throw $e;
     }
   }
-
 
   /**
    * Return array of Working Groups for display on coManage site.
