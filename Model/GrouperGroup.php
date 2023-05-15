@@ -171,6 +171,7 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
+   * NOT BEING USED
    * Listing of members in an email group
    *
    * @param array $conditions Listing of conditions for display of records, including UserId
@@ -178,27 +179,27 @@ class GrouperGroup extends GrouperLiteAppModel
    * @throws GrouperLiteException
    *
    */
-  public function filteredMemberOfEmails(array $conditions)
-  {
-    $this->initApi();
-
-    try {
-      $memberOfEmails = $this->filteredMemberOfGroups($conditions);
-
-      // Strip out all Groups that are not in app:sympa Stem/Directory
-      foreach ($memberOfEmails as $key => $value) {
-        if (strpos(strtolower($value['name']), $this->emailStem) === false) {
-          unset($memberOfEmails[$key]);
-        }
-      }
-      return array_values($memberOfEmails);
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-  }
+//  public function filteredMemberOfEmails(array $conditions)
+//  {
+//    $this->initApi();
+//
+//    try {
+//      $memberOfEmails = $this->filteredMemberOfGroups($conditions);
+//
+//      // Strip out all Groups that are not in app:sympa Stem/Directory
+//      foreach ($memberOfEmails as $key => $value) {
+//        if (strpos(strtolower($value['name']), $this->emailStem) === false) {
+//          unset($memberOfEmails[$key]);
+//        }
+//      }
+//      return array_values($memberOfEmails);
+//
+//    } catch (Exception $e) {
+//      CakeLog::write('error', __METHOD__ . ': An error occurred');
+//      throw $e;
+//    }
+//
+//  }
 
   /**
    * Return all Groups that a User belongs to in Grouper.
@@ -234,7 +235,8 @@ class GrouperGroup extends GrouperLiteAppModel
         }
       }
 
-      return array_values($memberOfGroups);
+      $groupResults =  array_values($memberOfGroups);
+      return $this->getFriendlyWorkingGroupName($groupResults, 'member');
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -330,7 +332,8 @@ class GrouperGroup extends GrouperLiteAppModel
     $this->initApi();
 
     try {
-      return $this->grouperAPI->getOwnedGroups($conditions);
+      $resultSet = $this->grouperAPI->getOwnedGroups($conditions);
+      return $this->getFriendlyName(array_values($resultSet));
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -460,9 +463,8 @@ class GrouperGroup extends GrouperLiteAppModel
           }
         }
       }
-      //$finalSet = $this->paginateRecords($joinOrLeave, $conditions);
 
-      return array_values($joinOrLeave);
+      return $this->getFriendlyName(array_values($joinOrLeave));
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -600,55 +602,18 @@ class GrouperGroup extends GrouperLiteAppModel
         }
       }
 
-      return $returnResults;
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-  }
-
-  /**
-   * Method needed to support Pagination
-   * Adjusted to fit the data source being the Grouper API vs DB calls
-   *
-   * @param array $conditions Listing of conditions for display of records with pagination
-   * @return array Records requested by user with pagination support
-   * @throws Exception Captured in Controller
-   *
-   */
-  public function paginate($conditions)
-  {
-    try {
-      //Pull out the method that should be run.
-      $method = $conditions['method'];
-
-      $resultSet = $this->$method($conditions);
-
-      if (isset($conditions['emailonly']) && $conditions['emailonly']) {
-        if ($method == 'getSearchedGroups' || $method == 'filteredMemberOfEmails') {
-          $friendlyResults = $this->getFriendlyEmailName($resultSet, 'member');
-        } else {
-          $friendlyResults = $this->getFriendlyEmailName($resultSet, '');
-        }
-
+      if(isset($conditions['']) && $conditions['getSearchedGroups']){
+        return $this->getFriendlyWorkingGroupName($returnResults, 'member');
       } else {
-        if (isset($conditions['ContainsWG']) && $method == 'getSearchedGroups') {
-          $friendlyResults = $this->getFriendlyWorkingGroupName($resultSet, 'member');
-        } elseif ($method == 'filteredMemberOfGroups') {
-          $friendlyResults = $this->getFriendlyWorkingGroupName($resultSet, 'member');
-        } else {
-          $friendlyResults = $this->getFriendlyName(array_values($resultSet));
-        }
+        return $returnResults;
       }
 
-      return $this->paginateRecords($friendlyResults, $conditions);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
-
   }
+
 
   /**
    * Return array of Working Groups for display on coManage site.
@@ -812,238 +777,4 @@ class GrouperGroup extends GrouperLiteAppModel
     return $groups;
   }
 
-  /**
-   * Parses returned records to display only requested records for pagination.
-   *
-   * @param array $recSet All Grouper Records associated to User's request
-   * @param array $conditions Listing of conditions for display of records with pagination
-   * @return array Records requested by user with pagination support
-   *
-   */
-  private function paginateRecords(array $recSet, array $conditions)
-  {
-
-    //set for pagination record count
-    $this->totalRecords = count($recSet);
-
-    //Return all, if requested
-    if (strtolower($conditions['limit']) == 'all') {
-      return $recSet;
-    }
-
-    //Now slice recordset to return correct set of records.
-    $page = $conditions['page'] - 1;
-    $limit = $conditions['limit'];
-    if ($page == 0) {
-      $start = 0;
-    } else {
-      $start = $page * $limit;
-    }
-    $end = $start + $limit;
-
-    return array_slice($recSet, $start, $end);
-  }
-
-  /**
-   * Needed method to support Cake's pagination in the views
-   *
-   * @param null $conditions Listing of conditions for display of records with pagination
-   * @param int $recursive
-   * @param array $extra
-   * @return int Total number of Grouper Records returned by Grouper API call
-   *
-   */
-  public function paginateCount($conditions = null, $recursive = 0, $extra = array())
-  {
-    return $this->totalRecords;
-  }
-
-  /**
-   * ======================== NOT BEING USED  ========================
-   *
-   * This is specifically for email listings only tabs/pages, that are now not being used.
-   *
-   * Process that parses the email list and makes it more user friendly
-   * <nameofgroup>@lists.<sympastem>
-   *
-   * @param array $groups - Array of email lists
-   * @param $method - User who is accessing, if plain member remove admin and owner email lists.
-   * @return array - Array of friendly email lists
-   */
-  private function getFriendlyEmailName(array $groups, $method)
-  {
-
-    $arrayIndex = 0;
-    foreach ($groups as &$group) {
-      if ($method == 'member') {
-        if ($group['extension'] == 'admins' || $group['extension'] == 'owners') {
-          unset($groups[$arrayIndex]);
-        }
-      }
-      $stems = explode(':', $group['name']);
-      $sectionCount = count($stems) - 2;
-      $groupName = $stems[$sectionCount];
-      $domain = $stems[2];
-      if (strtolower($domain) == 'incommon') {
-        $address = $groupName . '@lists.incommon.org';
-      } elseif (strtolower($domain) == 'internet2') {
-        $address = $groupName . '@lists.internet2.edu';
-      } else {
-        $address = $groupName . '@lists.' . strtolower($domain) . '.org';
-      }
-      $group['friendlyEmail'] = $address;
-      $arrayIndex += 1;
-    }
-    return $groups;
-  }
-
-  /**
-   * ======================== NOT BEING USED  ========================
-   *
-   * Used to be used for Grouper group information page. leaving in case want to reincorporate.
-   *
-   * Gets the Grouper Groups params and values as well as its associated attributes.
-   *
-   * @param string $groupName Name of Group, do not confuse with DisplayName field!
-   * @return array A set of attributes associated to a specific Grouper Group
-   * @throws GrouperLiteException
-   */
-  public function groupDescriptions(string $groupName)
-  {
-    $this->initApi();
-
-    try {
-      $args = array();
-      $args['groupName'] = $groupName;
-
-      $groupDescription = $this->grouperAPI->getGrouperGroupInfo($args);
-      $groupDescription[0]['friendlyName'] = $groupDescription[0]['displayName'];
-
-      return $groupDescription;
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-  }
-
-  /**
-   * ======================== NOT BEING USED  ========================
-   *
-   * List of Email Groups a user can opt into.
-   *
-   * @param array $conditions Listing of conditions for display of records, including UserId
-   * @return array Listing of Optin email groups available in Groupe
-   * @throws GrouperLiteException Captured in Controller
-   *
-   */
-  public function optinEmailGroups(array $conditions)
-  {
-    $this->initApi();
-
-    try {
-      $allGroups = $this->optinGroups($conditions);
-
-      // Strip out all Groups that are not in Sympa Stem/Directory
-      foreach ($allGroups as $key => $value) {
-        if (strpos($value['name'], $this->emailStem) === false) {
-          unset($allGroups[$key]);
-        }
-      }
-
-      return array_values($allGroups);
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-  }
-
-  /**
-   * ======================== NOT BEING USED  ========================
-   *
-   * Delete a Grouper Group using the Template methodology in Grouper
-   *
-   * @param string $userId Id of User
-   * @param array $groupData Data needed to delete a Grouper Group via Template
-   * @return bool True if successfully deleted record
-   * @throws GrouperLiteException
-   *
-   */
-  public function deleteGroupWithTemplate(string $userId, array $groupData)
-  {
-    $this->initApi();
-
-    try {
-      $args = array();
-      $args['userId'] = $userId;
-      $args['workingGroupExt'] = $groupData['workingGroupExt'];
-
-      // Reset Session variable that shows if User is an owner or not
-      $this->resetUserOwner();
-
-      return $this->grouperAPI->deleteGroupWithTemplate($args);
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-  }
-
-  /**
-   * ======================== NOT BEING USED  ========================
-   *
-   * Creates/Updates a new Grouper Group not WG Template related
-   *
-   * @param string $userId Id of user
-   * @param array $data Data from form to Save in Grouper as a Group
-   * @return bool True if saved | False if already created
-   * @throws GrouperLiteException
-   *
-   */
-  public function createUpdateGroup(string $userId, array $data)
-  {
-    $this->initApi();
-
-    try {
-      $args = $data;
-      $args['userId'] = $userId;
-
-      // Reset Session variable that shows if User is an owner or not
-      $this->resetUserOwner();
-
-      return $this->grouperAPI->createUpdateGroup($args);
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-  }
-
-  /**
-   * ======================== NOT BEING USED  ========================
-   *
-   * Get Grouper Stems where User has authority to create a Grouper Group
-   *
-   * @param string $userId Id of User
-   * @return array Stem records
-   * @throws GrouperLiteException
-   */
-  public function getOwnedStems(string $userId)
-  {
-    $this->initApi();
-
-    try {
-      $args = array();
-      $args['userId'] = $userId;
-
-      return $this->grouperAPI->getOwnedStems($args);
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-  }
 }
