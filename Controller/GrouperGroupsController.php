@@ -56,7 +56,15 @@ class GrouperGroupsController extends GrouperLiteAppController
   {
     parent::beforeFilter();
 
-    $this->Security->unlockedActions = array('removeSubscriber', 'addSubscriber', 'joinGroup', 'leaveGroup');
+    $this->Security->unlockedActions = array(
+      'removeSubscriber',
+      'addSubscriber',
+      'joinGroup',
+      'leaveGroup',
+      'groupMember',
+      'groupOptin',
+      'groupOwner'
+    );
 
     //Need to find which plugin instance choosing, if more than one from cm_co_grouper_lites
     // table being used in COmanage.
@@ -104,12 +112,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     $this->Session->write('Plugin.Grouper.Api.defaultCollapse', $connectionInfo['CoGrouperLite']['default_collapse']);
   }
 
-  /**
-   * No true Index page, so sent to default page of My Membership
-   *
-   * @return CakeResponse Redirect to MyMembership page
-   */
-  public function index()
+  private function getConfig()
   {
     $this->set('title', _txt('pl.grouperlite.title.groupmember'));
 
@@ -121,9 +124,42 @@ class GrouperGroupsController extends GrouperLiteAppController
       "defaultCollapse"  => CakeSession::read('Plugin.Grouper.Api.defaultCollapse'),
       "adHocHeading"     => CakeSession::read('Plugin.Grouper.Api.adHocHeading'),
       "wgHeading"        => CakeSession::read('Plugin.Grouper.Api.wgHeading'),
-      'co'               => CakeSession::read('Plugin.Grouper.Api.co')
+      'co'               => CakeSession::read('Plugin.Grouper.Api.co'),
+      'glid'             => isset($this->passedArgs['glid']),
     ];
-    $this->set('config', $config);
+
+    return $config;
+  }
+
+  /**
+   * No true Index page, so sent to default page of My Membership
+   *
+   * @return CakeResponse Redirect to MyMembership page
+   */
+  public function index()
+  {
+    $this->set('config', $this->getConfig());
+  }
+
+  public function groupMember()
+  {
+    $this->set('config', $this->getConfig());
+    $this->set('page', 'groupmember');
+    $this->render('index');
+  }
+
+  public function groupOptin()
+  {
+    $this->set('config', $this->getConfig());
+    $this->set('page', 'groupoptin');
+    $this->render('index');
+  }
+
+  public function groupOwner()
+  {
+    $this->set('config', $this->getConfig());
+    $this->set('page', 'groupowner');
+    $this->render('index');
   }
 
   /**
@@ -403,7 +439,7 @@ class GrouperGroupsController extends GrouperLiteAppController
   /**
    * Listing of all Grouper Groups owned/admin by User Or search those Grouper Groups
    */
-  public function groupOwner()
+  public function groupOwnerApi()
   {
     if ($this->request->is('ajax')) {
       $this->response->disableCache();
@@ -463,7 +499,7 @@ class GrouperGroupsController extends GrouperLiteAppController
    * This includes self-joined Optin Groups, as well as required Groups User cannot leave
    *
    */
-  public function groupMember()
+  public function groupMemberApi()
   {
     if ($this->request->is('ajax')) {
       $this->response->disableCache();
@@ -538,7 +574,7 @@ class GrouperGroupsController extends GrouperLiteAppController
   /**
    * Display all Groups a User can Join
    */
-  public function groupOptin()
+  public function groupOptinApi()
   {
     if ($this->request->is('ajax')) {
       $this->response->disableCache();
@@ -781,14 +817,18 @@ class GrouperGroupsController extends GrouperLiteAppController
     $p = array();
 
     $p['index'] = true;
-    $p['groupOwner'] = true;
-    $p['groupMember'] = true;
+    $p['groupowner'] = true;
+    $p['groupownerapi'] = true;
+    $p['groupoptin'] = true;
+    $p['groupoptinapi'] = true;
+    $p['groupmember'] = true;
+    $p['groupmemberapi'] = true;
     $p['getBaseConfig'] = true;
     $p['groupSubscribers'] = true;
     $p['addSubscriber'] = true;
     $p['findSubscriber'] = true;
     $p['removeSubscriber'] = true;
-    $p['groupOptin'] = true;
+    
     $p['groupCreate'] = true;
     $p['joinGroup'] = true;
     $p['leaveGroup'] = true;

@@ -13,10 +13,16 @@ export default {
             default: 100
         }
     },
+    inject: ['txt'],
     template: /*html*/`
         <div class="counter d-flex justify-content-start align-items-center rounded-0">
             <div class="pagination-element pagination-counter muted">
+                <template  v-if="total > 0">
                 Viewing {{first}}-{{last}} of {{total}}
+                </template>
+                <template v-else>
+                {{ txt.zero.records }}
+                </template>
             </div>
         </div>
     `

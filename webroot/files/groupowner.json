@@ -1,29 +1,26 @@
-{
-    "adhoc": [
-        {
-            "extension": "admins",
-            "displayName": "app:Confluence:UniconTestAxel123:admins",
-            "description": "Admins of confluence space for working group.  UniconTestAxel123",
-            "uuid": "1a0cc0cde33b4556b0565aa1f9c11f7a",
-            "enabled": "T",
-            "displayExtension": "admins",
-            "name": "app:Confluence:UniconTestAxel123:admins",
-            "typeOfGroup": "group",
-            "idIndex": "19473",
-            "friendlyName": "admins"
-        },
-        {
-            "extension": "users",
-            "displayName": "app:Confluence:UniconTestAxel123:users",
-            "description": "Users of confluence space for working group.  UniconTestAxel123",
-            "uuid": "43b9782ef93f47afa4d75d9911248720",
-            "enabled": "T",
-            "displayExtension": "users",
-            "name": "app:Confluence:UniconTestAxel123:users",
-            "typeOfGroup": "group",
-            "idIndex": "19474",
-            "friendlyName": "users"
-        }
-    ],
-    "working": []
-}
+[
+    {
+        "extension": "admins",
+        "displayName": "app:Confluence:UniconTestAxel123:admins",
+        "description": "Admins of confluence space for working group.  UniconTestAxel123",
+        "uuid": "1a0cc0cde33b4556b0565aa1f9c11f7a",
+        "enabled": "T",
+        "displayExtension": "admins",
+        "name": "app:Confluence:UniconTestAxel123:admins",
+        "typeOfGroup": "group",
+        "idIndex": "19473",
+        "friendlyName": "admins"
+    },
+    {
+        "extension": "users",
+        "displayName": "app:Confluence:UniconTestAxel123:users",
+        "description": "Users of confluence space for working group.  UniconTestAxel123",
+        "uuid": "43b9782ef93f47afa4d75d9911248720",
+        "enabled": "T",
+        "displayExtension": "users",
+        "name": "app:Confluence:UniconTestAxel123:users",
+        "typeOfGroup": "group",
+        "idIndex": "19474",
+        "friendlyName": "users"
+    }
+]
