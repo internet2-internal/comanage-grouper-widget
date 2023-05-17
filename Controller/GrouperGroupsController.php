@@ -526,9 +526,6 @@ class GrouperGroupsController extends GrouperLiteAppController
 
         $finalData = $this->breakoutGroups($data);
 
-        $groupmemberships = $finalData['adHocGroups'];
-        $wgmemberships    = $finalData['workingGroups'];
-
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
         $this->response->type('json');
@@ -549,9 +546,6 @@ class GrouperGroupsController extends GrouperLiteAppController
 
         $finalData = $this->breakoutGroups($data);
 
-        $groupmemberships = $finalData['adHocGroups'];
-        $wgmemberships    = $finalData['workingGroups'];
-
       } catch (Exception $e) {
         CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
         $this->response->type('json');
@@ -565,10 +559,8 @@ class GrouperGroupsController extends GrouperLiteAppController
       }
     }
 
-    $this->set(compact('groupmemberships'));
-    $this->set(compact('wgmemberships'));
-    $this->set('_serialize', 'groupmemberships');
-    $this->set('_serialize', 'wgmemberships');
+      $this->set(compact('finalData'));
+      $this->set('_serialize', 'finalData');
   }
 
   /**
@@ -877,8 +869,8 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
 
     return array(
-      'adHocGroups' => $notWGData,
-      'workingGroups' => $wgData
+      'adhoc' => $notWGData,
+      'working' => $wgData
     );
   }
 
