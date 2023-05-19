@@ -65,6 +65,10 @@ class GrouperGroupsController extends GrouperLiteAppController
   {
     parent::beforeFilter();
 
+    if($this->Session->read('Auth.User.username') !== null || $this->Session->read('Auth.User.username') == ''){
+      $this->Auth->unauthorizedRedirect = "/";
+    }
+
     $this->Security->unlockedActions = array('removeSubscriber', 'addSubscriber');
 
     //Need to find which plugin instance choosing, if more than one from cm_co_grouper_lites
