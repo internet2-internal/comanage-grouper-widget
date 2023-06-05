@@ -65,8 +65,13 @@ class GrouperGroupsController extends GrouperLiteAppController
   {
     parent::beforeFilter();
 
-    if($this->Session->read('Auth.User.username') !== null || $this->Session->read('Auth.User.username') == ''){
-      $this->Auth->unauthorizedRedirect = "/";
+    // Perform a bit of a sanity check before we get any further
+    try {
+      $this->verifyRequestedId();
+    }
+    catch(InvalidArgumentException $e) {
+      $this->Flash->set('You are currently not logged into COmanage, please log in.', array('key' => 'error'));
+      $this->redirect("/");
     }
 
     $this->Security->unlockedActions = array('removeSubscriber', 'addSubscriber');
