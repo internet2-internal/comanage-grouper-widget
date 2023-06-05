@@ -90,8 +90,10 @@ export default {
             if (resp.ok) {
                 this.subscribers = [];
                 this.loadGroupSubscribers(this.group);
+                generateFlash(this.txt.removeSubscriberSuccess, 'success');
             } else {
                 this.disabled = [ ...this.disabled, id ];
+                generateFlash(this.txt.removeSubscriberError, 'error');
             }
 
             this.loading = false;
@@ -112,6 +114,9 @@ export default {
             });
             if (resp.ok) {
                 this.loadGroupSubscribers(this.group);
+                generateFlash(this.txt.addSubscriberSuccess, 'success');
+            } else {
+                generateFlash(this.txt.addSubscriberError, 'error');
             }
 
             this.loading = false;

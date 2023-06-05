@@ -26,8 +26,10 @@ export default {
     },
     methods: {
         selectTab (i) {
-            this.selected = i;
-            this.$emit('change', i);
+            if (i !== this.selected) {
+                this.selected = i;
+                this.$emit('change', i);
+            }
         }
     },
     template: /*html*/`

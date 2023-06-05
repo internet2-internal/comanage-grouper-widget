@@ -1,3 +1,5 @@
+import { getQueryParam, hasQueryParam, setQueryParam } from "./params.js";
+
 export default {
     props: {
         perPageOptions: {
@@ -20,13 +22,21 @@ export default {
     inject: ['txt'],
     data() {
         return {
-            currentPage: 1,
-            perPage: 10,
+            currentPage: hasQueryParam('page') ? getQueryParam('page') : 1,
+            perPage: hasQueryParam('limit') ? getQueryParam('limit') : 10,
         }
     },
-    methods: {
-        change() {
-
+    watch: {
+        currentPage(newValue) {
+            setQueryParam('page', newValue);
+        },
+        perPage(newValue) {
+            setQueryParam('limit', newValue);
+        },
+        records(newValue) {
+            if (this.numbers <= 1) {
+                this.currentPage = 1;
+            }
         }
     },
     computed: {

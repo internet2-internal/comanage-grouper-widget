@@ -18,7 +18,7 @@ echo $this->Html->meta(
 
 print $this->element('GrouperLite.base-styles');
 print $this->Html->css('GrouperLite.co-grouper-plugin') . "\n    ";
-print $this->Html->script('vue/vue-3.2.31.global.prod.js');
+
 
 ?>
 
@@ -29,11 +29,5 @@ $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => '
 <!-- Load JavaScript -->
 
 <div id="grouper-plugin" class="grouper pt-2">
-    <div class="d-flex align-items-center mb-4">
-        <?php print $this->Html->image('GrouperLite.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
-        <h1 class="h2"><?php echo $title; ?></h1>
-        <!--<div class="ml-auto"><a href="#">Why Grouper?</a></div>-->
-    </div>
-    
     <?php echo $this->fetch('content'); ?>
 </div>

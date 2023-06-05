@@ -1,21 +1,63 @@
 <!--nocache-->
 <?php $this->extend('/GrouperGroups/base'); ?>
+<?php print $this->Html->script('GrouperLite.vue-router.js'); ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
+<?php $treatAsOwner = $config['isuserowner'] !== 'T'; ?>
 <!--/nocache-->
+
+<div class="d-flex align-items-center mb-4">
+    <?php print $this->Html->image('GrouperLite.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
+    <h1 class="h2"><?php echo $title; ?></h1>
+</div>
 
 <script type="module">
     <?php if(Configure::read('debug') > 0): ?>
     import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js?time=<?php print time()?>';
+    import GroupMember from '<?php print $this->webroot ?>grouper_lite/js/page/GroupMember.js?time=<?php print time()?>';
+    import GroupOptin from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOptin.js?time=<?php print time()?>';
+    import GroupOwner from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOwner.js?time=<?php print time()?>';
     <?php else: ?>
-    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js?time=<?php print time()?>';
+    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js';
+    import GroupMember from '<?php print $this->webroot ?>grouper_lite/js/page/GroupMember.js';
+    import GroupOptin from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOptin.js';
+    import GroupOwner from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOwner.js';
     <?php endif; ?>
-    
+
     <?php
     $baseUrl = $config['grouperbaseurl'];
     $path = '/grouper/grouperUi/app/UiV2Main.index';
     $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
     $grouperUrlBase = $baseUrl . $path . $groupOperation;
     ?>
+
+    const { VueRouter } = window;
+
+    const routes = [
+        {
+            path: '/',
+            component: GrouperGroupsView,
+            children: [
+                {
+                    path: '/groupmember/co:co/glid:glid',
+                    component: GroupMember
+                },
+                {
+                    path: '/groupoptin/co:co/glid:glid',
+                    component: GroupOptin
+                },
+                {
+                    path: '/groupowner/co:co/glid:glid',
+                    component: GroupOwner
+                }
+            ]
+        },
+    ];
+
+    const router = VueRouter.createRouter({
+        history: VueRouter.createWebHistory("<?php echo $this->webroot ?>grouper_lite/grouper_groups"),
+        routes,
+    })
+    
 
     const app = Vue.createApp({
         provide: {
@@ -25,7 +67,7 @@
             owner: <?php echo $treatAsOwner ? 'true' : 'false'; ?>,
             url: "<?php echo isset($actionUrl) ? $actionUrl : 'null'; ?>",
             grouperUrl: "<?php echo $grouperUrlBase ?>",
-            page: "<?php echo $page; ?>",
+            view: "<?php echo $config['view']; ?>",
             txt: {
                 adhocHeading: "<?php echo $config['adHocHeading'] ? $config['adHocHeading'] : 'Ad-hoc groups' ; ?>",
                 wgHeading: "<?php echo $config['wgHeading'] ? $config['wgHeading'] : 'Working groups' ; ?>",
@@ -49,10 +91,20 @@
                 close: "<?php echo _txt('pl.grouperlite.action.close') ?>",
                 remove: "<?php echo _txt('pl.grouperlite.action.remove-user') ?>",
                 addUser: "<?php echo _txt('pl.grouperlite.action.add-user') ?>",
+                addSubscriberError: "<?php echo _txt('pl.grouperlite.message.flash.add-subscriber-failed') ?>",
+                addSubscriberSuccess: "<?php echo _txt('pl.grouperlite.message.flash.add-subscriber-success') ?>",
+                removeSubscriberError: "<?php echo _txt('pl.grouperlite.message.flash.remove-subscriber-failed') ?>",
+                removeSubscriberSuccess: "<?php echo _txt('pl.grouperlite.message.flash.remove-subscriber-success') ?>",
                 search: "<?php echo _txt('pl.grouperlite.search.tags.text') ?>",
                 noaccess: "<?php echo _txt('pl.grouperlite.members.noaccess') ?>",
                 empty: "<?php echo _txt('pl.grouperlite.members.empty') ?>",
                 join: "<?php echo _txt('pl.grouperlite.action.join') ?>",
+                joinSuccess: "<?php echo _txt('pl.grouperlite.message.flash.join-group-success'); ?>",
+                joinFailure: "<?php echo _txt('pl.grouperlite.message.flash.join-group-failed'); ?>",
+                joinError: "<?php echo _txt('pl.grouperlite.message.flash.join-group-error'); ?>",
+                leaveSuccess: "<?php echo _txt('pl.grouperlite.message.flash.leave-group-success'); ?>",
+                leaveFailure: "<?php echo _txt('pl.grouperlite.message.flash.leave-group-failure'); ?>",
+                leaveError: "<?php echo _txt('pl.grouperlite.message.flash.leave-group-error'); ?>",
                 tabs: {
                     memberships: "<?php echo _txt('pl.grouperlite.nav.memberships') ?>",
                     optin: "<?php echo _txt('pl.grouperlite.nav.groups-can-join') ?>",
@@ -69,13 +121,25 @@
             
             api: {
                 co: <?php echo $config['co'] ?>,
-                gl: <?php echo $config['glid'] ?>,
+                glid: <?php echo $config['glid'] ?>,
                 mode: "<?php echo PeoplePickerModeEnum::All ?>",
                 base: "<?php echo $this->webroot ?>grouper_lite/grouper_groups",
                 find: "<?php echo $this->Html->url(
                     array(
                         'controller' => 'grouper_groups',
                         'action' => 'findSubscriber'
+                    )
+                ); ?>",
+                join: "<?php echo $this->Html->url(
+                    array(
+                        'controller' => 'grouper_groups',
+                        'action' => 'joinGroup'
+                    )
+                ); ?>",
+                leave: "<?php echo $this->Html->url(
+                    array(
+                        'controller' => 'grouper_groups',
+                        'action' => 'leaveGroup'
                     )
                 ); ?>",
                 remove: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/removeSubscriber",
@@ -92,6 +156,8 @@
     });
 
     app.config.unwrapInjectedRef = true;
+    app.use(router);
+
     app.mount('#grouper-lite-widget');
 </script>
 
@@ -106,7 +172,7 @@
 
 <div class="grouper-table">
     <div id="grouper-lite-widget">
-        <grouper-groups-view></grouper-groups-view>
+        <router-view></router-view>
     </div>
 </div>
 <?php /*

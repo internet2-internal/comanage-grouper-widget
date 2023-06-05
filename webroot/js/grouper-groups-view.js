@@ -1,40 +1,36 @@
 import Collapse from './collapse.js';
-import Popover from './popover.js';
-import Members from './members.js';
-import Groups from './groups.js';
-import PageCount from './pagecount.js';
-import Pagination from './pagination.js';
-import Tab from './tabs/tab.js';
-import Tabs from './tabs/tabs.js';
-import GroupsTable from './groups-table.js';
 
 export default {
-    directives: {
-        Popover
-    },
     props: {},
-    inject: ['api', 'txt', 'tabs', 'columns', 'allowAddSubscribers', 'page'],
+    inject: ['api', 'txt', 'tabs', 'columns', 'allowAddSubscribers'],
     data() {
         return {
-            active: 'groupmember',
             keyword: '',
             loading: false,
             error: null,
             groups: {
                 adhoc: [],
                 working: []
-            }
+            },
+            newText: '',
+            tabs: [
+                {
+                    path: `/groupmember/co:${this.api.co}/glid:${this.api.glid}`,
+                    label: this.txt.tabs.memberships
+                },
+                {
+                    path: `/groupoptin/co:${this.api.co}/glid:${this.api.glid}`,
+                    label: this.txt.tabs.optin
+                },
+                {
+                    path: `/groupowner/co:${this.api.co}/glid:${this.api.glid}`,
+                    label: this.txt.tabs.owner
+                }
+            ]
         }
     },
     components: {
-        Collapse,
-        Members,
-        Groups,
-        PageCount,
-        Pagination,
-        Tabs,
-        Tab,
-        GroupsTable
+        Collapse
     },
     computed: {
         cols() {
@@ -54,45 +50,34 @@ export default {
             return this.columns.some(c => c.value === 'status');
         },
         tab() {
-            return this.tabs.find(t => t.id === this.active);
+            return this.tabs.find(t => t.id === this.controller);
         }
     },
     methods: {
-        search(query) {
-            this.keyword = query;
-        },
-        showSubscribers(group) {
-            this.$refs.members.show(group);
-        },
-        updateHistory(controller) {
-            // const history = window.history;
-            history.replaceState(null, null, `../../${controller}/co:${this.api.co}/glid:${this.api.gl}`);
+        setPage(controller) {
+            this.controller = controller;
         }
     },
-    mounted() {
-        // this.loadGroups(this.tab.api);
-    },
     template: /*html*/`
-        <tabs :default-tab="page" @change="updateHistory">
+        <nav id="grouper-plugin-tabs" class="nav nav-tabs mb-4 justify-content-start">
+            <div class="d-flex nav-tab-group">
+                <div class="nav-item" v-for="(tab, index) in this.tabs">
+                    <router-link :to="tab.path" class="nav-link" active-class="active">{{ tab.label }}</router-link>
+                </div>
+            </div>
+        </nav>
+        <router-view></router-view>
+    `
+}
+
+/*
+
+<tabs :default-tab="page" @change="setPage">
             <tab name="groupmember" :title="txt.tabs.memberships">
-                <groups :api="api.memberships">
-                    <template v-slot:searchResult="searchResult">
-                        <pagination :records="searchResult.groups.adhoc">
-                            <template v-slot:paginated="paginated">
-                                <page-count :first="paginated.start" :last="paginated.end" :total="paginated.total"></page-count>
-                                <groups-table
-                                    :groups="paginated.records"
-                                    :columns="['name', 'role', 'description', 'action']"
-                                    :members="true"
-                                    @leave-group="searchResult.leave"
-                                    @show-subscribers="showSubscribers"></groups-table>
-                            </template>
-                        </pagination>
-                    </template>         
-                </groups>
+                
             </tab>
             <tab name="groupoptin" :title="txt.tabs.optin">
-                <groups :api="api.optin">
+                <groups :api-path="api.optin">
                     <template v-slot:searchResult="searchResult">
                         <pagination :records="searchResult.groups">
                             <template v-slot:paginated="paginated">
@@ -107,7 +92,7 @@ export default {
                 </groups>
             </tab>
             <tab name="groupowner" :title="txt.tabs.owner">
-                <groups :api="api.owner">
+                <groups :api-path="api.owner">
                     <template v-slot:searchResult="searchResult">
                         <pagination :records="searchResult.groups">
                             <template v-slot:paginated="paginated">
@@ -123,11 +108,7 @@ export default {
                 </groups>
             </tab>
         </tabs>
-        <members ref="members" :add="allowAddSubscribers"></members>
-    `
-  }
 
-/*
 <table class="table w-100 mb-0">
             <thead>
                 <tr>

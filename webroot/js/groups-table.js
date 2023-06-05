@@ -1,39 +1,13 @@
-import Popover from './popover.js';
+
+import Table from './table.js';
 
 export default {
-    props: {
-        columns: {
-            type: Array,
-            default: ['name', 'role', 'description', 'status', 'action']
-        },
-        groups: {
-            type: Array,
-            default: []
-        },
-        members: {
-            type: Boolean,
-            default: false,
-        },
-        grouper: {
-            type: Boolean,
-            default: false,
-        }
-    },
-    inject: ['txt', 'owner', 'grouperUrl'],
-    directives: {
-        Popover
-    },
+    mixins: [
+        Table
+    ],
+    
     data() {
       
-    },
-    methods: {
-        showOptAction(group) {
-            if (this.$attrs.onLeaveGroup){
-                return group.optOut;
-            } else {
-                return this.$attrs.onJoinGroup !== null;
-            }
-        },
     },
     computed: {
     },
@@ -45,7 +19,7 @@ export default {
                     <th v-for="column in columns" class="group" :class="[column, { 'text-center': column === 'action' }]">{{ txt.columns[column] }}</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody v-if="!nested">
                 <tr v-for="group in groups" class="collapse-adhoc-group-parent">
                     <td class="pl-3" v-if="columns.indexOf('name') > -1">
                         <span v-popover="group.name" class="grpr-popover-toggle">
@@ -56,18 +30,22 @@ export default {
                     <td v-if="columns.indexOf('description') > -1">{{ group.description || txt.descrZeroState }}</td>
                     <td v-if="columns.indexOf('status') > -1">{{ group.enabled && group.enabled === 'T' ? 'Enabled' : 'Disabled' }}</td>
                     <td>
-                        <span class="d-flex flex-row justify-content-center align-items-center">
+                        <span class="d-flex flex-row justify-content-center align-items-center" v-if="!group.loading">
                             <template v-if="showOptAction(group)">
                                 <button
                                     v-if="$attrs.onJoinGroup"
-                                    class="btn btn-sm btn-block text-nowrap m-1 btn-success" type="submit">
+                                    @click="$emit('joinGroup', group)"
+                                    class="btn btn-sm btn-block text-nowrap m-1 btn-success" type="button"
+                                    :disabled="group.loading">
                                     {{ txt.join }}
                                     &nbsp;
                                     <em class="material-icons mt-0" aria-hidden="true">{{ person }}</em>
                                 </button>
                                 <button
                                     v-if="$attrs.onLeaveGroup"
-                                    class="btn btn-sm btn-block text-nowrap m-1 btn-danger" type="submit">
+                                    @click="$emit('leaveGroup', group)"
+                                    class="btn btn-sm btn-block text-nowrap m-1 btn-danger" type="button"
+                                    :disabled="group.loading">
                                     {{ txt.leave }}
                                     &nbsp;
                                     <em class="material-icons mt-0" aria-hidden="true">{{ person_off }}</em>
@@ -85,8 +63,57 @@ export default {
                                 <em class="material-icons mt-0" aria-hidden="true">link</em>
                             </a>
                         </span>
+                        <span v-else>
+                            <loader :active="group.loading" style="max-height: 20px"></loader>
+                        </span>
                     </td>
                 </tr>
+            </tbody>
+            <tbody v-if="nested">
+                <tr class="table-secondary">
+                    <td :colspan="numColumns">
+                        <button type="button" 
+                            @click="toggle"
+                            class="btn btn-link btn-text collapse-btn fw-bold m-0 work-group-heading-btn"
+                            role="button"
+                            :aria-expanded="!show ? 'false' : 'true'">
+                            {{ config.wgHeading || 'Working groups' }}
+                            <em class="material-icons mt-0" aria-hidden="true">{{ !show ? 'arrow_right' : 'arrow_drop_down'}}</em>
+                        </button>
+                    </td>
+                </tr>
+                <tr v-if="!groups?.working?.length" :class="collapsed ? 'collapse' : 'show'" class="table-light collapse-wg-working-group-parent">
+                    <td :colspan="numColumns" class="text-center">None</td>
+                </tr>
+                <template v-for="wggroup in groups?.working" v-if="show">
+                    <collapse :default="config.collapsed" v-slot="{toggle, show}">
+                        <tr class="table-light collapse-wg-working-group-parent">
+                            <td :colspan="numColumns - 2">
+                                <button @click="toggle" type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" role="button" :aria-expanded="show ? 'false' : 'true'">  
+                                    <span class="grpr-popover-toggle">
+                                        {{ wggroup.WGShowName || "No Name" }}
+                                        <em class="material-icons mt-0" aria-hidden="true">{{ show ? 'arrow_drop_down' : 'arrow_right' }}</em>
+                                    </span>
+                                </button>
+                            </td>
+                            <td colspan="2">
+                                {{ wggroup.workingDesc || '' }}
+                            </td>
+                        </tr>
+                        <template v-for="(group, key) in wggroup.Groups" v-if="show">
+                            <tr :class="['collapse-wg-' + wggroup.WGName]" class="collapse-wg-working-group" :id="'collapse-wg-' + wggroup.WGName + '-' + key">
+                                <td class="pl-3">
+                                    <span class="grpr-popover-toggle" v-popover="group.name">
+                                        {{ group.WGApp || "No Name" }}
+                                    </span>
+                                </td>
+                                <td v-if="owner">{{ group.WGRole || txt.descrZeroState }}</td>
+                                <td v-if="group.WGApp.match('@lists')">{{ txt.email }}</td>
+                                <td v-else>{{ group.description || txt.descrZeroState }}</td>
+                            </tr>
+                        </template>
+                    </collapse>
+                </template>
             </tbody>
         </table>
     `
