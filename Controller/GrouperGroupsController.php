@@ -66,13 +66,14 @@ class GrouperGroupsController extends GrouperLiteAppController
     parent::beforeFilter();
 
     // Perform a bit of a sanity check before we get any further
-    try {
-      $this->verifyRequestedId();
-    }
-    catch(InvalidArgumentException $e) {
-      $this->Flash->set('You are currently not logged into COmanage, please log in.', array('key' => 'error'));
-      $this->redirect("/");
-    }
+//    try {
+//      $this->verifyRequestedId();
+//    }
+//    catch(InvalidArgumentException $e) {
+//      $this->Flash->set('You are currently not logged into COmanage, please log in.', array('key' => 'error'));
+//      $this->redirect("/");
+//    }
+    // var_dump($this->Session);
 
     $this->Security->unlockedActions = array('removeSubscriber', 'addSubscriber');
 
@@ -809,7 +810,7 @@ class GrouperGroupsController extends GrouperLiteAppController
     // specific to the needs of I2.
     // BEGIN ===============================================
     
-    
+
     $uid=$this->Session->read('Auth.User.co_person_id');
     $username=$this->Session->read('Auth.User.username');
     error_log("HUBING ================ " . $username);
