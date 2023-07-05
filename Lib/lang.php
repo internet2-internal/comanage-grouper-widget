@@ -44,19 +44,24 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.title.groupcreate' => 'Create a group',
   'pl.grouperlite.title.templatecreate' => 'Create a working group',
 
-  'pl.grouperlite.message.flash.join-group-success' => 'You have been added to the group: %1$s',
-  'pl.grouperlite.message.flash.join-group-failed' => 'You are unable to join the group: %1$s',
+  'pl.grouperlite.message.flash.join-group-success' => 'You have been added to the group:',
+  'pl.grouperlite.message.flash.join-group-failed' => 'You are unable to join the group:',
   'pl.grouperlite.message.flash.join-group-error' => 'An error occurred in joining the group, please try again later.',
   'pl.grouperlite.message.flash.info-group-failed' => 'Error in viewing group info, please try again later.',
 
-  'pl.grouperlite.message.flash.leave-group-success' => 'You have been deleted from the group: %1$s',
-  'pl.grouperlite.message.flash.leave-group-failed' => 'You are unable to be removed from the group: %1$s',
+  'pl.grouperlite.message.flash.leave-group-success' => 'You have been deleted from the group:',
+  'pl.grouperlite.message.flash.leave-group-failed' => 'You are unable to be removed from the group:',
   'pl.grouperlite.message.flash.leave-group-error' => 'An error occurred in leaving the group, please try again later.',
   'pl.grouperlite.message.flash.owner-group-failed' => 'Error occurred in viewing groups you manage, please try again later.',
   'pl.grouperlite.message.flash.member-group-failed' => 'Error occurred in viewing groups you are a member, please try again later.',
   'pl.grouperlite.message.flash.optin-group-failed' => 'Error occurred in viewing Optin groups, please try again later.',
 
   'pl.grouperlite.message.flash.group-detail-members-failed' => 'Error in viewing the members of this group, please try again later.',
+
+  'pl.grouperlite.message.flash.add-subscriber-success' => 'Added subscriber.',
+  'pl.grouperlite.message.flash.add-subscriber-failed' => 'Error in adding subscriber.',
+  'pl.grouperlite.message.flash.remove-subscriber-success' => 'Removed subscriber.',
+  'pl.grouperlite.message.flash.remove-subscriber-failed' => 'Error in removing subscriber.',
 
   'pl.grouperlite.table.name'  => 'Name',
   'pl.grouperlite.table.description'  => 'Description',

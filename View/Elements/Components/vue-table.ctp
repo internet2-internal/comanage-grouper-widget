@@ -51,6 +51,23 @@
                 add: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/addSubscriber",
                 group: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/groupSubscribers",
             },
+            tabs: [
+                {
+                    order: 1,
+                    label: "<?php echo _txt('pl.grouperlite.nav.memberships') ?>",
+                    id: 'memberships'
+                },
+                {
+                    order: 2,
+                    label: "<?php echo _txt('pl.grouperlite.nav.groups-can-join') ?>",
+                    id: 'join'
+                },
+                {
+                    order: 3,
+                    label: "<?php echo _txt('pl.grouperlite.nav.groups-presided') ?>",
+                    id: 'manage'
+                },
+            ]
         },
         mounted() {
             if (!this.owner) {

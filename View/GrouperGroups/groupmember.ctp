@@ -1,8 +1,6 @@
 <!--nocache-->
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
-<?php echo $this->element('GrouperLite.Components/navigation-groups', array('active' => 'groupmember')); ?>
-<?php echo $this->element('GrouperLite.Components/search', array('active' => 'groupmember')); ?>
 
 <?php echo $this->element('GrouperLite.Components/vue-table', array(
     'groupData' => json_encode(array(

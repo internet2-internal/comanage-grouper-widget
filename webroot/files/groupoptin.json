@@ -1,0 +1,14 @@
+[
+    {
+        "extension": "users",
+        "displayName": "ref:InCommon-collab:UniconTestAxel123:UniconTestAxel123 users",
+        "description": "Users role means members of the working group with access to collaboration tools.  UniconTestAxel123",
+        "uuid": "ac1641e827894283a8b7259a6549ce5c",
+        "enabled": "T",
+        "displayExtension": "UniconTestAxel123 users",
+        "name": "ref:incommon-collab:UniconTestAxel123:users",
+        "typeOfGroup": "group",
+        "idIndex": "19469",
+        "friendlyName": "UniconTestAxel123 users"
+    }
+]
