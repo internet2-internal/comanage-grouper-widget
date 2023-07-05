@@ -564,7 +564,13 @@ class GrouperGroup extends GrouperLiteAppModel
       $searchCriteria = $conditions['searchcriteria'];
 
       foreach ($pageResults as $result) {
-        $match = preg_grep("/$searchCriteria/i", $result);
+        $compare = $result;
+        unset($compare['extension']);
+        unset($compare['uuid']);
+        unset($compare['enabled']);
+        unset($compare['typeOfGroup']);
+        unset($compare['idIndex']);
+        $match = preg_grep("/$searchCriteria/i", $compare);
         if (!empty($match)) {
           $returnResults[] = $result;
         }
