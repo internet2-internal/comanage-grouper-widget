@@ -5,10 +5,7 @@ export default {
     mixins: [
         Table
     ],
-    
-    data() {
-      
-    },
+    data() {},
     computed: {
     },
     created() {},

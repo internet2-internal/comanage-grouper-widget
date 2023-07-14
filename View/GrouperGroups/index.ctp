@@ -63,7 +63,6 @@
         provide: {
             collapsed: <?php echo $config['defaultCollapse'] == 'collapsed' ? 'true' : 'false'; ?>,
             optAction: "<?php echo isset($optAction) ? $optAction : 'none'; ?>",
-            allowAddSubscribers: <?php echo isset($addSubscribers) && $addSubscribers ? 'true' : 'false' ?>,
             owner: <?php echo $treatAsOwner ? 'true' : 'false'; ?>,
             url: "<?php echo isset($actionUrl) ? $actionUrl : 'null'; ?>",
             grouperUrl: "<?php echo $grouperUrlBase ?>",
@@ -175,21 +174,3 @@
         <router-view></router-view>
     </div>
 </div>
-<?php /*
-<template v-slot:actionform="actionform">
-                <?php echo $this->Form->create(false, array(
-                    'url' => array('controller' => 'grouper_groups', 'action' => isset($optAction) ? $optAction : ''),
-                    'class' => 'd-flex justify-content-center',
-                    'id' => 'group-action'
-                )); ?>
-                <input type="hidden" name="data[GroupName]" :value="actionform.groupname" />
-                <input type="hidden" name="data[GroupDisplayName]" :value="actionform.groupdisplayname" />
-                <button
-                    :class="actionform.actiontype"
-                    class="btn btn-sm btn-block text-nowrap m-1 btn-success" type="submit">
-                    {{ actionform.actionlabel }}
-                    &nbsp;
-                    <em class="material-icons mt-0" aria-hidden="true">{{ actionform.actionicon }}</em>
-                </button>
-                <?php echo $this->Form->end(null); ?>
-            </template>*/ ?>

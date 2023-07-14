@@ -12,7 +12,7 @@ export default {
         GroupsTable,
         Members
     },
-    inject: ['api', 'allowAddSubscribers'],
+    inject: ['api'],
     methods: {
         showSubscribers(group) {
             this.$refs.members.show(group);
@@ -26,13 +26,13 @@ export default {
                         <page-count :first="paginated.start" :last="paginated.end" :total="paginated.total"></page-count>
                         <groups-table
                             :groups="paginated.records"
-                            :columns="['name', 'role', 'description', 'action']"
+                            :columns="['name', 'description', 'action']"
                             :members="true"
                             @show-subscribers="showSubscribers"></groups-table>
                     </template>
                 </pagination>
             </template>         
         </groups>
-        <members ref="members" :add="allowAddSubscribers"></members>
+        <members ref="members" :add="true" :remove="true"></members>
     `
 }

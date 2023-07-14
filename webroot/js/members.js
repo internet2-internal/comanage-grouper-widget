@@ -29,6 +29,7 @@ import Autocomplete from './autocomplete.js';
 export default {
     props: {
         add: Boolean,
+        remove: Boolean,
         default: false
     },
     inject: ['txt', 'api'],
@@ -78,7 +79,7 @@ export default {
             this.loading = false;
 
         },
-        async removeSubscriber({name}, {id}) {
+        async removeSubscriber({name}, {id, label}) {
             this.loading = true;
             const resp = await fetch(`${this.api.remove}?group=${encodeURIComponent(name)}&userId=${id}`, {
                 method: "DELETE",
@@ -90,7 +91,7 @@ export default {
             if (resp.ok) {
                 this.subscribers = [];
                 this.loadGroupSubscribers(this.group);
-                generateFlash(this.txt.removeSubscriberSuccess, 'success');
+                generateFlash(`${label} ${this.txt.removeSubscriberSuccess} ${encodeURIComponent(name)}`, 'success');
             } else {
                 this.disabled = [ ...this.disabled, id ];
                 generateFlash(this.txt.removeSubscriberError, 'error');
@@ -98,7 +99,7 @@ export default {
 
             this.loading = false;
         },
-        async addSubscriber(id) {
+        async addSubscriber({ identifier: id, label }) {
             this.loading = true;
             const { name } = this.group;
             const formData = new FormData();
@@ -114,7 +115,7 @@ export default {
             });
             if (resp.ok) {
                 this.loadGroupSubscribers(this.group);
-                generateFlash(this.txt.addSubscriberSuccess, 'success');
+                generateFlash(`${label} ${this.txt.addSubscriberSuccess} ${encodeURIComponent(name)}`, 'success');
             } else {
                 generateFlash(this.txt.addSubscriberError, 'error');
             }
@@ -157,7 +158,7 @@ export default {
                         <div class="d-flex mb-4">
                             <form id="add-user-form" class="add-user-form w-100">
                                 <label class="sr-only" for="addUser">{{ txt.search }}</label>
-                                <autocomplete :group="encodeURIComponent(this.group.name)" @add="(id) => addSubscriber(id)" />
+                                <autocomplete :group="encodeURIComponent(this.group.name)" @add="(item) => addSubscriber(item)" />
                             </form>
                         </div>
                     </div>
@@ -172,10 +173,10 @@ export default {
                                     <td>
                                         {{ subscriber.name }}
                                     </td>
-                                    <td>
+                                    <td :colspan="remove ? 1 : 2">
                                         {{ subscriber.id }}
                                     </td>
-                                    <td>
+                                    <td v-if="remove">
                                         <button :disabled="disabled.indexOf(subscriber.id) > -1" @click="removeSubscriber(group, subscriber)" class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap member-del-btn">
                                             {{ txt.remove }}
                                         </button>

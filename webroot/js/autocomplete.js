@@ -8,12 +8,13 @@ export default {
     data() {
         return {
             search: '',
-            val: ''
+            val: '',
+            item: null,
         };
     },
     methods: {
         addUser(search) {
-            this.$emit('add', search);
+            this.$emit('add', this.item);
         }
     },
     mounted(el) {
@@ -24,11 +25,14 @@ export default {
             maxShowItems: 10,
             focus: function( event, ui ) {
                 this.search = ui.item.label;
+                this.val = ui.item.identifier;
+                this.item = ui.item;
                 return false;
             },
             select: (event, ui) => {
                 this.val = ui.item.identifier;
                 this.search = ui.item.label;
+                this.item = ui.item;
                 $("#addUserbutton").prop('disabled', false).focus();
                 return false;
             },
@@ -39,7 +43,7 @@ export default {
             <input id="add-user-value" type="hidden"  name="addUser" class="form-control" v-model="val" />
             <input id="add-user-input" type="text"  name="display" class="form-control" v-model="search" />
             <div class="input-group-append">
-                <button id="addUserbutton" class=" btn btn-grouper btn-primary px-4" type="button" @click="addUser(val)">
+                <button id="addUserbutton" class=" btn btn-grouper btn-primary px-4" type="button" @click="addUser(val)" :disabled="!uten">
                     <em class="material-icons lg" aria-hidden="true">add</em>
                     <span class="ml-2">{{ txt.addUser }}</span>
                 </button>

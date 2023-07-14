@@ -58,9 +58,9 @@ $cm_grouper_lite_texts['en_US'] = array(
 
   'pl.grouperlite.message.flash.group-detail-members-failed' => 'Error in viewing the members of this group, please try again later.',
 
-  'pl.grouperlite.message.flash.add-subscriber-success' => 'Added subscriber.',
+  'pl.grouperlite.message.flash.add-subscriber-success' => 'has been added to the group:',
   'pl.grouperlite.message.flash.add-subscriber-failed' => 'Error in adding subscriber.',
-  'pl.grouperlite.message.flash.remove-subscriber-success' => 'Removed subscriber.',
+  'pl.grouperlite.message.flash.remove-subscriber-success' => 'has been removed from the group:',
   'pl.grouperlite.message.flash.remove-subscriber-failed' => 'Error in removing subscriber.',
 
   'pl.grouperlite.table.name'  => 'Name',

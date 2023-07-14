@@ -15,7 +15,7 @@ export default {
         Members,
         NestedTable,
     },
-    inject: ['txt', 'api', 'allowAddSubscribers', 'owner'],
+    inject: ['txt', 'api', 'owner'],
     data() {
         return {
             view: null,
@@ -32,9 +32,6 @@ export default {
         }
     },
     computed: {
-        nestedColumns() {
-            return this.owner ? ['name', 'role', 'description'] : ['name', 'description']
-        },
         routePath() {
             return `/groupmember/co:${this.api.co}/glid:${this.api.glid}`;
         }
@@ -44,7 +41,6 @@ export default {
         if (view !== 'working' && view !== 'adhoc') {
             view = 'adhoc';
         }
-        console.log(view);
         this.view = view;
     },
     template: /*html*/`
@@ -61,7 +57,7 @@ export default {
                         <page-count :first="paginated.start" :last="paginated.end" :total="paginated.total"></page-count>
                         <groups-table
                             :groups="paginated.records"
-                            :columns="['name', 'role', 'description', 'action']"
+                            :columns="['name', 'description', 'action']"
                             :members="true"
                             @leave-group="searchResult.leave"
                             @show-subscribers="showSubscribers"></groups-table>
@@ -73,7 +69,7 @@ export default {
                         <nested-table
                             :nested="Groups"
                             :groups="paginated.records"
-                            :columns="nestedColumns"
+                            :columns="['name', 'role', 'description']"
                             :members="true"
                             @leave-group="searchResult.leave"
                             @show-subscribers="showSubscribers"></nested-table>
@@ -81,6 +77,6 @@ export default {
                 </pagination>
             </template>         
         </groups>
-        <members ref="members" :add="allowAddSubscribers"></members>
+        <members ref="members" :add="false" :remove="false"></members>
     `
 }

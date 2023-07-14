@@ -32,6 +32,9 @@ export default {
         },
         perPage(newValue) {
             setQueryParam('limit', newValue);
+            if (newValue === 'all') {
+                this.currentPage = 1;
+            }
         },
         records(newValue) {
             if (this.numbers <= 1) {
