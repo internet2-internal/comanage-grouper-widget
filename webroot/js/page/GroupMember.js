@@ -69,7 +69,7 @@ export default {
                         <nested-table
                             :nested="Groups"
                             :groups="paginated.records"
-                            :columns="['name', 'role', 'description']"
+                            :columns="['name', 'role', 'description'].filter(c => c === 'role' ? owner ? true : false : true)"
                             :members="true"
                             @leave-group="searchResult.leave"
                             @show-subscribers="showSubscribers"></nested-table>

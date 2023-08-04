@@ -2,26 +2,19 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?php print $this->Html->script('GrouperLite.vue-router.js'); ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
-<?php $treatAsOwner = $config['isuserowner'] !== 'T'; ?>
+<?php $treatAsOwner = $config['isuserowner'] === 'T'; ?>
 <!--/nocache-->
-
 <div class="d-flex align-items-center mb-4">
     <?php print $this->Html->image('GrouperLite.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
     <h1 class="h2"><?php echo $title; ?></h1>
 </div>
 
 <script type="module">
-    <?php if(Configure::read('debug') > 0): ?>
-    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js?time=<?php print time()?>';
-    import GroupMember from '<?php print $this->webroot ?>grouper_lite/js/page/GroupMember.js?time=<?php print time()?>';
-    import GroupOptin from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOptin.js?time=<?php print time()?>';
-    import GroupOwner from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOwner.js?time=<?php print time()?>';
-    <?php else: ?>
-    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js';
-    import GroupMember from '<?php print $this->webroot ?>grouper_lite/js/page/GroupMember.js';
-    import GroupOptin from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOptin.js';
-    import GroupOwner from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOwner.js';
-    <?php endif; ?>
+    <?php $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '' ?>
+    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js<?php print $suffix; ?>';
+    import GroupMember from '<?php print $this->webroot ?>grouper_lite/js/page/GroupMember.js<?php print $suffix; ?>';
+    import GroupOptin from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOptin.js<?php print $suffix; ?>';
+    import GroupOwner from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOwner.js<?php print $suffix; ?>';
 
     <?php
     $baseUrl = $config['grouperbaseurl'];

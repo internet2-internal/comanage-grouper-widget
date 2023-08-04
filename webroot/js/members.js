@@ -79,9 +79,9 @@ export default {
             this.loading = false;
 
         },
-        async removeSubscriber({name}, {id, label}) {
+        async removeSubscriber({name, friendlyName}, {id, label}) {
             this.loading = true;
-            const resp = await fetch(`${this.api.remove}?group=${encodeURIComponent(name)}&userId=${id}`, {
+            const resp = await fetch(`${this.api.remove}?group=${(name)}&userId=${id}`, {
                 method: "DELETE",
                 headers: {
                     "Accept": "application/json",
@@ -91,7 +91,7 @@ export default {
             if (resp.ok) {
                 this.subscribers = [];
                 this.loadGroupSubscribers(this.group);
-                generateFlash(`${label} ${this.txt.removeSubscriberSuccess} ${encodeURIComponent(name)}`, 'success');
+                generateFlash(`${label} ${this.txt.removeSubscriberSuccess} ${(friendlyName)}`, 'success');
             } else {
                 this.disabled = [ ...this.disabled, id ];
                 generateFlash(this.txt.removeSubscriberError, 'error');
@@ -101,7 +101,7 @@ export default {
         },
         async addSubscriber({ identifier: id, label }) {
             this.loading = true;
-            const { name } = this.group;
+            const { friendlyName, name } = this.group;
             const formData = new FormData();
             formData.append("userId", id);
             formData.append("group", name);
@@ -115,7 +115,7 @@ export default {
             });
             if (resp.ok) {
                 this.loadGroupSubscribers(this.group);
-                generateFlash(`${label} ${this.txt.addSubscriberSuccess} ${encodeURIComponent(name)}`, 'success');
+                generateFlash(`${label} ${this.txt.addSubscriberSuccess} ${(friendlyName)}`, 'success');
             } else {
                 generateFlash(this.txt.addSubscriberError, 'error');
             }
