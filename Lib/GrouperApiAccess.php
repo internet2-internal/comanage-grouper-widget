@@ -87,7 +87,7 @@ class GrouperApiAccess
     //Build request logic
     $userId = $queryData['userId'];
     $connectionUrl = "{$this->config['fullUrl']}/subjects/$userId/groups?";
-    $connectionUrl .= "wsLiteObjectType=WsRestGetGroupsLiteRequest&actAsSubjectSourceId=ldap&actAsSubjectId=$userId";
+    $connectionUrl .= "wsLiteObjectType=WsRestGetGroupsLiteRequest&actAsSubjectId=$userId";
 
     try {
       $results = $this->http->sendRequest('GET', $connectionUrl);
