@@ -347,7 +347,7 @@ class GrouperGroupsController extends GrouperLiteAppController
           }
           foreach($emailArr as $e) {
             if($e['type'] == $pickerEmailType) {
-              $email = $e['mail'] . ' ' . $pickerDisplayTypes;
+              $email = $e['mail'];
               break;
             }
           }
