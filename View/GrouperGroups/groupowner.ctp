@@ -1,62 +1,37 @@
+<!--nocache-->
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.groups-presided')); ?>
 <?php echo $this->element('Components/navigation-groups', array('active' => 'groupowner')); ?>
 <?php echo $this->element('Components/search', array('active' => 'groupowner')); ?>
-<div class="">
-    <?php print $this->element("pagination", array(
-        'goto' => false,
-        'limit' => false,
-        'numbers' => false,
-        'counter' => true,
-        'class' => 'counter'
-    )); ?>
-    <table class="table table-striped w-100">
-        <thead>
-            <tr>
-                <th class="group name"><?php echo _txt('pl.grouperlite.table.name'); ?></th>
-                <th class="group description"><?php echo _txt('pl.grouperlite.table.description'); ?></th>
-                <th class="group status"><?php echo _txt('pl.grouperlite.table.status'); ?></th>
-                <th class="group action text-center"><?php echo _txt('pl.grouperlite.table.action'); ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($groupergroupsowner as $group) : ?>
-                <tr>
-                    <td><a href="<?php echo $this->Html->url(
-                                        array(
-                                            'controller' => 'groupergroups',
-                                            'action' => 'groupinfo',
-                                            '?' => array('groupname' => urlencode($group['name']))
-                                        )
-                                    ) ?>" title="<?php echo $group['name']; ?>"><?php echo isset($group['friendlyName']) ? $group['friendlyName'] : "No Name"; ?></a></td>
-                    <td><?php echo isset($group['description']) ? $group['description'] : "No Description"; ?></td>
-                    <td><?php echo isset($group['enabled']) && $group['enabled'] === 'T' ? 'Enabled' : 'Disabled'; ?></td>
-                    <td class="text-center">
-                        <span class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
-                            <button class="btn btn-grouper btn btn-primary btn btn-block">
-                                <?php echo _txt('pl.grouperlite.action.edit-group'); ?> &nbsp;
-                                <i class="fa fa-pencil fa-sm"></i>
-                            </button>
-                            <button class="btn btn-grouper btn btn-danger btn btn-block ml-1 mt-0">
-                                <?php echo _txt('pl.grouperlite.action.disable-group'); ?> &nbsp;
-                                <i class="fa fa-ban fa-sm"></i>
-                            </button>
-                        </span>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="5">
-                    <?php print $this->element("pagination", array(
-                        'goto' => false,
-                        'limit' => true,
-                        'numbers' => true,
-                        'counter' => false
-                    )); ?>
-                </th>
-            </tr>
-        </tfoot>
-    </table>
-</div>
+<?php
+$columns = array(
+    array('value' => 'name', 'label' => _txt('pl.grouperlite.table.name')),
+    array('value' => 'role', 'label' => _txt('pl.grouperlite.table.role')),
+    array('value' => 'description', 'label' => _txt('pl.grouperlite.table.description')),
+    array('value' => 'status', 'label' => _txt('pl.grouperlite.table.status')),
+    array('value' => 'action', 'label' => _txt('pl.grouperlite.table.action')),
+);
+
+if ($isuserowner !== 'T') {
+  array_splice($columns, 1, 1);
+}
+?>
+
+<?php echo $this->element('GrouperLite.Components/vue-table', array(
+    'groupData' => json_encode(array(
+        'adhoc' => $groupsowners,
+        'working' => array()
+    )),
+    'treatAsOwner' => $isuserowner === 'T' ? 'true' : 'false',
+    'columns' => json_encode($columns),
+    'addSubscribers' => true,
+    'members' => true
+)); ?>
+
+
+<?php if (count($groupsowners) < 1) : ?>
+  <div class="alert alert-info">
+    <p class="lead mb-0 text-center"><?php echo _txt('pl.grouperlite.groups.zero-state'); ?></p>
+  </div>
+<?php endif; ?>
+<!--/nocache-->

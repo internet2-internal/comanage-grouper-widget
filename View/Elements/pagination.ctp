@@ -36,7 +36,7 @@ $includeGoto = isset($goto) ? $goto : true;
 
 ?>
 
-<div class="<?php echo isset($class) ? $class : 'pagination' ?> d-flex justify-content-start align-items-center">
+<div class="<?php echo isset($class) ? $class : 'pagination' ?> d-flex justify-content-start align-items-center rounded-0">
     <?php if ($includeCounter) : ?>
         <div class="pagination-element pagination-counter muted">
             <?php

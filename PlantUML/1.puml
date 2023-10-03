@@ -1,0 +1,75 @@
+# Data from API call to get all Groups belong to
+@startjson
+#highlight "WsGetGroupsLiteResult" / "wsGroups"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "0" / "name"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "0" / "displayName"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "0" / "description"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "1" / "name"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "1" / "displayName"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "1" / "description"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "2" / "name"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "2" / "displayName"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "2" / "description"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "3" / "name"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "3" / "displayName"
+#highlight "WsGetGroupsLiteResult" / "wsGroups" / "3" / "description"
+{
+    "WsGetGroupsLiteResult": {
+        "resultMetadata": {
+            "success": "T",
+            "resultCode": "SUCCESS"
+        },
+        "wsSubject": {
+            "...": "..."
+        },
+        "responseMetadata": {
+            "...": "..."
+        },
+        "wsGroups": [
+            {
+                "extension": "CO_members_active",
+                "displayName": "app:comanage-provision:CO_members_active",
+                "description": "Internet2 Collaborations Active Members",
+                "uuid": "f5dae468b9d9429993992781712c2f83",
+                "enabled": "T",
+                "displayExtension": "CO_members_active",
+                "name": "app:comanage-provision:CO_members_active",
+                "typeOfGroup": "group",
+                "idIndex": "11104"
+            },
+            {
+                "extension": "grouperUiUserData",
+                "displayName": "etc:grouperUi:grouperUiUserData",
+                "description": "Internal group for grouper which has ...",
+                "uuid": "2748e23e51174145a4dc4d9e115c59da",
+                "enabled": "T",
+                "displayExtension": "grouperUiUserData",
+                "name": "etc:grouperUi:grouperUiUserData",
+                "typeOfGroup": "group",
+                "idIndex": "10015"
+            },
+            {
+                "extension": "AdministeredByUniconFolks",
+                "displayName": "sandbox:UniconTest:Administered By Unicon Folks",
+                "description": "Description goes here",
+                "uuid": "0b26aa411a99405b9440be3d0b18dafa",
+                "enabled": "T",
+                "displayExtension": "Administered By Unicon Folks",
+                "name": "sandbox:UniconTest:AdministeredByUniconFolks",
+                "typeOfGroup": "group",
+                "idIndex": "18451"
+            },
+            {
+                "extension": "MembersFromUniconAZ",
+                "displayName": "sandbox:UniconTest:Members At Unicon in AZ",
+                "uuid": "7a9f3b9837024a56b12a2a6259d520e0",
+                "enabled": "T",
+                "displayExtension": "Members At Unicon in AZ",
+                "name": "sandbox:UniconTest:MembersFromUniconAZ",
+                "typeOfGroup": "group",
+                "idIndex": "18447"
+            }
+        ]
+    }
+}
+@endjson

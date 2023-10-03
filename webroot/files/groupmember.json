@@ -1,0 +1,207 @@
+{
+    "adhoc": [
+        {
+            "extension": "admins",
+            "displayName": "app:Confluence:UniconTestAxel123:admins",
+            "description": "Admins of confluence space for working group.  UniconTestAxel123",
+            "uuid": "1a0cc0cde33b4556b0565aa1f9c11f7a",
+            "enabled": "T",
+            "displayExtension": "admins",
+            "name": "app:Confluence:UniconTestAxel123:admins",
+            "typeOfGroup": "group",
+            "idIndex": "19473",
+            "optOut": false,
+            "friendlyName": "admins"
+        },
+        {
+            "extension": "subscribers",
+            "displayName": "app:sympa:incommon:AdminTestWG:AdminTest WG subscribers",
+            "description": "Subscribers list receives working group emails.  Test Create of a WG by an Admin",
+            "uuid": "2e421ab17fc94537a6efcdc38580a093",
+            "enabled": "T",
+            "displayExtension": "AdminTest WG subscribers",
+            "name": "app:sympa:incommon:AdminTestWG:subscribers",
+            "typeOfGroup": "group",
+            "idIndex": "19403",
+            "optOut": false,
+            "friendlyName": "AdminTest WG subscribers"
+        },
+        {
+            "extension": "subscribers",
+            "displayName": "app:sympa:incommon:Bills Group:subscribers",
+            "description": "Subscribers list receives working group emails.  Bills Working Group for testing and splunking",
+            "uuid": "a564f37496524696b486cffbddabd09d",
+            "enabled": "T",
+            "displayExtension": "subscribers",
+            "name": "app:sympa:incommon:BillsGroup:subscribers",
+            "typeOfGroup": "group",
+            "idIndex": "19123",
+            "optOut": false,
+            "friendlyName": "subscribers"
+        },
+        {
+            "extension": "subscribers",
+            "displayName": "app:sympa:incommon:incommon-comanage:subscribers",
+            "uuid": "108785997dd7427ca06d5cdb0991cbad",
+            "enabled": "T",
+            "displayExtension": "subscribers",
+            "name": "app:sympa:incommon:incommon-comanage:subscribers",
+            "typeOfGroup": "group",
+            "idIndex": "19995",
+            "optOut": false,
+            "friendlyName": "subscribers"
+        },
+        {
+            "extension": "subscriber",
+            "displayName": "app:sympa:internet2:d_iam_c:Drew's IAM Committee Subscriber",
+            "description": "Mailing List: Drew's IAM Committee",
+            "uuid": "3f4c50ee4ce542a6911dfd7cc4191799",
+            "enabled": "T",
+            "displayExtension": "Drew's IAM Committee Subscriber",
+            "name": "app:sympa:internet2:d_iam_c:subscriber",
+            "typeOfGroup": "group",
+            "idIndex": "21843",
+            "optOut": false,
+            "friendlyName": "Drew's IAM Committee Subscriber"
+        },
+        {
+            "extension": "users",
+            "displayName": "ref:InCommon-collab:AdminTestWG:AdminTestWG users",
+            "description": "This is the AdminTestWG user group",
+            "uuid": "f092236c89254dc6b7f180706a5c5ad3",
+            "enabled": "T",
+            "displayExtension": "AdminTestWG users",
+            "name": "ref:incommon-collab:AdminTestWG:users",
+            "typeOfGroup": "group",
+            "idIndex": "19400",
+            "optOut": true,
+            "friendlyName": "AdminTestWG users"
+        },
+        {
+            "extension": "users",
+            "displayName": "ref:InCommon-collab:BillsGroup:BillsGroupUsers",
+            "description": "Bills Group of Users",
+            "uuid": "215aead1b2a14464a65ce3723f326414",
+            "enabled": "T",
+            "displayExtension": "BillsGroupUsers",
+            "name": "ref:incommon-collab:BillsGroup:users",
+            "typeOfGroup": "group",
+            "idIndex": "20042",
+            "optOut": true,
+            "friendlyName": "BillsGroupUsers"
+        },
+        {
+            "extension": "COmanage-UsersGroup-Members",
+            "displayName": "ref:InCommon-collab:COmanage:COmanage-UsersGroup-Members",
+            "description": "COmanage Users Group Members",
+            "uuid": "3ce99f5fc09c42968fae4afe5e63831d",
+            "enabled": "T",
+            "displayExtension": "COmanage-UsersGroup-Members",
+            "name": "ref:incommon-collab:COmanage:COmanage-UsersGroup-Members",
+            "typeOfGroup": "group",
+            "idIndex": "19996",
+            "optOut": true,
+            "friendlyName": "COmanage-UsersGroup-Members"
+        },
+        {
+            "extension": "member",
+            "displayName": "ref:InCommon-collab:Drew's IAM Committee:Drew's IAM Committee Member",
+            "description": "Drew's IAM Committee member.",
+            "uuid": "1eafe705651c41fc8e6c50dc753c0891",
+            "enabled": "T",
+            "displayExtension": "Drew's IAM Committee Member",
+            "name": "ref:incommon-collab:d_iam_c:member",
+            "typeOfGroup": "group",
+            "idIndex": "20536",
+            "optOut": true,
+            "friendlyName": "Drew's IAM Committee Member"
+        },
+        {
+            "extension": "users",
+            "displayName": "ref:InCommon-collab:UniconTestAxel333:UniconTestAxel333 users",
+            "description": "Users role means members of the working group with access to collaboration tools.  UniconTestAxel333",
+            "uuid": "5b84ccacb8a940409f5e126ecabbb9e2",
+            "enabled": "T",
+            "displayExtension": "UniconTestAxel333 users",
+            "name": "ref:incommon-collab:UniconTestAxel333:users",
+            "typeOfGroup": "group",
+            "idIndex": "19481",
+            "optOut": true,
+            "friendlyName": "UniconTestAxel333 users"
+        },
+        {
+            "extension": "subscriber",
+            "displayName": "sandbox:sympa:service:mailing_list:internet2:IAM Fans:IAM Fans Subscriber",
+            "description": "Mailing list for people who are Identity and Access Mangement fanatics",
+            "alternateName": "sandbox:sympa:service:mailing_list:internet2:iam_fans:iam_fans_subscriber",
+            "uuid": "0b23539aa1954f3e8cdd619d3f9e02b6",
+            "enabled": "T",
+            "displayExtension": "IAM Fans Subscriber",
+            "name": "sandbox:sympa:service:mailing_list:internet2:iam_fans:subscriber",
+            "typeOfGroup": "group",
+            "idIndex": "19208",
+            "optOut": true,
+            "friendlyName": "IAM Fans Subscriber"
+        },
+        {
+            "extension": "user",
+            "displayName": "test:OptInOptOut:OptInOptOut User",
+            "description": "This group can be used in general to be provided privs for opting in and out just for folks in the group vs every entity",
+            "alternateName": "test:optinOptout",
+            "uuid": "13bed1e3e58148ec87400c43c9c3c824",
+            "enabled": "T",
+            "displayExtension": "OptInOptOut User",
+            "name": "test:optinoptout:user",
+            "typeOfGroup": "group",
+            "idIndex": "19109",
+            "optOut": true,
+            "friendlyName": "OptInOptOut User"
+        }
+    ],
+    "working": [
+        {
+            "WGName": "AdminTestWG",
+            "WGShowName": "AdminTestWG",
+            "Groups": [
+                {
+                    "extension": "users",
+                    "displayName": "app:Confluence:AdminTestWG:users",
+                    "description": "Users of confluence space for working group.  Test Create of a WG by an Admin",
+                    "uuid": "caf29f77fdb948eb90a43756f8b3434a",
+                    "enabled": "T",
+                    "displayExtension": "users",
+                    "name": "app:Confluence:AdminTestWG:users",
+                    "typeOfGroup": "group",
+                    "idIndex": "19405",
+                    "optOut": false,
+                    "WGName": "AdminTestWG",
+                    "WGShowName": "AdminTestWG",
+                    "WGRole": "users",
+                    "WGApp": "Confluence"
+                }
+            ]
+        },
+        {
+            "WGName": "BillsGroup",
+            "WGShowName": "Bills Group",
+            "Groups": [
+                {
+                    "extension": "users",
+                    "displayName": "app:Confluence:Bills Group:users",
+                    "description": "Users of confluence space for working group.  Bills Working Group for testing and splunking",
+                    "uuid": "d991a05d5e85494db17e09cc46af7274",
+                    "enabled": "T",
+                    "displayExtension": "users",
+                    "name": "app:Confluence:BillsGroup:users",
+                    "typeOfGroup": "group",
+                    "idIndex": "19125",
+                    "optOut": false,
+                    "WGName": "BillsGroup",
+                    "WGShowName": "Bills Group",
+                    "WGRole": "users",
+                    "WGApp": "Confluence"
+                }
+            ]
+        }
+    ]
+}

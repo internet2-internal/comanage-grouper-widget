@@ -2,7 +2,7 @@
     <div class="form-group row py-2 bg-light">
         <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.work-group-extension.label'), array(
             'for' => 'gsh_input_workingGroupExtension',
-            'class' => "col-sm-3 col-form-label"
+            'class' => "col-sm-3 col-form-label d-flex align-items-center"
         )); ?>
         <div class="col-sm-9">
             <?php echo $this->Form->input('gsh_input_workingGroupExtension', array(
@@ -17,7 +17,7 @@
     <div class="form-group row py-2 bg-light">
         <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.work-group-disp-extension.label'), array(
             'for' => 'gsh_input_workingGroupDisplayExtension',
-            'class' => "col-sm-3 col-form-label"
+            'class' => "col-sm-3 col-form-label d-flex align-items-center"
         )); ?>
         <div class="col-sm-9">
             <?php echo $this->Form->input('gsh_input_workingGroupDisplayExtension', array(
@@ -31,7 +31,7 @@
     <div class="form-group row py-2 bg-light">
         <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.work-group-description.label'), array(
             'for' => 'gsh_input_workingGroupDescription',
-            'class' => "col-sm-3 col-form-label"
+            'class' => "col-sm-3 col-form-label d-flex align-items-center"
         )); ?>
         <div class="col-sm-9">
             <?php echo $this->Form->input('gsh_input_workingGroupDescription', array(
@@ -42,20 +42,17 @@
             )); ?>
         </div>
     </div>
-    <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.enable-email-list.label'), array(
-            'for' => 'gsh_input_isSympa',
-            'class' => "col-sm-3 col-form-label"
-        )); ?>
+    <fieldset class="form-group row py-2 bg-light">
+        <legend class="col-form-label float-sm-left col-sm-3 py-0 d-flex align-items-center"><?php echo _txt('pl.grouperlite.form.template.enable-email-list.label'); ?></legend>
         <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isSympa',
                 array(
-                    'label' => false,
+                    'label' => true,
                     'class' => 'form-check-input',
                     'legend' => false,
                     'id' => 'gsh_input_isSympa',
-                    'before' => '<div class="form-check form-check-inline">',
+                    'before' => '<div class="form-check form-check-inline align-items-center">',
                     'separator' => '</div><div class="form-check form-check-inline">',
                     'after' => '</div>',
                     'options' => array(
@@ -67,14 +64,14 @@
                 )
             ); ?>
         </div>
-    </div>
-    <div class="form-group row py-2 bg-light sympa-option">
-        <legend class="col-form-label col-sm-3 pt-0"><?php echo _txt('pl.grouperlite.form.template.domain.label'); ?></legend>
+    </fieldset>
+    <fieldset class="form-group row py-2 bg-light sympa-option">
+        <legend class="col-form-label float-sm-left col-sm-3 py-0 pl-4 d-flex align-items-center"><?php echo _txt('pl.grouperlite.form.template.domain.label'); ?></legend>
         <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_sympaDomain',
                 array(
-                    'label' => false,
+                    'label' => true,
                     'class' => 'form-check-input',
                     'legend' => false,
                     'id' => 'gsh_input_sympaDomain',
@@ -89,17 +86,14 @@
                 )
             ); ?>
         </div>
-    </div>
-    <div class="form-group row py-2 bg-light sympa-option">
-        <?php echo $this->Form->label(false, "Is moderated?", array(
-            'for' => 'gsh_input_isSympaModerated',
-            'class' => "col-sm-3 col-form-label"
-        )); ?>
+    </fieldset>
+    <fieldset class="form-group row py-2 bg-light sympa-option">
+        <legend class="col-form-label float-sm-left col-sm-3 py-0 pl-4 d-flex align-items-center"><?php echo _txt('pl.grouperlite.form.template.is-moderated.label'); ?></legend>
         <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isSympaModerated',
                 array(
-                    'label' => false,
+                    'label' => true,
                     'class' => 'form-check-input',
                     'legend' => false,
                     'id' => 'gsh_input_isSympaModerated',
@@ -115,17 +109,14 @@
                 )
             ); ?>
         </div>
-    </div>
-    <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.is-optin.label'), array(
-            'for' => 'gsh_input_isOptin',
-            'class' => "col-sm-3 col-form-label"
-        )); ?>
+    </fieldset>
+    <fieldset class="form-group row py-2 bg-light">
+        <legend class="col-form-label float-sm-left col-sm-3 py-0 d-flex align-items-center"><?php echo _txt('pl.grouperlite.form.template.is-optin.label'); ?></legend>
         <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isOptin',
                 array(
-                    'label' => false,
+                    'label' => true,
                     'class' => 'form-check-input',
                     'legend' => false,
                     'id' => 'gsh_input_isOptin',
@@ -141,7 +132,7 @@
                 )
             ); ?>
         </div>
-    </div>
+    </fieldset>
     <!--<div class="form-group row py-2 bg-light">
         <?php /*echo $this->Form->label(false, "Days for Attestation", array(
             'for' => 'gsh_input_attestationDays',
@@ -159,16 +150,13 @@
             ));*/ ?>
         </div>
     </div>-->
-    <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.add-wiki.label'), array(
-            'for' => 'gsh_input_isConfluence',
-            'class' => "col-sm-3 col-form-label"
-        )); ?>
+    <fieldset class="form-group row py-2 bg-light">
+        <legend class="col-form-label float-sm-left col-sm-3 py-0 d-flex align-items-center"><?php echo _txt('pl.grouperlite.form.template.add-wiki.label'); ?></legend>
         <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isConfluence',
                 array(
-                    'label' => false,
+                    'label' => true,
                     'class' => 'form-check-input',
                     'legend' => false,
                     'id' => 'gsh_input_isConfluence',
@@ -184,17 +172,14 @@
                 )
             ); ?>
         </div>
-    </div>
-    <div class="form-group row py-2 bg-light">
-        <?php echo $this->Form->label(false, _txt('pl.grouperlite.form.template.add-project.label'), array(
-            'for' => 'gsh_input_isJira',
-            'class' => "col-sm-3 col-form-label"
-        )); ?>
+    </fieldset>
+    <fieldset class="form-group row py-2 bg-light">
+        <legend class="col-form-label float-sm-left col-sm-3 py-0 d-flex align-items-center"><?php echo _txt('pl.grouperlite.form.template.add-project.label'); ?></legend>
         <div class="col-sm-9 d-flex align-items-center">
             <?php echo $this->Form->input(
                 'gsh_input_isJira',
                 array(
-                    'label' => false,
+                    'label' => true,
                     'class' => 'form-check-input',
                     'legend' => false,
                     'id' => 'gsh_input_isJira',
@@ -210,7 +195,7 @@
                 )
             ); ?>
         </div>
-    </div>
+    </fieldset>
     <div class="form-group row py-2 bg-lighter">
         <div class="col-sm-9 offset-sm-3">
             <?php echo $this->Form->button(_txt('pl.grouperlite.form.group.action.save'), array(

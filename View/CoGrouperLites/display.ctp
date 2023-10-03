@@ -25,7 +25,7 @@
  *
  * @link          http://www.internet2.edu/comanage COmanage Project
  * @package       registry
- * @since         COmanage Registry v3.2.0
+ * @since         COmanage Registry v4.1.1
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -33,98 +33,91 @@
 
 $divid = $vv_config['CoGrouperLite']['co_dashboard_widget_id'];
 
+// $coid = $config['co'];
+// $glid = $config['glid'];
+
+$this->extend('/GrouperGroups/base');
 echo $this->element('GrouperLite.base-styles');
 
-?>
+$idsuffix = rand();
 
-<div class="container-fluid p-0 grouper">
+?>
+<script type="module">
+    <?php if(Configure::read('debug') > 0): ?>
+    import Dashboard from '<?php print $this->webroot ?>grouper_lite/js/dashboard.js?time=<?php print time()?>';
+    <?php else: ?>
+    import Dashboard from '<?php print $this->webroot ?>grouper_lite/js/dashboard.js';
+    <?php endif; ?>
+    
+    const app = Vue.createApp({
+        data() {
+            return {
+                co: "<?php echo $coid ?>",
+                glid: "<?php echo $glid ?>",
+                pages: [
+                    {
+                        label: "<?php echo _txt('pl.grouperlite.nav.memberships'); ?>",
+                        url: "<?php print $this->Html->url(
+                            array(
+                                'plugin' => "grouper_lite",
+                                'controller' => 'grouper_groups',
+                                'action' => 'groupmember',
+                                'co' => $coid,
+                                'glid' => $glid
+                            )
+                        ); ?>"
+                    },
+                    {
+                        label: "<?php echo _txt('pl.grouperlite.nav.groups-can-join'); ?>",
+                        url: "<?php print $this->Html->url(
+                            array(
+                                'plugin' => "grouper_lite",
+                                'controller' => 'grouper_groups',
+                                'action' => 'groupoptin',
+                                'co' => $coid,
+                                'glid' => $glid
+                            )
+                        ); ?>"
+                    },
+                    {
+                        label: "<?php echo _txt('pl.grouperlite.nav.groups-presided'); ?>",
+                        url: "<?php print $this->Html->url(
+                            array(
+                                'plugin' => "grouper_lite",
+                                'controller' => 'grouper_groups',
+                                'action' => 'groupowner',
+                                'co' => $coid,
+                                'glid' => $glid
+                            )
+                        ); ?>"
+                    }
+                ]
+            }
+        },
+        components: {
+            Dashboard
+        }
+    });
+
+    $(document).ready(function () {
+        app.mount('#grouper-lite-widget-<?php echo $idsuffix; ?>');
+    });
+</script>
+
+<div class="container-fluid p-0 grouper"  id="grouper-lite-widget-<?php echo $idsuffix; ?>">
     <div class="row no-gutters">
-        <div class="col-12 col-lg-8 col-xl-6">
-            <div class="border rounded">
+        <div class="col-xl-6 col-lg-8 col-xs-12">
+            <div class="border rounded container ml-0 mr-auto">
                 <div class="row no-gutters py-2">
-                    <div class="col-xs-4 col-md-4">
+                    <div class="col-xs-12 col-md-6">
                         <div class="p-4 h-100 d-flex flex-md-column justify-content-center flex-row align-items-center">
                             <?php print $this->Html->image('GrouperLite.grouper-logo.png', array('class' => 'logo-fluid')); ?>
                         </div>
                     </div>
-                    <div class="col-xs-4 col-md-4">
-                        <h6 class="text-center mb-2 mt-2"><i class="fa fa-users"></i>&nbsp; Groups</h6>
-                        <div class="px-4 d-flex flex-column justify-content-center">
-                            <a class="btn btn-primary" href="<?php print $this->Html->url(
-                                                                    array(
-                                                                        'plugin' => "grouper_lite",
-                                                                        'controller' => 'GrouperGroups',
-                                                                        'action' => 'groupoptin',
-                                                                        'co' => $coid,
-                                                                        'glid' => $glid
-                                                                    )
-                                                                ); ?>">
-                                <?php echo _txt('pl.grouperlite.nav.groups-can-join'); ?>
-                            </a>
-                            <a class="btn btn-primary mt-1" href="<?php print $this->Html->url(
-                                                                        array(
-                                                                            'plugin' => "grouper_lite",
-                                                                            'controller' => 'GrouperGroups',
-                                                                            'action' => 'groupmember',
-                                                                            'co' => $coid,
-                                                                            'glid' => $glid
-                                                                        )
-                                                                    ); ?>">
-                                <?php echo _txt('pl.grouperlite.nav.memberships'); ?>
-
-                            </a>
-                            <a class="btn btn-primary mt-1" href="<?php print $this->Html->url(
-                                                                        array(
-                                                                            'plugin' => "grouper_lite",
-                                                                            'controller' => 'GrouperGroups',
-                                                                            'action' => 'groupowner',
-                                                                            'co' => $coid,
-                                                                            'glid' => $glid
-                                                                        )
-                                                                    ); ?>">
-                                <?php echo _txt('pl.grouperlite.nav.groups-presided'); ?>
-
-                            </a>
-                        </div>
-                    </div>
-                    <div class="col-xs-4 col-md-4 border-left">
-                        <h6 class="text-center mb-2 mt-2"><i class="fa fa-envelope"></i>&nbsp; Email Lists</h6>
-                        <div class="px-4 d-flex flex-column justify-content-center">
-                            <a class="btn btn-secondary" href="<?php print $this->Html->url(
-                                                                    array(
-                                                                        'plugin' => "grouper_lite",
-                                                                        'controller' => 'GrouperGroups',
-                                                                        'action' => 'emaillistsoptin',
-                                                                        'co' => $coid,
-                                                                        'glid' => $glid
-                                                                    )
-                                                                ); ?>">
-                                <?php echo _txt('pl.grouperlite.nav.emaillists-join'); ?>
-                            </a>
-                            <a class="btn btn-secondary mt-1" href="<?php print $this->Html->url(
-                                                                        array(
-                                                                            'plugin' => "grouper_lite",
-                                                                            'controller' => 'GrouperGroups',
-                                                                            'action' => 'emaillistsMember',
-                                                                            'co' => $coid,
-                                                                            'glid' => $glid
-                                                                        )
-                                                                    ); ?>">
-                                <?php echo _txt('pl.grouperlite.nav.emaillists-member'); ?>
-
-                            </a>
-                            <a class="btn btn-secondary mt-1" href="<?php print $this->Html->url(
-                                                                        array(
-                                                                            'plugin' => "grouper_lite",
-                                                                            'controller' => 'GrouperGroups',
-                                                                            'action' => 'emaillistsManage',
-                                                                            'co' => $coid,
-                                                                            'glid' => $glid
-                                                                        )
-                                                                    ); ?>">
-                                <?php echo _txt('pl.grouperlite.nav.emaillists-manage'); ?>
-
-                            </a>
+                    <div class="col-xs-12 col-md-6">
+                        <h3 class="text-center mb-2 mt-2 h6"><em class="material-icons text-grouper" aria-hidden="true">group</em>&nbsp; <?php echo _txt('pl.grouperlite.dashboard.heading.groups'); ?></h3>
+                        <div>
+                            <dashboard :pages="pages"></dashboard>
                         </div>
                     </div>
                 </div>

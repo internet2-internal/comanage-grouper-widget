@@ -1,40 +1,29 @@
-<script type="text/javascript">
-    $(function() {
-        var collapse = $(".collapse"),
-            btn = $(".adv-search-link"),
-            open = false;
-
-        btn.addClass("active");
-        collapse.hide();
-        btn.click(function(ev) {
-            ev.preventDefault();
-            open = !open;
-            collapse.slideToggle();
-            btn.toggleClass('active');
-            btn.find('.fa').toggleClass('fa-caret-down').toggleClass('fa-caret-up');
-        });
-    });
-</script>
 <?php echo $this->Form->create(false, array(
-    'url' => array('controller' => 'groupergroups', 'action' => $active),
+    'url' => array('controller' => 'grouper_groups', 'action' => $active),
     'class' => 'search mb-4'
 )); ?>
 <div id="search-grouper-form">
     <div class="d-flex">
+        <label class="sr-only" for="search"><?php echo _txt('pl.grouperlite.search.tags.text'); ?></label>
         <div class="input-group input-group-search">
-            <?php echo $this->Form->input("search", array('label' => false, 'class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
+
             <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
-            <div class="input-group-append">
-                <?php if (isset($searchcriteria) && $searchcriteria !== '') { ?>
-                    <button class="btn btn-grouper btn-outline-secondary" type="button" value="Clear" id="reset-search">
-                        <i class="fa fa-times fa-lg"></i>
-                    </button>
-                <?php } ?>
+            <div class="input-group-prepend">
+
                 <button class="btn btn-grouper btn-primary px-4" type="submit" value="Submit">
-                    <i class="fa fa-search"></i>
-                    <span class="ml-2"><?php echo _txt('pl.grouperlite.action.search'); ?></span>
+                    <em class="material-icons" aria-hidden="true">search</em>
+                    <span class="ml-2 text-sml"><?php echo _txt('pl.grouperlite.action.search'); ?></span>
                 </button>
             </div>
+            <?php echo $this->Form->input("search", array('label' => false, 'class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
+            <?php if (isset($searchcriteria) && $searchcriteria !== '') { ?>
+                <div class="input-group-append">
+                    <button class="btn btn-grouper btn-outline-secondary shadow-none" type="button" value="Clear" id="reset-search" aria-label="<?php echo _txt("pl.grouperlite.action.clear"); ?>">
+                        <em class="material-icons lg" aria-hidden="true">close</em>
+                        <span class="sr-only"><?php echo _txt("pl.grouperlite.action.clear"); ?></span>
+                    </button>
+                </div>
+            <?php } ?>
         </div>
     </div>
     <script>

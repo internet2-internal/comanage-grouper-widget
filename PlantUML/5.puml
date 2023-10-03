@@ -1,0 +1,121 @@
+# Removed "enabled"", "typeOfGroup", ""uuid"" and "idIndex" from returned records for brevity
+@startjson
+{
+"wsGroups": [
+            {
+                "extension": "CO_members_active",
+                "displayName": "app:comanage-provision:CO_members_active",
+                "description": "Internet2 Collaborations Active Members",
+                "displayExtension": "CO_members_active",
+                "name": "app:comanage-provision:CO_members_active",
+                "typeOfGroup": "group",
+                "idIndex": "11104"
+            },
+            {
+                "extension": "admins",
+                "displayName": "app:confluence:Axel Working Group:admins",
+                "description": "Admins of confluence space for working group.  Axel's working group for testing",
+                "displayExtension": "admins",
+                "name": "app:confluence:AxelWorkingGroup:admins"
+            },
+            {
+                "extension": "users",
+                "displayName": "app:confluence:Axel Working Group:users",
+                "description": "Users of confluence space for working group.  Axel's working group for testing",
+                "displayExtension": "users",
+                "name": "app:confluence:AxelWorkingGroup:users"
+            },
+            {
+                "extension": "admins",
+                "displayName": "app:confluence:NewWorkingGroupTest1155:admins",
+                "description": "Admins of confluence space for working group.  NewWorkingGroupTest1155",
+                "displayExtension": "admins",
+                "name": "app:confluence:NewWorkingGroupTest1155:admins"
+            },
+            {
+                "extension": "admins",
+                "displayName": "app:jira:AxelWorkingGroup:admins",
+                "description": "Users of jira project for working group.  Axel's working group for testing",
+                "displayExtension": "admins",
+                "name": "app:jira:AxelWorkingGroup:admins"
+            },
+            {
+                "extension": "users",
+                "displayName": "app:jira:AxelWorkingGroup:users",
+                "description": "Subscribers list receives working group emails.  Axel's working group for testing",
+                "displayExtension": "users",
+                "name": "app:jira:AxelWorkingGroup:users"
+            },
+            {
+                "extension": "admins",
+                "displayName": "app:jira:NewWorkingGroupTest1155:admins",
+                "description": "Users of jira project for working group.  NewWorkingGroupTest1155",
+                "displayExtension": "admins",
+                "name": "app:jira:NewWorkingGroupTest1155:admins"
+            },
+            {
+                "extension": "owners",
+                "displayName": "app:sympa:internet2:AxelWorkingGroup:owners",
+                "description": "Owners list manages the email list for the working group.  Axel's working group for testing",
+                "displayExtension": "owners",
+                "name": "app:sympa:internet2:AxelWorkingGroup:owners"
+            },
+            {
+                "extension": "subscribers",
+                "displayName": "app:sympa:internet2:AxelWorkingGroup:subscribers",
+                "description": "Subscribers list receives working group emails.  Axel's working group for testing",
+                "displayExtension": "subscribers",
+                "name": "app:sympa:internet2:AxelWorkingGroup:subscribers"
+            },
+            {
+                "extension": "owners",
+                "displayName": "app:sympa:internet2:NewWorkingGroupTest1155:owners",
+                "description": "Owners list manages the email list for the working group.  NewWorkingGroupTest1155",
+                "displayExtension": "owners",
+                "name": "app:sympa:internet2:NewWorkingGroupTest1155:owners"
+            },
+            {
+                "extension": "grouperUiUserData",
+                "displayName": "etc:grouperUi:grouperUiUserData",
+                "description": "Internal group for grouper which has user data stored ...",
+                "displayExtension": "grouperUiUserData",
+                "name": "etc:grouperUi:grouperUiUserData"
+            },
+            {
+                "extension": "sysadmingroup",
+                "displayName": "etc:sysadmingroup",
+                "description": "system administrators with all privileges",
+                "displayExtension": "sysadmingroup",
+                "name": "etc:sysadmingroup"
+            },
+            {
+                "extension": "admins",
+                "displayName": "ref:InCommon-collab:AxelWorkingGroup:AxelWorkingGroup admins",
+                "description": "Admins role means can manage / attest the working group.  Axel's working group for testing",
+                "displayExtension": "AxelWorkingGroup admins",
+                "name": "ref:incommon-collab:AxelWorkingGroup:admins"
+            },
+            {
+                "extension": "users",
+                "displayName": "ref:InCommon-collab:AxelWorkingGroup:AxelWorkingGroup users",
+                "description": "Users role means members of the working group with access to collaboration tools.  Axel's working group for testing",
+                "displayExtension": "AxelWorkingGroup users",
+                "name": "ref:incommon-collab:AxelWorkingGroup:users"
+            },
+            {
+                "extension": "admins",
+                "displayName": "ref:InCommon-collab:NewWorkingGroupTest1155:NewWorkingGroupTest1155 admins",
+                "description": "Admins role means can manage / attest the working group.  NewWorkingGroupTest1155",
+                "displayExtension": "NewWorkingGroupTest1155 admins",
+                "name": "ref:incommon-collab:NewWorkingGroupTest1155:admins"
+            },
+            {
+                "extension": "workinggroupadmins",
+                "displayName": "ref:workinggroupadmins",
+                "description": "Being a member of this group enables you to create collaboration groups under ...",
+                "displayExtension": "workinggroupadmins",
+                "name": "ref:workinggroupadmins"
+            }
+        ]
+}
+@endjson
