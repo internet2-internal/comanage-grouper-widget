@@ -33,9 +33,6 @@
 
 $divid = $vv_config['CoGrouperLite']['co_dashboard_widget_id'];
 
-// $coid = $config['co'];
-// $glid = $config['glid'];
-
 $this->extend('/GrouperGroups/base');
 echo $this->element('GrouperLite.base-styles');
 
