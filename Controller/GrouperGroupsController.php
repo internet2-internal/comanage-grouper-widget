@@ -26,8 +26,8 @@
  */
 
 App::uses('Validator', 'Vendor/cakephp/Validation');
-App::uses('CoGrouperLite', 'GrouperLite.Model/');
-App::uses('GrouperGroup', 'GrouperLite.Model/');
+App::uses('CoGrouperLite', 'GrouperLiteWidget.Model/');
+App::uses('GrouperGroup', 'GrouperLiteWidget.Model/');
 App::uses('Identifier', 'Model');
 
 /**
@@ -35,10 +35,19 @@ App::uses('Identifier', 'Model');
  * Main Class for Grouper Lite functionality
  *
  */
-class GrouperGroupsController extends GrouperLiteAppController
+class GrouperGroupsController extends GrouperLiteWidgetAppController
 {
   public $helpers = array('Html', 'Form', 'Flash');
-  public $uses = array('GrouperLite.GrouperGroup', 'CoPerson');
+
+  // Dynamic properties are deprecated so we will define the property here
+  protected $userId = null;
+
+  public $uses = array(
+    'GrouperLiteWidget.GrouperGroup',
+    'GrouperLiteWidget.CoGrouperLiteWidget',
+    'Identifier',
+    'CoPerson');
+
   public $components = array('Flash', 'Paginator', 'RequestHandler', 'Security' => array(
     'validatePost' => false,
     'csrfUseOnce' => false
@@ -56,6 +65,11 @@ class GrouperGroupsController extends GrouperLiteAppController
   {
     parent::beforeFilter();
 
+    if(empty($this->request->params['named']['glid'])) {
+      throw new InvalidArgumentException(_txt('er.grouperlite.glid'),
+                                             HttpStatusCodesEnum::HTTP_BAD_REQUEST);
+    }
+
     $this->Security->unlockedActions = array(
       'removeSubscriber',
       'addSubscriber',
@@ -66,70 +80,37 @@ class GrouperGroupsController extends GrouperLiteAppController
       'groupOwner'
     );
 
-    //Need to find which plugin instance choosing, if more than one from cm_co_grouper_lites
-    // table being used in COmanage.
-    $grouperConnData = $this->Session->read('Plugin.Grouper.Api');
-    if ($this->Session->check('Plugin.Grouper.Api.id') && count($grouperConnData) == 10) {
-      if (isset($this->passedArgs['glid'])) {
-        if ($this->Session->read('Plugin.Grouper.Api.id') !== $this->passedArgs['glid']) {
-          $this->setConnection();
-        }
-      }
-    } else {
-      if (!isset($this->passedArgs['glid'])) {
-        //If user links directly to GrouperLite url, will be redirected to main index to choose an
-        //appropriate Dashboard Widget.
-        return $this->redirect('/');
-      }
-      $this->setConnection();
+    if ($this->request->is('ajax')) {
+      $this->response->disableCache();
+      $this->RequestHandler->addInputType('json', array('json_decode', true));
     }
 
-    //Also check for CO of Organization
-    if (!$this->Session->check('Plugin.Grouper.Api.co')) {
-      $this->Session->write('Plugin.Grouper.Api.co', $this->passedArgs['co']);
-    }
+    // Get the config
+    $args = array();
+    $args['conditions']['CoGrouperLiteWidget.id'] = $this->request->params["named"]["glid"];
+    $args['contain'] = false;
+    $cfg = $this->CoGrouperLiteWidget->find('first', $args);
+    // Set the config so that everybody can access it
+    $this->CoGrouperLiteWidget->setConfig($cfg);
   }
 
   /**
-   * Adding Grouper Conn info to SESSION for use in Lib/GrouperApiAccess.php
+   * Callback after controller methods are invoked but before views are rendered.
+   * - precondition: Request Handler component has set $this->request
+   *
+   * @since  COmanage Registry v4.4.0
    */
-  private function setConnection()
-  {
-    $this->Session->write('Plugin.Grouper.Api.id', $this->passedArgs['glid']);
-    $this->Session->write('Plugin.Grouper.Api.co', $this->passedArgs['co']);
 
-    //Now get the setup Dasboard instance from db for connection info.
-    $getConnInfo = new CoGrouperLite();
-    $connectionInfo = $getConnInfo->findById($this->passedArgs['glid']);
-    $this->Session->write('Plugin.Grouper.Api.url', $connectionInfo['CoGrouperLite']['conn_url']);
-    $this->Session->write('Plugin.Grouper.Api.version', $connectionInfo['CoGrouperLite']['conn_ver']);
-    $this->Session->write('Plugin.Grouper.Api.user', $connectionInfo['CoGrouperLite']['conn_user']);
-    $this->Session->write('Plugin.Grouper.Api.pass', $connectionInfo['CoGrouperLite']['conn_pass']);
-    $this->Session->write('Plugin.Grouper.Api.grouperUrl', $connectionInfo['CoGrouperLite']['grouper_url']);
+  public function beforeRender() {
+    parent::beforeRender();
+    $cfg = $this->CoGrouperLiteWidget->getConfig();
+    $this->set('vv_config', $cfg);
 
-    $this->Session->write('Plugin.Grouper.Api.adHocHeading', $connectionInfo['CoGrouperLite']['adhoc_heading']);
-    $this->Session->write('Plugin.Grouper.Api.wgHeading', $connectionInfo['CoGrouperLite']['wg_heading']);
-    $this->Session->write('Plugin.Grouper.Api.defaultCollapse', $connectionInfo['CoGrouperLite']['default_collapse']);
-  }
-
-  private function getConfig($page = 'groupmember')
-  {
     $this->set('title', _txt('pl.grouperlite.title.groupmember'));
-
-    $config = [
-      "grouperbaseurl"   => $this->Session->read('Plugin.Grouper.Api.grouperUrl'),
-      "isuserowner"      => $this->GrouperGroup->isUserOwner($this->userId),
-      "isTemplateUser"   => $this->GrouperGroup->isTemplateUser($this->userId),
-      "isGrouperVisible" => $this->GrouperGroup->isGrouperVisible($this->userId),
-      "defaultCollapse"  => CakeSession::read('Plugin.Grouper.Api.defaultCollapse'),
-      "adHocHeading"     => CakeSession::read('Plugin.Grouper.Api.adHocHeading'),
-      "wgHeading"        => CakeSession::read('Plugin.Grouper.Api.wgHeading'),
-      'co'               => CakeSession::read('Plugin.Grouper.Api.co'),
-      'glid'             => $this->Session->read('Plugin.Grouper.Api.id'),
-      'view'             => $page
-    ];
-
-    return $config;
+    $this->set('vv_is_user_owner', $this->GrouperGroup->isUserOwner($this->userId ?? '', $cfg) );
+    $this->set('vv_is_template_user', $this->GrouperGroup->isTemplateUser($this->userId ?? '', $cfg) );
+    $this->set('vv_is_grouper_visible', $this->GrouperGroup->isGrouperVisible($this->userId ?? '', $cfg));
+    $this->set('vv_coid', $this->cur_co['Co']['id']);
   }
 
   /**
@@ -137,26 +118,29 @@ class GrouperGroupsController extends GrouperLiteAppController
    *
    * @return CakeResponse Redirect to MyMembership page
    */
-  public function index()
-  {
-    $this->set('config', $this->getConfig('groupmember'));
-  }
+  public function index() {}
 
+  /**
+   * @return void
+   */
   public function groupMember()
   {
-    $this->set('config', $this->getConfig('groupmember'));
     $this->render('index');
   }
 
+  /**
+   * @return void
+   */
   public function groupOptin()
   {
-    $this->set('config', $this->getConfig('groupoptin'));
     $this->render('index');
   }
 
+  /**
+   * @return void
+   */
   public function groupOwner()
   {
-    $this->set('config', $this->getConfig('groupowner'));
     $this->render('index');
   }
 
@@ -168,25 +152,19 @@ class GrouperGroupsController extends GrouperLiteAppController
   public function groupSubscribers()
   {
     $groupName = urldecode($this->request->query['groupname']);
-
-    if ($this->request->is('ajax')) {
-      $this->response->disableCache();
-    }
+    $subscribers = 0;
 
     //Need to see if coming from AdHoc or from a WG (Working Group)
-    if (strpos($groupName, ':') === false) {
-      $groupNameFormatted = 'ref:incommon-collab:' . $groupName . ':users';
-    } else {
-      $groupNameFormatted = $groupName;
-    }
-
+    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
+                                                                   : $groupName;
     //Set initial
     $scope = [
       'groupName' => $groupNameFormatted
     ];
 
     try {
-      $subscribers = $this->GrouperGroup->membersInGroup($scope, $this->userId);
+      $subscribers = $this->GrouperGroup->membersInGroup($scope, $this->userId, $this->CoGrouperLiteWidget->getConfig());
+      CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($subscribers, true));
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -195,21 +173,14 @@ class GrouperGroupsController extends GrouperLiteAppController
     }
 
     if(count($subscribers) < 1){
-      $this->response->type('json');
-      $this->response->statusCode(404);
-      //$this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'NO ACCESS')));
-      $this->response->send();
-      $subscribers = '';
-    } elseif (count($subscribers) == 1 && $subscribers[0]['sourceId'] == "NoAccess") {
-      $this->response->type('json');
-      $this->response->statusCode(403);
-      //$this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'NO ACCESS')));
-      $this->response->send();
-      $subscribers = '';
+      $this->restResponse(HttpStatusCodesEnum::HTTP_NOT_FOUND, ErrorsEnum::Error);
+    } elseif (count($subscribers) == 1
+              && $subscribers[0]['sourceId'] === 'NoAccess') {
+      $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN, ErrorsEnum::NoAccess);
     }
-      $this->set(compact('subscribers'));
-      $this->set('_serialize', 'subscribers');
 
+    $this->set(compact('subscribers'));
+    $this->set('_serialize', 'subscribers');
   }
 
   /**
@@ -217,22 +188,14 @@ class GrouperGroupsController extends GrouperLiteAppController
    * Called from all pages via AJAX call
    *
    */
-  public function addSubscriber()
-  {
+  public function addSubscriber() {
     $groupName = urldecode($this->request->query['group']);
     $addUserId = urldecode($this->request->query['userId']);
-
-    if ($this->request->is('ajax')) {
-      $this->response->disableCache();
-    }
+    $resultAdd = '';
 
     //Need to see if coming from AdHoc or from a WG (Working Group)
-    if (strpos($groupName, ':') === false) {
-      $groupNameFormatted = 'ref:incommon-collab:' . $groupName . ':users';
-    } else {
-      $groupNameFormatted = $groupName;
-    }
-
+    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
+                                                                   : $groupName;
     //Set initial
     $scope = [
       'groupName' => $groupNameFormatted,
@@ -240,30 +203,18 @@ class GrouperGroupsController extends GrouperLiteAppController
     ];
 
     try {
-      $resultAdd = $this->GrouperGroup->addMemberToGroup($scope, $this->userId);
-
+      $resultAdd = $this->GrouperGroup->addMemberToGroup($scope,
+                                                         $this->userId, $this->CoGrouperLiteWidget->getConfig());
+      CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($resultAdd, true));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-      $subscribers = 'ERROR';
-
-      // $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
     }
 
-    if ($resultAdd == 'SUCCESS') {
-      // Do nothing
-    } elseif ($resultAdd == 'EXCEPTION') {
-      $this->response->type('json');
-      $this->response->statusCode(404);
-      $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'EXCEPTION')));
-      $this->response->send();
-      $resultAdd = '';
-    } else {
-      $this->response->type('json');
-      $this->response->statusCode(401);
-      $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'ERROR')));
-      $this->response->send();
+    if ($resultAdd !== 'SUCCESS') {
+      $this->restResponse(HttpStatusCodesEnum::HTTP_UNAUTHORIZED, ErrorsEnum::Error);
       $resultAdd = '';
     }
+
     $this->set(compact('resultAdd'));
     $this->set('_serialize', 'resultAdd');
 
@@ -275,14 +226,7 @@ class GrouperGroupsController extends GrouperLiteAppController
    * to work.
    *
    */
-  public function findSubscriber()
-  {
-
-    if ($this->request->is('ajax')) {
-      $this->response->disableCache();
-    }
-
-    // $groupName = urldecode($this->request->query['group']);
+  public function findSubscriber() {
     $findUserId = urldecode($this->request->query['term']);
     $co = urldecode($this->request->query['co']);
 
@@ -390,22 +334,14 @@ class GrouperGroupsController extends GrouperLiteAppController
    * Called from all pages via AJAX call
    *
    */
-  public function removeSubscriber()
-  {
+  public function removeSubscriber() {
     $groupName = urldecode($this->request->query['group']);
     $remUserId = urldecode($this->request->query['userId']);
-
-    if ($this->request->is('ajax')) {
-      $this->response->disableCache();
-    }
+    $resultRemove = '';
 
     //Need to see if coming from AdHoc or from a WG (Working Group)
-    if (strpos($groupName, ':') === false) {
-      $groupNameFormatted = 'ref:incommon-collab:' . $groupName . ':users';
-    } else {
-      $groupNameFormatted = $groupName;
-    }
-
+    $groupNameFormatted = (strpos($groupName, ':') === false) ? 'ref:incommon-collab:' . $groupName . ':users'
+                                                                     : $groupName;
     //Set initial
     $scope = [
       'groupName' => $groupNameFormatted,
@@ -413,23 +349,20 @@ class GrouperGroupsController extends GrouperLiteAppController
     ];
 
     try {
-      $resultRemove = $this->GrouperGroup->removeMemberToGroup($scope, $this->userId);
+      $resultRemove = $this->GrouperGroup->removeMemberToGroup($scope,
+                                                               $this->userId,
+                                                               $this->CoGrouperLiteWidget->getConfig());
 
+      CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($resultRemove, true));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-
-      //$this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
     }
 
-    if ($resultRemove == 'SUCCESS') {
-      // Do nothing
-    } else {
-      $this->response->type('json');
-      $this->response->statusCode(404);
-      $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'ERROR')));
-      $this->response->send();
+    if ($resultRemove != 'SUCCESS') {
+      $this->restResponse(HttpStatusCodesEnum::HTTP_NOT_FOUND, ErrorsEnum::Error);
       $resultRemove = '';
     }
+
     $this->set(compact('resultRemove'));
     $this->set('_serialize', 'resultRemove');
   }
@@ -437,12 +370,7 @@ class GrouperGroupsController extends GrouperLiteAppController
   /**
    * Listing of all Grouper Groups owned/admin by User Or search those Grouper Groups
    */
-  public function groupOwnerApi()
-  {
-    if ($this->request->is('ajax')) {
-      $this->response->disableCache();
-    }
-
+  public function groupOwnerApi() {
     //Set initial setting
     $scope = [
       'userId' => $this->userId
@@ -450,44 +378,29 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     if (isset($this->request->query['search'])) {
       $searchCriteria = urldecode($this->request->query['search']);
-
       $this->set('searchcriteria', $searchCriteria);
-
-      try {
-        //Add settings for search Owned Groups
-        $scope['method'] = 'getSearchedGroups';
-        $scope['searchcriteria'] = $searchCriteria;
-        $scope['searchpage'] = 'ownerGroups';
-
-        $groupowners = $this->GrouperGroup->getSearchedGroups($scope);
-
-      } catch (Exception $e) {
-        CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
-        $this->response->type('json');
-        $this->response->statusCode(500);
-        $this->response->send();
-        $this->set('groupsowners', array());
-
-        $this->Flash->set(_txt('pl.grouperlite.message.flash.owner-group-failed'), array('key' => 'error'));
-        return;
-      }
+      //Add settings for search Owned Groups
+      $scope['method'] = 'getSearchedGroups';
+      $scope['searchcriteria'] = $searchCriteria;
+      $scope['searchpage'] = 'ownerGroups';
+      $errorHint = 'Search';
     } else {
-      try {
-        $scope['method'] = 'ownerGroups';
-
-        $groupowners = $this->GrouperGroup->ownerGroups($scope);
-
-      } catch (Exception $e) {
-        CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-        $this->response->type('json');
-        $this->response->statusCode(500);
-        $this->response->send();
-        $this->set('groupsowners', array());
-
-        $this->Flash->set(_txt('pl.grouperlite.message.flash.owner-group-failed'), array('key' => 'error'));
-        return;
-      }
+      $scope['method'] = 'ownerGroups';
+      $errorHint = '';
     }
+    try {
+      $func = $scope['method'];
+      $groupowners = $this->GrouperGroup->$func($scope, $this->CoGrouperLiteWidget->getConfig());
+      CakeLog::write('debug', __METHOD__ . "::response: " . var_export($groupowners, true));
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . "::{$errorHint}: " . var_export($e->getMessage(), true));
+      $this->restResponse(HttpStatusCodesEnum::HTTP_INTERNAL_SERVER_ERROR, ErrorsEnum::Exception);
+
+      $this->set('groupsowners', array());
+      $this->Flash->set(_txt('pl.grouperlite.message.flash.owner-group-failed'), array('key' => 'error'));
+      return;
+    }
+
     $this->set(compact('groupowners'));
     $this->set('_serialize', 'groupowners');
   }
@@ -497,12 +410,7 @@ class GrouperGroupsController extends GrouperLiteAppController
    * This includes self-joined Optin Groups, as well as required Groups User cannot leave
    *
    */
-  public function groupMemberApi()
-  {
-    if ($this->request->is('ajax')) {
-      $this->response->disableCache();
-    }
-
+  public function groupMemberApi() {
     //Set initial setting
     $scope = [
       'userId' => $this->userId
@@ -510,66 +418,44 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     if (isset($this->request->query['search'])) {
       $searchCriteria = urldecode($this->request->query['search']);
-
       $this->set('searchcriteria', $searchCriteria);
 
-      try {
-        //Add settings for search Member Groups
-        $scope['method'] = 'getSearchedGroups';
-        $scope['searchcriteria'] = $searchCriteria;
-        $scope['searchpage'] = 'filteredMemberOfGroups';
-        $scope['ContainsWG'] = true;
-
-        $data = $this->GrouperGroup->getSearchedGroups($scope);
-
-        $finalData = $this->breakoutGroups($data);
-
-      } catch (Exception $e) {
-        CakeLog::write('error', __METHOD__ . ' Search: ' . var_export($e->getMessage(), true));
-        $this->response->type('json');
-        $this->response->statusCode(500);
-        $this->response->send();
-        $this->set('groupmemberships', array());
-        $this->set('wgmemberships', array());
-
-        $this->Flash->set("Your Search Group cannot be found, please try again later.", array('key' => 'error'));
-        return;
-      }
+      //Add settings for search Member Groups
+      $scope['method'] = 'getSearchedGroups';
+      $scope['searchcriteria'] = $searchCriteria;
+      $scope['searchpage'] = 'filteredMemberOfGroups';
+      $scope['ContainsWG'] = true;
+      $errorHint = 'Search';
     } else {
-      try {
-        //Add setting for Group Membership
-        $scope['method'] = 'filteredMemberOfGroups';
-
-        $data = $this->GrouperGroup->filteredMemberOfGroups($scope);
-
-        $finalData = $this->breakoutGroups($data);
-
-      } catch (Exception $e) {
-        CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-        $this->response->type('json');
-        $this->response->statusCode(500);
-        $this->response->send();
-        $this->set('groupmemberships', array());
-        $this->set('wgmemberships', array());
-
-        $this->Flash->set("Your Member Group cannot be found, please try again later.", array('key' => 'error'));
-        return;
-      }
+      //Add setting for Group Membership
+      $scope['method'] = 'filteredMemberOfGroups';
+      $errorHint = '';
     }
 
-      $this->set(compact('finalData'));
-      $this->set('_serialize', 'finalData');
+    try {
+      $func = $scope['method'];
+      $data = $this->GrouperGroup->$func($scope,
+                                         $this->CoGrouperLiteWidget->getConfig());
+      $finalData = $this->breakoutGroups($data);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . "::{$errorHint}: " . var_export($e->getMessage(), true));
+
+      $this->restResponse(HttpStatusCodesEnum::HTTP_INTERNAL_SERVER_ERROR, ErrorsEnum::Exception);
+      $this->set('groupmemberships', []);
+      $this->set('wgmemberships', []);
+
+      $this->Flash->set('Your Member Group cannot be found, please try again later.', array('key' => 'error'));
+      return;
+    }
+
+    $this->set(compact('finalData'));
+    $this->set('_serialize', 'finalData');
   }
 
   /**
    * Display all Groups a User can Join
    */
-  public function groupOptinApi()
-  {
-    if ($this->request->is('ajax')) {
-      $this->response->disableCache();
-    }
-
+  public function groupOptinApi() {
     //Set initial setting
     $scope = [
       'userId' => $this->userId
@@ -577,45 +463,30 @@ class GrouperGroupsController extends GrouperLiteAppController
 
     if (isset($this->request->query['search'])) {
       $searchCriteria = urldecode($this->request->query['search']);
-
       $this->set('searchcriteria', $searchCriteria);
+      //Add settings for search Optin's
+      $scope['method'] = 'getSearchedGroups';
+      $scope['searchcriteria'] = $searchCriteria;
+      $scope['searchpage'] = 'optinGroups';
+      $errorHint = 'Search';
 
-      try {
-        //Add settings for search Optin's
-        $scope['method'] = 'getSearchedGroups';
-        $scope['searchcriteria'] = $searchCriteria;
-        $scope['searchpage'] = 'optinGroups';
-
-        $groupoptins = $this->GrouperGroup->getSearchedGroups($scope);
-
-      } catch (Exception $e) {
-        CakeLog::write('error', __METHOD__ . 'Search: ' . var_export($e->getMessage(), true));
-        $this->response->type('json');
-        $this->response->statusCode(500);
-        $this->response->send();
-        $this->set('groupoptins', array());
-
-        $this->Flash->set("Your Optin Group Search cannot be found, please try again later.", array('key' => 'error'));
-        return;
-      }
     } else {
-      try {
-        //Add settings for optinGroups
-        $scope['method'] = 'optinGroups';
-
-        $groupoptins = $this->GrouperGroup->optinGroups($scope);
-
-      } catch (Exception $e) {
-        CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-        $this->response->type('json');
-        $this->response->statusCode(500);
-        $this->response->send();
-        $this->set('groupoptins', array());
-
-        $this->Flash->set("An error occurred with the Optin Groups, please try again later.", array('key' => 'error'));
-        return;
-      }
+      $scope['method'] = 'optinGroups';
+      $errorHint = '';
     }
+    try {
+      $func = $scope['method'];
+      $groupoptins = $this->GrouperGroup->$func($scope,
+                                                $this->CoGrouperLiteWidget->getConfig());
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . "::{$errorHint}: " . var_export($e->getMessage(), true));
+      $this->restResponse(HttpStatusCodesEnum::HTTP_INTERNAL_SERVER_ERROR, ErrorsEnum::Exception);
+      $this->set('groupoptins', array());
+
+      $this->Flash->set('An error occurred with the Optin Groups, please try again later.', array('key' => 'error'));
+      return;
+    }
+
     $this->set(compact('groupoptins'));
     $this->set('_serialize', 'groupoptins');
   }
@@ -626,14 +497,14 @@ class GrouperGroupsController extends GrouperLiteAppController
    * Note: This is tightly coupled code to requirements, so view is hardcoded to reflect current reqs. Will need
    * to update when reqs change or are updated!!!
    *
-   * Editing via a template will not be supported in this version of the plugin - Bill Kaufman
-   *
    */
   public function groupCreateTemplate()
   {
     if ($this->request->is('post')) {
       try {
-        $status = $this->GrouperGroup->createGroupWithTemplate($this->userId, $this->request->data);
+        $status = $this->GrouperGroup->createGroupWithTemplate($this->userId,
+                                                               $this->request->data,
+                                                               $this->CoGrouperLiteWidget->getConfig());
 
         if ($status['status'] !== true) {
           $this->Flash->set($status['message'], array('key' => 'error'));
@@ -658,33 +529,18 @@ class GrouperGroupsController extends GrouperLiteAppController
    */
   public function joinGroup()
   {
+    $resultAdd = 'Success';
     $name    = urldecode($this->request->query['GroupName']);
     $display = urldecode($this->request->query['GroupDisplayName']);
 
-    if ($this->request->is('ajax')) {
-      $this->response->disableCache();
-    }
-
     try {
-      if ($this->GrouperGroup->joinGroup($this->userId, $name)) {
-        /*$this->Flash->set(
-          _txt('pl.grouperlite.message.flash.join-group-success', array(filter_var($display, FILTER_SANITIZE_SPECIAL_CHARS))),
-          array('key' => 'success')
-        );*/
-        $resultAdd = "Success";
-      } else {
-        $this->response->type('json');
-        $this->response->statusCode(401);
-        $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'NOT ADDED')));
-        $this->response->send();
+      if (!$this->GrouperGroup->joinGroup($this->userId, $name)) {
+        $this->restResponse(HttpStatusCodesEnum::HTTP_UNAUTHORIZED, ErrorsEnum::NotAdded);
         $resultAdd = '';
       }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-      $this->response->type('json');
-      $this->response->statusCode(404);
-      $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'EXCEPTION')));
-      $this->response->send();
+      $this->restResponse(HttpStatusCodesEnum::HTTP_NOT_FOUND, ErrorsEnum::Exception);
       $resultAdd = '';
     }
 
@@ -701,27 +557,18 @@ class GrouperGroupsController extends GrouperLiteAppController
   {
     $name    = urldecode($this->request->query['GroupName']);
     $display = urldecode($this->request->query['GroupDisplayName']);
-
-    if ($this->request->is('ajax')) {
-      $this->response->disableCache();
-    }
+    $resultRemove = 'Success';
 
     try {
-      if ($this->GrouperGroup->leaveGroup($this->userId, $name)) {
-        $resultRemove = "Success";
-      } else {
-        $this->response->type('json');
-        $this->response->statusCode(401);
-        $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'NOT DELETED')));
-        $this->response->send();
+      if (!$this->GrouperGroup->leaveGroup($this->userId,
+                                          $name,
+                                          $this->CoGrouperLiteWidget->getConfig())) {
+        $this->restResponse(HttpStatusCodesEnum::HTTP_UNAUTHORIZED, ErrorsEnum::NotDeleted);
         $resultRemove = '';
       }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-      $this->response->type('json');
-      $this->response->statusCode(404);
-      $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'EXCEPTION')));
-      $this->response->send();
+      $this->restResponse(HttpStatusCodesEnum::HTTP_NOT_FOUND, ErrorsEnum::Exception);
       $resultRemove = '';
     }
 
@@ -744,43 +591,21 @@ class GrouperGroupsController extends GrouperLiteAppController
   {
     $roles = $this->Role->calculateCMRoles();
 
-    /**
-     * The following code displays a few custom implementations of the
-     * login process used to crosswalk a user for Grouper authentication.
-     *
-     *  You may need to further customize this section to meet your organization
-     *  crosswalk needs.
-     */
+    // Find the identifier
+    $args = array();
+    // XXX This should become configuration
+    $args['conditions']['Identifier.type'] = 'I2CollabPN';
+    $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
+    $args['conditions']['Identifier.co_person_id'] = $roles["copersonid"];
+    $args['contain'] = false;
 
-    /**
-     *  Default when login-id is the same as grouper id
-     */
-    // Default Begin ===============================================
-
-    /*
-    if ($this->Session->check('Auth.User.username')) {
-        $this->userId = $this->Session->read('Auth.User.username');
+    $identifiers = $this->Identifier->find('first', $args);
+    if(!empty($identifiers)
+       && is_array($identifiers)
+       && isset($identifiers["Identifier"]["identifier"])
+    ) {
+      $this->userId = $identifiers["Identifier"]["identifier"];
     }
-    */
-    // Default End ===============================================
-
-    /**
-     *  Customized Crosswalk from login-id to Grouper Username
-     */
-    // Custom Begin ===============================================
-
-    $username = $this->Session->read('Auth.User.username');
-
-    if ($this->Session->check('Plugin.Grouper.UserId')) {
-      $this->userId = $this->Session->read('Plugin.Grouper.UserId');
-    } else {
-      $uid          = $this->getPersonIdFromUsername($username);
-      $this->userId = $this->getUserId($uid);
-      $this->Session->write('Plugin.Grouper.UserId', $this->userId);
-    }
-
-    // Custom End ===============================================
-
 
     // Determine what operations this user can perform
     // Construct the permission set for this user, which will also be passed to the view.
@@ -810,48 +635,15 @@ class GrouperGroupsController extends GrouperLiteAppController
     return ($p[$this->action]);
   }
 
-  private function getPersonIdFromUsername($username)
-  {
-    $args = array();
-    $args['conditions']['Identifier.identifier'] = $username;
-    $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
-    $args['conditions']['Identifier.deleted'] = false;
-    $args['conditions']['Identifier.identifier_id'] = null;
-    $args['conditions']['NOT']['Identifier.co_person_id'] = null;
-    $args['conditions']['Identifier.type'] = 'eppn';
-    $args['contain'] = false;
-
-    $Identifier = new Identifier();
-    $co_person_id = $Identifier->find('first', $args);
-
-    return $co_person_id['Identifier']['co_person_id'];
-  }
-
-  private function getUserId($id)
-  {
-    $args = array();
-    $args['conditions']['Identifier.co_person_id'] = $id;
-    $args['conditions']['Identifier.type'] = 'I2CollabPN';
-    $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
-    $args['contain'] = false;
-
-    $Identifier = new Identifier();
-    $grouper_identifier = $Identifier->find('first', $args);
-
-    return $grouper_identifier['Identifier']['identifier'];
-  }
-
   /**
    * Breakout Working Groups from AdHoc Groups for display purposes in UI.
    *
    * @param array $recordSet
-   * @param string $type 'basic' = view in Member page, 'admin' = view in Admin page, 'optin' = View in Optin page
    * @return array[]
    *
    */
-  private function breakoutGroups(array $recordSet, $type = 'basic')
+  private function breakoutGroups(array $recordSet)
   {
-    //TODO - May move this logic down into the GrouperGroup model file, once all is agreed upon.
     $wgData = array();
     $notWGData = array();
     //Parse out the Working Groups from the Ad-hoc groups
@@ -869,5 +661,69 @@ class GrouperGroupsController extends GrouperLiteAppController
     );
   }
 
+  /**
+   * Override the default sanity check performed in AppController
+   *
+   * @since  COmanage Registry v4.3.0
+   * @return Boolean True if sanity check is successful
+   */
 
+  public function verifyRequestedId() {
+    return true;
+  }
+
+
+  /**
+   * For Models that accept a CO ID, find the provided CO ID.
+   * - precondition: A coid must be provided in $this->request (params or data)
+   *
+   * @since  COmanage Registry v4.3.0
+   * @return Integer The CO ID if found, or -1 if not
+   */
+
+  public function parseCOID($data = null) {
+    if(!empty($this->request->params["named"]["co"])) {
+      return $this->request->params["named"]["co"];
+    }
+    if(!empty($this->request->params["named"]["glid"])) {
+      $connectionInfo = $this->CoGrouperLiteWidget->findById($this->passedArgs['glid']);
+      $this->CoGrouperLiteWidget->CoDashboardWidget->CoDashboard->id = $connectionInfo["CoDashboardWidget"]["co_dashboard_id"];
+      $co_id = $this->CoGrouperLiteWidget->CoDashboardWidget->CoDashboard->field('co_id');
+
+      if(!empty($co_id)) {
+        return $co_id;
+      }
+    }
+
+    return -1;
+  }
+
+  /**
+   * Prepare a REST result HTTP header.
+   * - precondition: HTTP headers must not yet have been sent
+   * - postcondition: CakeResponse configured with header
+   *
+   * @param   integer       $status       HTTP result code
+   * @param   array         $body         HTTP result comment
+   * @param   string        $contentType  HTTP Response content Type
+   * @param                 $statusTxt    $contentType    Status text
+   *
+   * @throws JsonException
+   * @since  COmanage Registry v4.4.4
+   */
+
+  public function restResponse(int $status,
+                               array $body=[],
+                               string $contentType = 'json',
+                               ?string $statusTxt = null) {
+    if(isset($statusTxt)) {
+      // We need to update the text associated with $status
+      $this->response->httpCodes(array($status => $statusTxt));
+    }
+
+    $this->response->type($contentType);
+    $this->response->statusCode($status);
+    $this->response->body(json_encode($body, JSON_THROW_ON_ERROR));
+    $this->response->send();
+  }
 }

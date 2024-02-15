@@ -25,24 +25,22 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-App::uses('GrouperApiAccess', 'GrouperLite.Lib/');
-App::uses('GrouperAttribute', 'GrouperLite.Model/');
+App::uses('GrouperApiAccess', 'GrouperLiteWidget.Lib/');
+App::uses('GrouperAttribute', 'GrouperLiteWidget.Model/');
 
 /***
  * Class GrouperGroup
  *
  * Model class that does most of the heavy lifting in Grouper Lite Widget
  */
-class GrouperGroup extends GrouperLiteAppModel
+class GrouperGroup extends GrouperLiteWidgetAppModel
 {
 
   /** @var string $name used by CakePHP for locating model */
   public $name = "GrouperGroup";
 
   /** @var GrouperApiAccess $grouperAPI */
-  public $grouperAPI = null;
-
-  private $totalRecords = 0;
+  private $grouperAPI = null;
 
   /** @var string  Group whose members can create Groups via Template process */
   private $templateCreationGroup = 'ref:workinggroupadmins';
@@ -75,18 +73,14 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    * @param string $userId Id of User
    * @return String T or F
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    *
    * @see GrouperGroup::resetUserOwner()
    *
    */
-  public function isUserOwner(string $userId)
+  public function isUserOwner(string $userId, array $cfg)
   {
-    if (CakeSession::check('Plugin.Grouper.isUserOwner')) {
-      return CakeSession::read('Plugin.Grouper.isUserOwner');
-    }
-
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       $args = array();
@@ -94,13 +88,7 @@ class GrouperGroup extends GrouperLiteAppModel
 
       $ownGroups = $this->grouperAPI->getOwnedGroups($args);
 
-      if (count($ownGroups) > 0) {
-        CakeSession::write('Plugin.Grouper.isUserOwner', 'T');
-        return 'T';
-      }
-      CakeSession::write('Plugin.Grouper.isUserOwner', 'F');
-      return 'F';
-
+      return count($ownGroups) > 0 ? 'T' : 'F';
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -112,22 +100,16 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    * @param string $userId Id of User
    * @return String T or F
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    *
    */
-  public function isGrouperVisible(string $userId)
+  public function isGrouperVisible(string $userId, array $cfg)
   {
-    if (CakeSession::check('Plugin.Grouper.isGrouperVisible')) {
-      return CakeSession::read('Plugin.Grouper.isGrouperVisible');
-    }
-
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       $args = array();
       $args['userId'] = $userId;
-
-      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
 
       $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
 
@@ -140,14 +122,7 @@ class GrouperGroup extends GrouperLiteAppModel
         }
       }
 
-      if ($member == 'T') {
-        CakeSession::write('Plugin.Grouper.isGrouperVisible', 'T');
-        return 'T';
-      } else {
-        CakeSession::write('Plugin.Grouper.isGrouperVisible', 'F');
-        return 'F';
-      }
-
+      return $member;
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -162,10 +137,10 @@ class GrouperGroup extends GrouperLiteAppModel
    * so error was being thrown.
    * Now will call this before each function call to verify set.
    */
-  private function initApi()
+  private function initApi(array $cfg)
   {
     if ($this->grouperAPI == null) {
-      $this->grouperAPI = new GrouperApiAccess();
+      $this->grouperAPI = new GrouperApiAccess($cfg);
     }
   }
 
@@ -175,12 +150,12 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Records of Groups from Grouper that the User belongs to
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    *
    */
-  public function filteredMemberOfGroups(array $conditions)
+  public function filteredMemberOfGroups(array $conditions, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
 
@@ -217,7 +192,7 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Records of Groups from Grouper that the User belongs to
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    *
    */
   private function memberOfGroups(array $conditions)
@@ -238,13 +213,15 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    * @param string $userId Id of User
    * @param string $groupName Name of Group Leaving, do not confuse with DisplayName field!
+   * @param array  $cfg the plugin configuration
+   *
    * @return bool True|False
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    *
    */
-  public function leaveGroup(string $userId, string $groupName)
+  public function leaveGroup(string $userId, string $groupName, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       $args = array();
@@ -266,12 +243,12 @@ class GrouperGroup extends GrouperLiteAppModel
    * @param string $userId Id of User
    * @param string $groupName Name of Group Joining, do not confuse with DisplayName field!
    * @return bool True|False
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    *
    */
-  public function joinGroup(string $userId, string $groupName)
+  public function joinGroup(string $userId, string $groupName, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       $args = array();
@@ -292,12 +269,12 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    *
    */
-  public function ownerGroups(array $conditions)
+  public function ownerGroups(array $conditions, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       $resultSet = $this->grouperAPI->getOwnedGroups($conditions);
@@ -317,12 +294,12 @@ class GrouperGroup extends GrouperLiteAppModel
    * @param array $conditions Listing of conditions for display of records
    * @param string $userId Id of User
    * @return array Listing of members in requested Grouper Group
-   * @throws GrouperLiteException Captured in Controller
+   * @throws GrouperLiteWidgetException Captured in Controller
    *
    */
-  public function membersInGroup(array $conditions, string $userId)
+  public function membersInGroup(array $conditions, string $userId, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     $conditions['userId'] = $userId;
 
@@ -354,12 +331,12 @@ class GrouperGroup extends GrouperLiteAppModel
    * @param array $conditions Listing of conditions for display of records
    * @param string $userId Id of User
    * @return string success of Request
-   * @throws GrouperLiteException Captured in Controller
+   * @throws GrouperLiteWidgetException Captured in Controller
    *
    */
-  public function addMemberToGroup(array $conditions, string $userId)
+  public function addMemberToGroup(array $conditions, string $userId, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     $conditions['userId'] = $userId;
 
@@ -380,20 +357,17 @@ class GrouperGroup extends GrouperLiteAppModel
    * @param array $conditions Listing of conditions for display of records
    * @param string $userId Id of User
    * @return string success of Request
-   * @throws GrouperLiteException Captured in Controller
+   * @throws GrouperLiteWidgetException Captured in Controller
    *
    */
-  public function removeMemberToGroup(array $conditions, string $userId)
+  public function removeMemberToGroup(array $conditions, string $userId, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     $conditions['userId'] = $userId;
 
     try {
-      $resultRemove = $this->grouperAPI->removeMemberToGroup($conditions);
-
-      return $resultRemove;
-
+      return $this->grouperAPI->removeMemberToGroup($conditions);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -408,11 +382,11 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Listing of Optin groups available in Grouper
-   * @throws GrouperLiteException Captured in Controller
+   * @throws GrouperLiteWidgetException Captured in Controller
    */
-  public function optinGroups(array $conditions)
+  public function optinGroups(array $conditions, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       $conditions['groupType'] = 'optins';
@@ -445,15 +419,11 @@ class GrouperGroup extends GrouperLiteAppModel
    *
    * @param string $userId Id of User
    * @return string T for True and F for False
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    */
-  public function isTemplateUser(string $userId)
+  public function isTemplateUser(string $userId, array $cfg)
   {
-    if (CakeSession::check('Plugin.Grouper.isTemplateUser')) {
-      return CakeSession::read('Plugin.Grouper.isTemplateUser');
-    }
-
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       $args = array();
@@ -470,13 +440,7 @@ class GrouperGroup extends GrouperLiteAppModel
         }
       }
 
-      if ($member == 'T') {
-        CakeSession::write('Plugin.Grouper.isTemplateUser', 'T');
-        return 'T';
-      }
-      CakeSession::write('Plugin.Grouper.isTemplateUser', 'F');
-      return 'F';
-
+      return $member;
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -490,12 +454,12 @@ class GrouperGroup extends GrouperLiteAppModel
    * @param string $userId Id of User
    * @param array $groupData Data needed to create new Grouper Group via Template
    * @return array status and error message, if applicable
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    *
    */
-  public function createGroupWithTemplate(string $userId, array $groupData)
+  public function createGroupWithTemplate(string $userId, array $groupData, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       //Need to massage incoming data to meet Grouper Template requirements
@@ -528,19 +492,6 @@ class GrouperGroup extends GrouperLiteAppModel
   }
 
   /**
-   * Private function used to reset the IsUserOwner Session variable,
-   * that maintains the status of a user being an owner/admin of a group
-   *
-   * @see GrouperGroup::isUserOwner()
-   */
-  private function resetUserOwner()
-  {
-    if (CakeSession::check('Plugin.Grouper.isUserOwner')) {
-      CakeSession::delete('Plugin.Grouper.isUserOwner');
-    }
-  }
-
-  /**
    * Search for Groups/Lists related to Search term.
    *
    * Will import all records the user can see and then do search in this code rather than call Grouper WS Search
@@ -551,9 +502,9 @@ class GrouperGroup extends GrouperLiteAppModel
    * @return array Records that meet search criteria
    * @throws Exception Captured in Controller
    */
-  public function getSearchedGroups(array $conditions)
+  public function getSearchedGroups(array $conditions, array $cfg)
   {
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       //Breakout page where search was called and forward to appropriate method for processing
@@ -604,6 +555,9 @@ class GrouperGroup extends GrouperLiteAppModel
   {
     $arrayIndex = 0;
     $workingGroups = array();
+
+
+    CakeLog::write('debug', __METHOD__ . '::raw groups: ', print_r($groups, true));
 
     //First need to loop through all groups and pull in all top levels
     $topLevelWG = array();

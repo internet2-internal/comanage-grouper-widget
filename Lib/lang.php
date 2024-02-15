@@ -1,6 +1,6 @@
 <?php
 
-$cm_grouper_lite_texts['en_US'] = array(
+$cm_grouper_lite_widget_texts['en_US'] = array(
   'pl.grouperlite.config.display.title' => 'Grouper Configuration Settings',
   'pl.grouperlite.config.edit.title' => 'Edit Grouper Configuration Settings',
   'pl.grouperlite.config.grouper-url' => 'Grouper Site URL',
@@ -15,6 +15,8 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.config.wg-subscript' => '',
   'pl.grouperlite.config.default-collapse' => 'Collapse groups by default?',
   'pl.grouperlite.config.default-collapse-subscript' => '',
+  'pl.grouperlite.config.identifier' => 'Identifier Type',
+  'pl.grouperlite.config.identifier.desc' => 'Identifier eligible to make requests to Grouper',
 
   'pl.grouperlite.crumb.root' => 'Grouper',
   'pl.grouperlite.nav.groups-can-join' => 'Groups I can join',
@@ -166,5 +168,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.working-groups.zero-state' => 'None.',
   'pl.grouperlite.email-lists.zero-state' => 'No email lists found.',
   'pl.grouperlite.members.noaccess' => 'You do not have access to view memberships.',
-  'pl.grouperlite.members.empty' => 'This group has no member OR you are not authorized to see the members of this group.'
+  'pl.grouperlite.members.empty' => 'This group has no member OR you are not authorized to see the members of this group.',
+
+  'er.grouperlite.glid'    => 'Named parameter glid was not found',
 );

@@ -1,70 +1,70 @@
 <script type="module">
     <?php if(Configure::read('debug') > 0): ?>
-    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js?time=<?php print time()?>';
+    import GrouperGroupsView from '<?= $this->webroot ?>grouper_lite_widget/js/grouper-groups-view.js?time=<?php print time()?>';
     <?php else: ?>
-    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js';
+    import GrouperGroupsView from '<?= $this->webroot ?>grouper_lite_widget/js/grouper-groups-view.js';
     <?php endif; ?>
 
     const app = Vue.createApp({
         data() {
             return {
-                groups: <?php echo $groupData; ?>,
-                columns: <?php echo $columns; ?>,
+                groups: <?= $groupData ?>,
+                columns: <?= $columns ?>,
                 config: {
-                    adhocHeading: "<?php echo $config['adHocHeading'] ? $config['adHocHeading'] : 'Ad-hoc groups' ; ?>",
-                    wgHeading: "<?php echo $config['wgHeading'] ? $config['wgHeading'] : 'Working groups' ; ?>",
-                    collapsed: <?php echo $config['defaultCollapse'] == 'collapsed' ? 'true' : 'false'; ?>,
-                    optAction: "<?php echo isset($optAction) ? $optAction : 'none'; ?>",
-                    members: <?php echo isset($members) && $members ? 'true' : 'false' ?>,
-                    add: <?php echo isset($addSubscribers) && $addSubscribers ? 'true' : 'false' ?>
+                    adhocHeading: "<?= $vv_config['CoGrouperLiteWidget']['adhoc_heading'] ?: 'Ad-hoc groups' ?>",
+                    wgHeading: "<?= $vv_config['CoGrouperLiteWidget']['wg_heading'] ?: 'Working groups' ?>",
+                    collapsed: <?= $vv_config['CoGrouperLiteWidget']['default_collapse'] == 'collapsed' ? 'true' : 'false' ?>,
+                    optAction: "<?= $optAction ?? 'none' ?>",
+                    members: <?= isset($members) && $members ? 'true' : 'false' ?>,
+                    add: <?= isset($addSubscribers) && $addSubscribers ? 'true' : 'false' ?>
                 },
-                owner: <?php echo $treatAsOwner ? 'true' : 'false'; ?>,
-                url: "<?php echo isset($actionUrl) ? $actionUrl : 'null'; ?>",
+                owner: <?= $treatAsOwner ? 'true' : 'false' ?>,
+                url: "<?= $actionUrl ?? 'null' ?>",
             }
         },
         provide: {
             txt: {
-                groups: "<?php echo _txt('pl.grouperlite.dashboard.heading.groups'); ?>",
-                leave: "<?php echo _txt('pl.grouperlite.action.leave') ?>",
-                descrZeroState: "<?php echo _txt('pl.grouperlite.value.descr.zerostate') ?>",
-                members: "<?php echo _txt('pl.grouperlite.action.members') ?>",
-                email: "<?php echo _txt('pl.grouperlite.value.email') ?>",
-                close: "<?php echo _txt('pl.grouperlite.action.close') ?>",
-                remove: "<?php echo _txt('pl.grouperlite.action.remove-user') ?>",
-                addUser: "<?php echo _txt('pl.grouperlite.action.add-user') ?>",
-                search: "<?php echo _txt('pl.grouperlite.search.tags.text') ?>",
-                noaccess: "<?php echo _txt('pl.grouperlite.members.noaccess') ?>",
-                empty: "<?php echo _txt('pl.grouperlite.members.empty') ?>",
-                join: "<?php echo _txt('pl.grouperlite.action.join') ?>"
+                groups: "<?= _txt('pl.grouperlite.dashboard.heading.groups'); ?>",
+                leave: "<?= _txt('pl.grouperlite.action.leave') ?>",
+                descrZeroState: "<?= _txt('pl.grouperlite.value.descr.zerostate') ?>",
+                members: "<?= _txt('pl.grouperlite.action.members') ?>",
+                email: "<?= _txt('pl.grouperlite.value.email') ?>",
+                close: "<?= _txt('pl.grouperlite.action.close') ?>",
+                remove: "<?= _txt('pl.grouperlite.action.remove-user') ?>",
+                addUser: "<?= _txt('pl.grouperlite.action.add-user') ?>",
+                search: "<?= _txt('pl.grouperlite.search.tags.text') ?>",
+                noaccess: "<?= _txt('pl.grouperlite.members.noaccess') ?>",
+                empty: "<?= _txt('pl.grouperlite.members.empty') ?>",
+                join: "<?= _txt('pl.grouperlite.action.join') ?>"
             },
             api: {
-                co: <?php echo $config['co'] ?>,
-                mode: "<?php echo PeoplePickerModeEnum::All ?>",
-                base: "<?php echo $this->webroot ?>grouper_lite/grouper_groups",
-                find: "<?php echo $this->Html->url(
-                    array(
-                        'controller' => 'grouper_groups',
-                        'action' => 'findSubscriber'
-                    )
-                ); ?>",
-                remove: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/removeSubscriber",
-                add: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/addSubscriber",
-                group: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/groupSubscribers",
+                co: <?= $vv_coid ?>,
+                mode: "<?= PeoplePickerModeEnum::All ?>",
+                base: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups",
+                find: "<?= $this->Html->url(
+                  array(
+                    'controller' => 'grouper_groups',
+                    'action'     => 'findSubscriber'
+                  )
+                ) ?>",
+                remove: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/removeSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+                add: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/addSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+                group: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupSubscribers/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
             },
             tabs: [
                 {
                     order: 1,
-                    label: "<?php echo _txt('pl.grouperlite.nav.memberships') ?>",
+                    label: "<?= _txt('pl.grouperlite.nav.memberships') ?>",
                     id: 'memberships'
                 },
                 {
                     order: 2,
-                    label: "<?php echo _txt('pl.grouperlite.nav.groups-can-join') ?>",
+                    label: "<?= _txt('pl.grouperlite.nav.groups-can-join') ?>",
                     id: 'join'
                 },
                 {
                     order: 3,
-                    label: "<?php echo _txt('pl.grouperlite.nav.groups-presided') ?>",
+                    label: "<?= _txt('pl.grouperlite.nav.groups-presided') ?>",
                     id: 'manage'
                 },
             ]
@@ -90,7 +90,7 @@
 </style>
 
 <div class="grouper-table">
-    <?php print $this->element("pagination", array(
+    <?php print $this->element('pagination', array(
         'goto' => false,
         'limit' => false,
         'numbers' => false,
@@ -107,7 +107,7 @@
                 :url="url"
             >
             <template v-slot:actionform="actionform">
-                <?php echo $this->Form->create(false, array(
+                <?= $this->Form->create(false, array(
                     'url' => array('controller' => 'grouper_groups', 'action' => isset($optAction) ? $optAction : ''),
                     'class' => 'd-flex justify-content-center',
                     'id' => 'group-action'
@@ -121,7 +121,7 @@
                     &nbsp;
                     <em class="material-icons mt-0" aria-hidden="true">{{ actionform.actionicon }}</em>
                 </button>
-                <?php echo $this->Form->end(null); ?>
+                <?= $this->Form->end(null); ?>
             </template>
         </grouper-groups-view>
     </div>

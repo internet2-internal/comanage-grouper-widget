@@ -26,7 +26,7 @@
  */
 
 App::uses('HttpSocket', 'Network/Http');
-App::uses('GrouperLiteException', 'GrouperLite.Lib/');
+App::uses('GrouperLiteWidgetException', 'GrouperLiteWidget.Lib/');
 
 /**
  * Class GrouperHTTPWrapper
@@ -102,7 +102,7 @@ class GrouperHTTPWrapper extends HttpSocket
    * @param string $uri Grouper RESTful endpoint with request string, if applicable
    * @param string $body JSON formatted request, if applicable
    * @return array array of records | array with error message
-   * @throws GrouperLiteException If issue with Grouper WS connection
+   * @throws GrouperLiteWidgetException If issue with Grouper WS connection
    */
   public function sendRequest(string $method, string $uri, string $body = ''): array {
 
@@ -116,7 +116,7 @@ class GrouperHTTPWrapper extends HttpSocket
       $apiResults = $this->request($this->_request);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ .  ': An error occurred: ' . var_export($e->getMessage(), true));
-      throw new GrouperLiteException('An error occurred talking to Grouper WS');
+      throw new GrouperLiteWidgetException('An error occurred talking to Grouper WS');
     }
 
     // Call may return non-200, which may be okay depending on call

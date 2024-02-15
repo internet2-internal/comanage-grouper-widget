@@ -25,7 +25,7 @@
   must be specified in raw SQL, which needs the prefixed table name.
 -->
 <schema version="0.3">
-  <table name="co_grouper_lites">
+  <table name="co_grouper_lite_widgets">
     <field name="id" type="I">
       <key />
       <autoincrement />
@@ -34,6 +34,7 @@
       <constraint>REFERENCES cm_co_dashboard_widgets(id)</constraint>
     </field>
     <field name="conn_url" type="C" size="256" />
+    <field name="identifier_type" type="C" size="32" />
     <field name="conn_ver" type="C" size="256" />
     <field name="grouper_url" type="C" size="256" />
     <field name="conn_user" type="C" size="64" />
@@ -44,7 +45,7 @@
     <field name="created" type="T" />
     <field name="modified" type="T" />
     
-    <index name="co_grouper_lites_i1">
+    <index name="co_grouper_lite_widgets_i1">
       <col>co_dashboard_widget_id</col>
       <unique />
     </index>

@@ -52,23 +52,51 @@ $args = array();
 $args['plugin'] = null;
 $args['controller'] = 'co_dashboards';
 $args['action'] = 'edit';
-$args[] = $co_grouper_lites[0]['CoDashboardWidget']['co_dashboard_id'];
+$args[] = $co_grouper_lite_widgets[0]['CoDashboardWidget']['co_dashboard_id'];
 $this->Html->addCrumb(_txt('ct.co_dashboards.1'), $args);
 
 $args = array();
 $args['plugin'] = null;
 $args['controller'] = 'co_dashboard_widgets';
 $args['action'] = 'index';
-$args['codashboard'] = $co_grouper_lites[0]['CoDashboardWidget']['co_dashboard_id'];
+$args['codashboard'] = $co_grouper_lite_widgets[0]['CoDashboardWidget']['co_dashboard_id'];
 $this->Html->addCrumb(_txt('ct.co_dashboard_widgets.1'), $args);
 
-$crumbTxt = _txt('op.' . $this->action . '-a', array(filter_var($co_grouper_lites[0]['CoDashboardWidget']['description'], FILTER_SANITIZE_SPECIAL_CHARS)));
+$crumbTxt = _txt('op.' . $this->action . '-a', array(filter_var($co_grouper_lite_widgets[0]['CoDashboardWidget']['description'], FILTER_SANITIZE_SPECIAL_CHARS)));
 $this->Html->addCrumb($crumbTxt);
 
 print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)) . "\n";
 
 ?>
 <ul id="<?php print $this->action; ?>_co_grouper_lite" class="fields form-list form-list-admin">
+    <li>
+      <div class="field-name">
+        <div class="field-title">
+          <?php print ($e ? $this->Form->label('identifier_type', _txt('pl.grouperlite.config.identifier')) : _txt('pl.grouperlite.config.identifier')); ?>
+        </div>
+        <div class="field-desc">
+          <?php print _txt('pl.grouperlite.config.identifier.desc'); ?>
+        </div>
+      </div>
+      <div class="field-info">
+        <?php
+        $attrs['value'] = $vv_config['CoGrouperLiteWidget']['identifier_type'] ?? "";
+        $attrs['empty'] = empty($attrs['value']);
+
+        if($e) {
+          print $this->Form->select('identifier_type',
+                                    $vv_available_types,
+                                    $attrs);
+
+          if($this->Form->isFieldError('identifier_type')) {
+            print $this->Form->error('identifier_type');
+          }
+        } else {
+          print _txt('pl.grouperlite.config.identifier', null, filter_var($vv_config['identifier_type'],FILTER_SANITIZE_SPECIAL_CHARS));
+        }
+        ?>
+      </div>
+    </li>
     <li>
         <div class="field-name">
             <div class="field-title">
@@ -82,7 +110,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['grouper_url'] ?? '');
+            $attrs['value'] = ($vv_config["CoGrouperLiteWidget"]['grouper_url'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = true;
 
@@ -93,8 +121,8 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     print $this->Form->error('grouper_url');
                 }
             } else {
-                if (!empty($co_grouper_lites[0]['CoGrouperLite']['grouper_url'])) {
-                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['grouper_url'], FILTER_SANITIZE_SPECIAL_CHARS);
+                if (!empty($vv_config["CoGrouperLiteWidget"]['grouper_url'])) {
+                    print filter_var($vv_config["CoGrouperLiteWidget"]['grouper_url'], FILTER_SANITIZE_SPECIAL_CHARS);
                 }
             }
             ?>
@@ -110,7 +138,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['conn_url'] ?? '');
+            $attrs['value'] = ($vv_config["CoGrouperLiteWidget"]['conn_url'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = true;
 
@@ -121,8 +149,8 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     print $this->Form->error('conn_url');
                 }
             } else {
-                if (!empty($co_grouper_lites[0]['CoGrouperLite']['conn_url'])) {
-                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['conn_url'], FILTER_SANITIZE_SPECIAL_CHARS);
+                if (!empty($vv_config["CoGrouperLiteWidget"]['conn_url'])) {
+                    print filter_var($vv_config["CoGrouperLiteWidget"]['conn_url'], FILTER_SANITIZE_SPECIAL_CHARS);
                 }
             }
             ?>
@@ -138,7 +166,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['conn_ver'] ?? '');
+            $attrs['value'] = ($vv_config["CoGrouperLiteWidget"]['conn_ver'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = true;
 
@@ -149,8 +177,8 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     print $this->Form->error('conn_ver');
                 }
             } else {
-                if (!empty($co_grouper_lites[0]['CoGrouperLite']['conn_ver'])) {
-                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['conn_ver'], FILTER_SANITIZE_SPECIAL_CHARS);
+                if (!empty($vv_config["CoGrouperLiteWidget"]['conn_ver'])) {
+                    print filter_var($vv_config["CoGrouperLiteWidget"]['conn_ver'], FILTER_SANITIZE_SPECIAL_CHARS);
                 }
             }
             ?>
@@ -166,7 +194,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['conn_user'] ?? '');
+            $attrs['value'] = ($vv_config["CoGrouperLiteWidget"]['conn_user'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = true;
 
@@ -177,8 +205,8 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     print $this->Form->error('conn_user');
                 }
             } else {
-                if (!empty($co_grouper_lites[0]['CoGrouperLite']['conn_user'])) {
-                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['conn_user'], FILTER_SANITIZE_SPECIAL_CHARS);
+                if (!empty($vv_config["CoGrouperLiteWidget"]['conn_user'])) {
+                    print filter_var($vv_config["CoGrouperLiteWidget"]['conn_user'], FILTER_SANITIZE_SPECIAL_CHARS);
                 }
             }
             ?>
@@ -194,7 +222,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['conn_pass'] ?? '');
+            $attrs['value'] = ($vv_config["CoGrouperLiteWidget"]['conn_pass'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = true;
 
@@ -205,8 +233,8 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     print $this->Form->error('conn_pass');
                 }
             } else {
-                if (!empty($co_grouper_lites[0]['CoGrouperLite']['conn_pass'])) {
-                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['conn_pass'], FILTER_SANITIZE_SPECIAL_CHARS);
+                if (!empty($vv_config["CoGrouperLiteWidget"]['conn_pass'])) {
+                    print filter_var($vv_config["CoGrouperLiteWidget"]['conn_pass'], FILTER_SANITIZE_SPECIAL_CHARS);
                 }
             }
             ?>
@@ -222,7 +250,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['adhoc_heading'] ?? '');
+            $attrs['value'] = ($vv_config["CoGrouperLiteWidget"]['adhoc_heading'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = false;
 
@@ -233,8 +261,8 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     print $this->Form->error('adhoc_heading');
                 }
             } else {
-                if (!empty($co_grouper_lites[0]['CoGrouperLite']['adhoc_heading'])) {
-                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['adhoc_heading'], FILTER_SANITIZE_SPECIAL_CHARS);
+                if (!empty($vv_config["CoGrouperLiteWidget"]['adhoc_heading'])) {
+                    print filter_var($vv_config["CoGrouperLiteWidget"]['adhoc_heading'], FILTER_SANITIZE_SPECIAL_CHARS);
                 }
             }
             ?>
@@ -250,7 +278,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         <div class="field-info">
             <?php
             $attrs = array();
-            $attrs['value'] = ($co_grouper_lites[0]['CoGrouperLite']['wg_heading'] ?? '');
+            $attrs['value'] = ($vv_config["CoGrouperLiteWidget"]['wg_heading'] ?? '');
             $attrs['empty'] = true;
             $attrs['required'] = false;
 
@@ -261,8 +289,8 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     print $this->Form->error('wg_heading');
                 }
             } else {
-                if (!empty($co_grouper_lites[0]['CoGrouperLite']['wg_heading'])) {
-                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['wg_heading'], FILTER_SANITIZE_SPECIAL_CHARS);
+                if (!empty($vv_config["CoGrouperLiteWidget"]['wg_heading'])) {
+                    print filter_var($vv_config["CoGrouperLiteWidget"]['wg_heading'], FILTER_SANITIZE_SPECIAL_CHARS);
                 }
             }
             ?>
@@ -284,7 +312,7 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     'collapsed' => 'True',
                     'expanded' => 'False'
                 ), array(
-                    'value' => $co_grouper_lites[0]['CoGrouperLite']['default_collapse'],
+                    'value' => $vv_config["CoGrouperLiteWidget"]['default_collapse'],
                     'legend' => false,
                     'separator' => '&nbsp;&nbsp;'
                 ));
@@ -293,8 +321,8 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
                     print $this->Form->error('default_collapse');
                 }
             } else {
-                if (!empty($co_grouper_lites[0]['CoGrouperLite']['default_collapse'])) {
-                    print filter_var($co_grouper_lites[0]['CoGrouperLite']['default_collapse'], FILTER_SANITIZE_SPECIAL_CHARS);
+                if (!empty($vv_config["CoGrouperLiteWidget"]['default_collapse'])) {
+                    print filter_var($vv_config["CoGrouperLiteWidget"]['default_collapse'], FILTER_SANITIZE_SPECIAL_CHARS);
                 }
             }
             ?>
@@ -312,8 +340,3 @@ print $this->Form->hidden('co_dashboard_widget_id', array('default' => $vv_dwid)
         </li>
     <?php endif; ?>
 </ul>
-<div id="grouper-plugin" class="pt-2">
-    <div class="d-flex align-items-center">
-        <h2><?php echo $params['title']; ?></h2>
-    </div>
-</div>

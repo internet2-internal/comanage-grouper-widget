@@ -2,7 +2,7 @@
 
 App::uses('CoPersonRole', 'Model/');
 
-class CoManagePerson extends GrouperLiteAppModel
+class CoManagePerson extends GrouperLiteWidgetAppModel
 {
 
   public $name = "CoManagePerson";
