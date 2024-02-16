@@ -35,9 +35,11 @@ App::uses('GrouperAttribute', 'GrouperLiteWidget.Model/');
  */
 class GrouperGroup extends GrouperLiteWidgetAppModel
 {
+  // XXX According to the documentation (https://spaces.at.internet2.edu/display/Grouper/UI+Terminology)
+  //     the displayExtension is the Friendly Name of the Group.
 
   /** @var string $name used by CakePHP for locating model */
-  public $name = "GrouperGroup";
+  public $name = 'GrouperGroup';
 
   /** @var GrouperApiAccess $grouperAPI */
   private $grouperAPI = null;
@@ -63,7 +65,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     'ref:internet2-collab'
   );
 
-  //Stem for email groups, only email groups using this stem are viewable
+  // Stem for email groups, only email groups using this stem are viewable
   private $emailStem = 'app:sympa';
 
 
@@ -77,6 +79,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *
    * @see GrouperGroup::resetUserOwner()
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function isUserOwner(string $userId, array $cfg)
   {
@@ -102,44 +105,43 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return String T or F
    * @throws GrouperLiteWidgetException
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function isGrouperVisible(string $userId, array $cfg)
   {
+    $member = 'F';
+
     $this->initApi($cfg);
+    $args = [];
+    $args['userId'] = $userId;
 
     try {
-      $args = array();
-      $args['userId'] = $userId;
+      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args,
+                                                                    GrouperSpecialGroups::GROUPER_VISIBLE_GROUP);
 
-      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
-
-      //now cycle through and see if part of correct group to be able to use template
-      $member = 'F';
       foreach ($memberOfGroups as $memberOfGroup) {
-        if ($memberOfGroup['name'] == $this->grouperVisibleGroup) {
+        if ($memberOfGroup['name'] == GrouperSpecialGroups::GROUPER_VISIBLE_GROUP) {
           $member = 'T';
           break;
         }
       }
-
-      return $member;
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+
+    return $member;
   }
 
   /**
-   * Used to instantiate API class
+   * Grouper API Instance Singleton
    *
-   * Tried to use the constructor for GrouperGroup to set this but it was triggering the GrouperAPIAccess class
-   * to instantiate before the Controller was able populate the connection settings from the DB into the Session,
-   * so error was being thrown.
-   * Now will call this before each function call to verify set.
+   * @throws GrouperLiteWidgetException
+   *
+   * @since  COmanage Registry v4.4.0
    */
-  private function initApi(array $cfg)
-  {
-    if ($this->grouperAPI == null) {
+  private function initApi(array $cfg) {
+    if ($this->grouperAPI === null) {
       $this->grouperAPI = new GrouperApiAccess($cfg);
     }
   }
@@ -152,34 +154,25 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return array Records of Groups from Grouper that the User belongs to
    * @throws GrouperLiteWidgetException
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function filteredMemberOfGroups(array $conditions, array $cfg)
   {
     $this->initApi($cfg);
 
     try {
-
       $memberOfGroups = $this->memberOfGroups($conditions);
 
       $conditions['groupType'] = 'optouts';
       // Determine which groups can be left by user, if want.
       $optOutGroups = $this->grouperAPI->getOptionalGroups($conditions);
+      $optOutGroupsNames = Hash::combine($optOutGroups, '{n}.name', '{n}.displayExtension');
 
       foreach ($memberOfGroups as &$memberOfGroup) {
-        $memberOfGroup['optOut'] = false;
-        foreach ($optOutGroups as $key => $value) {
-          if ($value['name'] == $memberOfGroup['name']) {
-            //Match!
-            $memberOfGroup['optOut'] = true;
-            //Remove Optin group since already found and now less loops
-            unset($optOutGroups[$key]);
-            break;
-          }
-        }
+        $memberOfGroup['optOut'] = isset($optOutGroupsNames[$memberOfGroup['name']]);
       }
 
-      $groupResults =  array_values($memberOfGroups);
-      return $this->getFriendlyWorkingGroupName($groupResults, 'member');
+      return $this->getFriendlyWorkingGroupName($memberOfGroups, 'member');
 
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -194,13 +187,12 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return array Records of Groups from Grouper that the User belongs to
    * @throws GrouperLiteWidgetException
    *
+   * @since  COmanage Registry v4.4.0
    */
   private function memberOfGroups(array $conditions)
   {
-
     try {
       return $this->grouperAPI->getGrouperMemberOfGroups($conditions);
-
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -218,6 +210,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return bool True|False
    * @throws GrouperLiteWidgetException
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function leaveGroup(string $userId, string $groupName, array $cfg)
   {
@@ -245,6 +238,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return bool True|False
    * @throws GrouperLiteWidgetException
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function joinGroup(string $userId, string $groupName, array $cfg)
   {
@@ -271,15 +265,14 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return array
    * @throws GrouperLiteWidgetException
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function ownerGroups(array $conditions, array $cfg)
   {
     $this->initApi($cfg);
 
     try {
-      $resultSet = $this->grouperAPI->getOwnedGroups($conditions);
-      return $this->getFriendlyName(array_values($resultSet));
-
+      return $this->grouperAPI->getOwnedGroups($conditions);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -296,6 +289,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return array Listing of members in requested Grouper Group
    * @throws GrouperLiteWidgetException Captured in Controller
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function membersInGroup(array $conditions, string $userId, array $cfg)
   {
@@ -333,6 +327,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return string success of Request
    * @throws GrouperLiteWidgetException Captured in Controller
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function addMemberToGroup(array $conditions, string $userId, array $cfg)
   {
@@ -359,6 +354,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return string success of Request
    * @throws GrouperLiteWidgetException Captured in Controller
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function removeMemberToGroup(array $conditions, string $userId, array $cfg)
   {
@@ -383,31 +379,23 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Listing of Optin groups available in Grouper
    * @throws GrouperLiteWidgetException Captured in Controller
+   *
+   * @since  COmanage Registry v4.4.0
    */
   public function optinGroups(array $conditions, array $cfg)
   {
     $this->initApi($cfg);
+    $conditions['groupType'] = 'optins';
 
     try {
-      $conditions['groupType'] = 'optins';
-
+      // Groups the user can join or leave
       $joinOrLeave = $this->grouperAPI->getOptionalGroups($conditions);
+      // Groups the user is a member of
       $userGroups = $this->memberOfGroups($conditions);
-
-      //See if Optin group match any of the groups user already belongs to.
-      foreach ($joinOrLeave as $key => $value) {
-        foreach ($userGroups as $userGroup) {
-          if ($value['name'] == $userGroup['name']) {
-            //Match!!
-            //Removing from array since already a member of.
-            unset($joinOrLeave[$key]);
-            break;
-          }
-        }
-      }
-
-      return $this->getFriendlyName(array_values($joinOrLeave));
-
+      // Extract the names of the Groups the user is a member of
+      $userGroupsNames = Hash::extract($userGroups, '{n}.name');
+      // Return the groups the user can join and is not a member of
+      return array_filter($joinOrLeave, static fn($value) => !in_array($value['name'], $userGroupsNames));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -420,32 +408,34 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @param string $userId Id of User
    * @return string T for True and F for False
    * @throws GrouperLiteWidgetException
+   *
+   * @since  COmanage Registry v4.4.0
    */
   public function isTemplateUser(string $userId, array $cfg)
   {
+    $member = 'F';
+
     $this->initApi($cfg);
+    $args = array();
+    $args['userId'] = $userId;
 
     try {
-      $args = array();
-      $args['userId'] = $userId;
-
-      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args);
-
+      $memberOfGroups = $this->grouperAPI->getGrouperMemberOfGroups($args,
+                                                                    GrouperSpecialGroups::TEMPLATE_CREATION_GROUP);
       //now cycle through and see if part of correct group to be able to use template
-      $member = 'F';
       foreach ($memberOfGroups as $memberOfGroup) {
-        if ($memberOfGroup['name'] == $this->templateCreationGroup) {
+        if ($memberOfGroup['name'] == GrouperSpecialGroups::TEMPLATE_CREATION_GROUP) {
           $member = 'T';
           break;
         }
       }
 
-      return $member;
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
+    return $member;
   }
 
   /**
@@ -456,6 +446,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @return array status and error message, if applicable
    * @throws GrouperLiteWidgetException
    *
+   * @since  COmanage Registry v4.4.0
    */
   public function createGroupWithTemplate(string $userId, array $groupData, array $cfg)
   {
@@ -501,6 +492,8 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @param array $conditions Listing of conditions for display of records, including UserId
    * @return array Records that meet search criteria
    * @throws Exception Captured in Controller
+
+   * @since  COmanage Registry v4.4.0
    */
   public function getSearchedGroups(array $conditions, array $cfg)
   {
@@ -540,7 +533,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   }
 
   /**
-   * Return array of Working Groups for display on coManage site.
+   * Return array of Working Groups for display on COManage site.
    * Logic is for each WG to have one key=>value of main WG name, then array of all associated
    * Groups.
    *
@@ -549,10 +542,10 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *
    * @param array $groups Listing of Groups
    * @return array Listing of Groups in WG format for display
-   *
+
+   * @since  COmanage Registry v4.4.0
    */
-  private function getFriendlyWorkingGroupName(array $groups, $method)
-  {
+  private function getFriendlyWorkingGroupName(array $groups, string $method) {
     $arrayIndex = 0;
     $workingGroups = array();
 
@@ -628,10 +621,6 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
           }
           $tempGroup['WGApp'] = $appName;
           if ($method == 'member') {
-            // Screening out groups owned since this page show memberships not ownership!
-//            if ($tempGroup['WGRole'] !== 'admin' && $tempGroup['WGRole'] !== 'owner' && !$mainGroup ) {
-//              $workingGroups[] = $tempGroup;
-//            }
             if(!$mainGroup) {
               $workingGroups[] = $tempGroup;
               unset($groups[$arrayIndex]);
@@ -673,7 +662,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
       }
     }
 
-    $friendlyGroups = $this->getFriendlyName(array_values($groups));
+    $friendlyGroups = array_values($groups);
 
     //Now need to add the groups back together for one set
     foreach ($friendlyGroups as $friendlyGroup) {
@@ -682,26 +671,4 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
 
     return $finalWorkingGroups;
   }
-
-
-  /**
-   * Determine if result set contains friendly name, if so add as a new attribute in result set
-   * NOTE: Used by Ad-Hoc groups only, since WG are listed under a Grouping
-   *
-   * @param array $groups Current result set of Groups
-   * @return array Same result set with added param for friendly name
-   *
-   */
-  private function getFriendlyName(array $groups)
-  {
-
-    //According to Jira ICPCO-200, will only display the last section of the stem in UI and then hover over for rest.
-    foreach ($groups as &$group) {
-      $friendlySections = explode(':', $group['displayName']);
-      $group['friendlyName'] = end($friendlySections);
-    }
-
-    return $groups;
-  }
-
 }

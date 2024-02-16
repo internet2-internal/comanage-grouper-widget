@@ -17,6 +17,8 @@ $cm_grouper_lite_widget_texts['en_US'] = array(
   'pl.grouperlite.config.default-collapse-subscript' => '',
   'pl.grouperlite.config.identifier' => 'Identifier Type',
   'pl.grouperlite.config.identifier.desc' => 'Identifier eligible to make requests to Grouper',
+  'pl.grouperlite.config.act-as-grp-name' => 'Act-As Group Name',
+  'pl.grouperlite.config.act-as-grp-name.desc' => 'Members of the Group are authorized to Act-As another User.',
 
   'pl.grouperlite.crumb.root' => 'Grouper',
   'pl.grouperlite.nav.groups-can-join' => 'Groups I can join',
@@ -30,6 +32,7 @@ $cm_grouper_lite_widget_texts['en_US'] = array(
   'pl.grouperlite.nav.create-email' => 'Create email list',
   'pl.grouperlite.nav.emaillists' => 'Email Lists',
   'pl.grouperlite.nav.groups' => 'Groups',
+  'pl.grouperlite.nav.users-presided' => 'Users I manage',
 
   'pl.grouperlite.dashboard.heading.groups' => 'Groups',
   'pl.grouperlite.dashboard.heading.email-lists' => 'Email lists',

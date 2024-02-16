@@ -590,21 +590,21 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   function isAuthorized()
   {
     $roles = $this->Role->calculateCMRoles();
-
+    $cfg = $this->CoGrouperLiteWidget->getConfig();
     // Find the identifier
     $args = array();
     // XXX This should become configuration
-    $args['conditions']['Identifier.type'] = 'I2CollabPN';
+    $args['conditions']['Identifier.type'] = $cfg['CoGrouperLiteWidget']['identifier_type'];
     $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
-    $args['conditions']['Identifier.co_person_id'] = $roles["copersonid"];
+    $args['conditions']['Identifier.co_person_id'] = $roles['copersonid'];
     $args['contain'] = false;
 
     $identifiers = $this->Identifier->find('first', $args);
     if(!empty($identifiers)
        && is_array($identifiers)
-       && isset($identifiers["Identifier"]["identifier"])
+       && isset($identifiers['Identifier']['identifier'])
     ) {
-      $this->userId = $identifiers["Identifier"]["identifier"];
+      $this->userId = $identifiers['Identifier']['identifier'];
     }
 
     // Determine what operations this user can perform

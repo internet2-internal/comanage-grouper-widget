@@ -80,7 +80,7 @@ export default {
 
         },
         async removeSubscriber(group, subscriber) {
-            const {name, friendlyName} = group;
+            const {name, displayExtension} = group;
             const {id, name: subName, label} = subscriber;
             this.loading = true;
             const resp = await fetch(`${this.api.remove}?group=${(name)}&userId=${id}`, {
@@ -93,7 +93,7 @@ export default {
             if (resp.ok) {
                 this.subscribers = [];
                 this.loadGroupSubscribers(this.group);
-                generateFlash(`${label || subName} ${this.txt.removeSubscriberSuccess} ${(friendlyName)}`, 'success');
+                generateFlash(`${label || subName} ${this.txt.removeSubscriberSuccess} ${(displayExtension)}`, 'success');
             } else {
                 this.disabled = [ ...this.disabled, id ];
                 generateFlash(this.txt.removeSubscriberError, 'error');
@@ -104,7 +104,7 @@ export default {
         async addSubscriber(user) {
             const { identifier: id, label } = user;
             this.loading = true;
-            const { friendlyName, name } = this.group;
+            const { displayExtension, name } = this.group;
             const formData = new FormData();
             formData.append("userId", id);
             formData.append("group", name);
@@ -118,7 +118,7 @@ export default {
             });
             if (resp.ok) {
                 this.loadGroupSubscribers(this.group);
-                generateFlash(`${label} ${this.txt.addSubscriberSuccess} ${(friendlyName)}`, 'success');
+                generateFlash(`${label} ${this.txt.addSubscriberSuccess} ${(displayExtension)}`, 'success');
             } else {
                 generateFlash(this.txt.addSubscriberError, 'error');
             }
@@ -141,7 +141,7 @@ export default {
           <div className="modal-content" v-if="group">
             <div className="modal-header">
               <h5 className="modal-title" id="cm-grouperlite-modal-title">
-                  {{ this.txt.members }}: {{ group.friendlyName }}
+                  {{ this.txt.members }}: {{ group.displayExtension }}
               </h5>
               <button type="button" className="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span>

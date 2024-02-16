@@ -20,7 +20,7 @@ export default {
                 <tr v-for="group in groups" class="collapse-adhoc-group-parent">
                     <td class="pl-3" v-if="columns.indexOf('name') > -1">
                         <span v-popover="group.name" class="grpr-popover-toggle">
-                            {{ group.friendlyName || 'No Name' }}
+                            {{ group.displayExtension || 'No Name' }}
                         </span>
                     </td>
                     <td v-if="columns.indexOf('role') > -1">&mdash;</td>
@@ -53,7 +53,7 @@ export default {
                                 class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
                                 @click="$emit('showSubscribers', group)"
                                 :data-id="encodeURIComponent(group.name)"
-                                :data-name="group.friendlyName">{{ txt.members }}<em class="material-icons mt-0" aria-hidden="true">group</em>
+                                :data-name="group.displayExtension">{{ txt.members }}<em class="material-icons mt-0" aria-hidden="true">group</em>
                             </button>
                             <a v-if="grouper && owner" :href="grouperUrl + group.uuid" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
                                 {{ txt.grouper }} &nbsp;
@@ -119,7 +119,7 @@ export default {
 /*<template v-if="showOptAction(group)">
                                 <slot name="actionform"
                                     :groupname="group.name"
-                                    :groupdisplayname="group.friendlyName"
+                                    :groupdisplayname="group.displayExtension"
                                     :txt="txt"
                                     :actionlabel="action === 'leavegroup' ? txt.leave : txt.join"
                                     :actionicon="action === 'leavegroup' ? 'person_off' : 'person'"

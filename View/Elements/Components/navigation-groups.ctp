@@ -36,6 +36,18 @@
             )
             ?>
         </div>
+        <div class="nav-item">
+          <?php
+          print $this->Html->link(
+            _txt('pl.grouperlite.nav.users-presided'),
+            array(
+              'controller' => 'grouper_groups',
+              'action' => 'userowner'
+            ),
+            array('class' => array('nav-link', $active == 'groupowner' ? 'active' : ''))
+          )
+          ?>
+        </div>
     </div>
     <?php /* if ($isuserowner === 'T') { ?>
         <div class="align-self-center">

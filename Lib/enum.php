@@ -7,3 +7,11 @@ class ErrorsEnum {
   const Error = array('status' => 'ERROR', 'message' => 'ERROR');
   const NoAccess = array('status' => 'ERROR', 'message' => 'NO ACCESS');
 }
+
+class GrouperSpecialGroups {
+  /** Group whose members can create Groups via Template process */
+  const TEMPLATE_CREATION_GROUP = 'ref:workinggroupadmins';
+
+  /** Group whose members cannot see Grouper button, even if admin */
+  const GROUPER_VISIBLE_GROUP = 'app:comanage:LiteUI:grouperVisible';
+}

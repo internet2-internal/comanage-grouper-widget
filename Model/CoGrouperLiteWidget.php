@@ -119,6 +119,11 @@ class CoGrouperLiteWidget extends CoDashboardWidgetBackend {
         'allowEmpty' => false
       )
     ),
+    'act_as_grp_name' => array(
+      'rule' => '/.*/',
+      'required' => false,
+      'allowEmpty' => true
+    )
   );
 
   /**

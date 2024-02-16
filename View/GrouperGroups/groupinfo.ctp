@@ -12,7 +12,7 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
 
 <div>
     <div class="border-bottom py-4 mb-4 d-flex justify-content-between">
-        <h2><strong><?php echo _txt('pl.grouperlite.group.info.page-heading'); ?></strong> <?php echo $groupergroupsdetail['friendlyName']; ?></h2>
+        <h2><strong><?php echo _txt('pl.grouperlite.group.info.page-heading'); ?></strong> <?php echo $groupergroupsdetail['displayExtension']; ?></h2>
         <div class="d-flex align-items-center">
 
         </div>
