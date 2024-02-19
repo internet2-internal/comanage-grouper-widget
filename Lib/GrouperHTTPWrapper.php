@@ -137,6 +137,7 @@ class GrouperHTTPWrapper extends HttpSocket
    * @throws GrouperLiteWidgetException If issue with Grouper WS connection
    */
   public function sendRequest(string $method, string $uri, string $body = ''): array {
+    CakeLog::write('debug', __METHOD__ . '::connection url: ' . $uri);
 
     $this->_request['method'] = $method;
     $this->_request['uri'] = $this->_parseUri($uri);
@@ -156,6 +157,15 @@ class GrouperHTTPWrapper extends HttpSocket
       CakeLog::write('error', __METHOD__ .  ': Grouper WS returned non-200 of ' . var_export($apiResults->body(), true));
     }
 
-    return json_decode($apiResults->body(), true);
+    $payload = json_decode($apiResults->body(), true);
+    
+    CakeLog::write('debug', __METHOD__ . '::payload: ' . var_export($payload, true));
+
+    $successHeader = $apiResults->getHeader('X-Grouper-success');
+    if (empty($successHeader)) {
+      throw new RuntimeException('Web service did not even respond!');
+    }
+
+    return $payload;
   }
 }
