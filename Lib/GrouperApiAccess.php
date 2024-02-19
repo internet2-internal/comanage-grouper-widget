@@ -57,15 +57,16 @@ class GrouperApiAccess
 
     $this->http = new GrouperHTTPWrapper();
 
-    if (empty($cfg['CoGrouperLiteWidget']['id'])) {
+    if (empty($cfg['CoGrouperLiteWidget']['id'])
+        || empty($cfg['CoGrouperLiteWidget']['conn_url'])
+        || empty($cfg['CoGrouperLiteWidget']['conn_user'])
+        || empty($cfg['CoGrouperLiteWidget']['conn_pass'])
+        || empty($cfg['CoGrouperLiteWidget']['conn_ver'])
+    ) {
       throw new GrouperLiteWidgetException('No GrouperLite instance captured');
     }
 
-    $connUrl = $cfg['CoGrouperLiteWidget']['conn_url'];
-    $connVer = $cfg['CoGrouperLiteWidget']['conn_ver'];
-
-    $this->config['fullUrl'] = $connUrl . $this->_urlServlet . $connVer;
-
+    $this->http->setServiceUrl($cfg['CoGrouperLiteWidget']['conn_url'], $cfg['CoGrouperLiteWidget']['conn_ver']);
     $this->http->setUser($cfg['CoGrouperLiteWidget']['conn_user']);
     $this->http->setPassword($cfg['CoGrouperLiteWidget']['conn_pass']);
     // Assume json content responses
@@ -83,7 +84,7 @@ class GrouperApiAccess
   public function addGrouperGroupMember(array $queryData)
   {
     $groupName = $queryData['groupName'];
-    $connectionUrl = "{$this->config['fullUrl']}/groups/$groupName/members";
+    $actionEndpoint = "/groups/$groupName/members";
 
     //Build request logic
     $usersToAdd = [
@@ -100,7 +101,7 @@ class GrouperApiAccess
 
     try {
       $results = $this->http->sendRequest('PUT',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($usersToAdd, JSON_THROW_ON_ERROR));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -151,13 +152,13 @@ class GrouperApiAccess
       ]
     ];
 
-    $connectionUrl = "{$this->config['fullUrl']}/gshTemplateExec";
+    $actionEndpoint = "/gshTemplateExec";
 
     $status = true;
     $message = '';
     try {
       $results = $this->http->sendRequest('POST',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($groupToSave));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -230,11 +231,11 @@ class GrouperApiAccess
         ]
       ]
     ];
-    $connectionUrl = "{$this->config['fullUrl']}/groups";
+    $actionEndpoint = "/groups";
 
     try {
       $results = $this->http->sendRequest('POST',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($groupToSave, JSON_THROW_ON_ERROR));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -280,11 +281,11 @@ class GrouperApiAccess
       ]
     ];
 
-    $connectionUrl = "{$this->config['fullUrl']}/gshTemplateExec";
+    $actionEndpoint = "/gshTemplateExec";
 
     try {
       $results = $this->http->sendRequest('POST',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($groupToDelete, JSON_THROW_ON_ERROR));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -329,11 +330,11 @@ class GrouperApiAccess
         ]
       ]
     ];
-    $connectionUrl = "{$this->config['fullUrl']}/attributeAssignments";
+    $actionEndpoint = "/attributeAssignments";
 
     try {
       $results = $this->http->sendRequest('POST',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($stemToFind, JSON_THROW_ON_ERROR));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -369,11 +370,11 @@ class GrouperApiAccess
       return [];
     }
 
-    $connectionUrl = "{$this->config['fullUrl']}/subjects/{$userId}/groups?"
+    $actionEndpoint = "/subjects/{$userId}/groups?"
                      . 'wsLiteObjectType=WsRestGetGroupsLiteRequest'
                      . "&actAsSubjectId={$userId}";
     try {
-      $results = $this->http->sendRequest('GET', $connectionUrl);
+      $results = $this->http->sendRequest('GET', $actionEndpoint);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -404,11 +405,11 @@ class GrouperApiAccess
       ]
     ];
 
-    $connectionUrl = "{$this->config['fullUrl']}/groups";
+    $actionEndpoint = "/groups";
 
     try {
       $results = $this->http->sendRequest('POST',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($usersToShow, JSON_THROW_ON_ERROR));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -530,11 +531,11 @@ class GrouperApiAccess
       ]
     ];
 
-    $connectionUrl = "{$this->config['fullUrl']}/groups/{$groupName}/members";
+    $actionEndpoint = "/groups/{$groupName}/members";
 
     try {
       $results = $this->http->sendRequest('PUT',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($groupCommand, JSON_THROW_ON_ERROR));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -572,11 +573,11 @@ class GrouperApiAccess
       ]
     ];
 
-    $connectionUrl = "{$this->config['fullUrl']}/groups/{$groupName}/members";
+    $actionEndpoint = "/groups/{$groupName}/members";
 
     try {
       $results = $this->http->sendRequest('PUT',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($groupCommand, JSON_THROW_ON_ERROR));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -605,10 +606,10 @@ class GrouperApiAccess
 
     $groupNameEncoded = $this->urlGrouperEncode($groupName);
 
-    $connectionUrl = "{$this->config['fullUrl']}/groups"
+    $actionEndpoint = "/groups"
                      . "/{$groupNameEncoded}/members/{$userId}";
     try {
-      $results = $this->http->sendRequest('GET', $connectionUrl);
+      $results = $this->http->sendRequest('GET', $actionEndpoint);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -662,7 +663,7 @@ class GrouperApiAccess
   public function removeGrouperGroupMember(array $queryData)
   {
     $groupName = $queryData['groupName'];
-    $connectionUrl = "{$this->config['fullUrl']}/groups/$groupName/members";
+    $actionEndpoint = "/groups/$groupName/members";
 
     //Build request logic
     $userToDelete = [
@@ -679,7 +680,7 @@ class GrouperApiAccess
 
     try {
       $results = $this->http->sendRequest('POST',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($userToDelete, JSON_THROW_ON_ERROR));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
@@ -740,11 +741,11 @@ class GrouperApiAccess
     }
 
     $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-    $connectionUrl = "{$this->config['fullUrl']}/memberships";
+    $actionEndpoint = "/memberships";
 
     try {
       $results = $this->http->sendRequest('POST',
-                                          $connectionUrl,
+                                          $actionEndpoint,
                                           json_encode($groupsToShow));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');

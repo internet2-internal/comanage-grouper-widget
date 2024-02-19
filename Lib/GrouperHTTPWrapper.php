@@ -56,6 +56,22 @@ class GrouperHTTPWrapper extends HttpSocket
    */
   private string $_password;
 
+
+  /**
+   * @var string
+   *
+   * Grouper Servlet
+   */
+  private $_urlServlet = '/grouper-ws/servicesRest/';
+
+  /**
+   * @var string
+   *
+   * Grouper Service Url
+   */
+  private string $_serviceUrl;
+
+
   /**
    * GrouperHTTPWrapper constructor.
    *
@@ -92,14 +108,14 @@ class GrouperHTTPWrapper extends HttpSocket
   }
 
   /**
-   * Setter - User account for accessing Grouper Web Services
+   * Setter - Header settings needed to call Grouper Web Services
    *
-   * @param string $user
+   * @param array $headerSetting
    */
-  public function setUser(string $user): void
+  public function setHeader(array $headerSetting): void
   {
-    if (!empty($user)) {
-      $this->_user = $user;
+    if (!empty($headerSetting)) {
+      $this->_request['header'] = $headerSetting;
     }
   }
 
@@ -116,14 +132,35 @@ class GrouperHTTPWrapper extends HttpSocket
   }
 
   /**
-   * Setter - Header settings needed to call Grouper Web Services
+   * @param   string  $domain
+   * @param   string  $version
    *
-   * @param array $headerSetting
+   * @return void
    */
-  public function setHeader(array $headerSetting): void
+  public function setServiceUrl(string $domain, string $version): void
   {
-    if (!empty($headerSetting)) {
-      $this->_request['header'] = $headerSetting;
+    if(!empty($domain) && !empty($version)) {
+      $this->_serviceUrl = $domain . $this->_urlServlet . $version;
+    }
+  }
+
+  /**
+   * @return string
+   */
+  public function getServiceUrl(): string
+  {
+    return $this->_serviceUrl;
+  }
+
+  /**
+   * Setter - User account for accessing Grouper Web Services
+   *
+   * @param string $user
+   */
+  public function setUser(string $user): void
+  {
+    if (!empty($user)) {
+      $this->_user = $user;
     }
   }
 
@@ -136,15 +173,15 @@ class GrouperHTTPWrapper extends HttpSocket
    * @return array array of records | array with error message
    * @throws GrouperLiteWidgetException If issue with Grouper WS connection
    */
-  public function sendRequest(string $method, string $uri, string $body = ''): array {
-    CakeLog::write('debug', __METHOD__ . '::connection url: ' . $uri);
-
+  public function sendRequest(string $method, string $endPoint, string $body = ''): array {
+    $uri = "{$this->_serviceUrl}{$endPoint}";
     $this->_request['method'] = $method;
     $this->_request['uri'] = $this->_parseUri($uri);
     $this->_request['uri']['user'] = $this->_user;
     $this->_request['uri']['pass'] = $this->_password;
     $this->_request['body'] = $body;
 
+    CakeLog::write('debug', __METHOD__ . '::connection url: ' . $uri);
     try {
       $apiResults = $this->request($this->_request);
     } catch (Exception $e) {
