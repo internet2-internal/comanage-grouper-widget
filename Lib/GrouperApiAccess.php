@@ -78,41 +78,36 @@ class GrouperApiAccess
    * @return string Requests success or not
    * @throws GrouperLiteWidgetException|JsonException
    */
-  public function addMemberToGroup(array $queryData)
+  public function addGrouperGroupMember(array $queryData)
   {
     $groupName = $queryData['groupName'];
     $connectionUrl = "{$this->config['fullUrl']}/groups/$groupName/members";
 
     //Build request logic
-    $usersToAdd = array(
-      'WsRestAddMemberRequest' => array(
-        'subjectLookups'     => array(
-          array('subjectId' => $queryData['addUserId']),
-        ),
+    $usersToAdd = [
+      'WsRestAddMemberRequest' => [
+        'subjectLookups'     => [
+          ['subjectId' => $queryData['addUserId']],
+        ],
         'replaceAllExisting' => 'F',
-        'actAsSubjectLookup' => array(
+        'actAsSubjectLookup' => [
           'subjectId' => $queryData['userId']
-        )
-      )
-    );
+        ]
+      ]
+    ];
 
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
 
     try {
       $results = $this->http->sendRequest('PUT', $connectionUrl, json_encode($usersToAdd, JSON_THROW_ON_ERROR));
       CakeLog::write('debug', __METHOD__ . '::connection url: ' . $connectionUrl);
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($results, true));
-
-      // Parse out relevant records to send front end
-      if (isset($results['WsAddMemberResults']['results'][0]['resultMetadata'])) {
-        return $results['WsAddMemberResults']['results'][0]['resultMetadata']['resultCode'];
-      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
-    return '';
+    return $results['WsAddMemberResults']['results'][0]['resultMetadata']['resultCode'] ?? '';
   }
 
   /**
@@ -136,27 +131,27 @@ class GrouperApiAccess
     }
 
     //Build request logic
-    $inputFields = array();
+    $inputFields = [];
     foreach ($data as $key => $value) {
-      $inputFields[] = array('name' => $key, 'value' => $value);
+      $inputFields[] = ['name' => $key, 'value' => $value];
     }
 
-    $groupToSave = array(
-      'WsRestGshTemplateExecRequest' => array(
-        'gshTemplateActAsSubjectLookup' => array(
+    $groupToSave = [
+      'WsRestGshTemplateExecRequest' => [
+        'gshTemplateActAsSubjectLookup' => [
           'subjectSourceId' => 'ldap',
           'subjectId' => $userId
-        ),
-        'ownerStemLookup'               => array(
+        ],
+        'ownerStemLookup'               => [
           'stemName' => 'ref:incommon-collab'
-        ),
+        ],
         'ownerType'                     => 'stem',
         'configId'                      => 'createNewWorkingGroup',
         'inputs' => $inputFields
-      )
-    );
+      ]
+    ];
 
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/gshTemplateExec";
 
     $status = true;
@@ -217,26 +212,26 @@ class GrouperApiAccess
     $newGroupToSave = "$stemName:$newGroupName";
 
     //Build request logic
-    $groupToSave = array(
-      'WsRestGroupSaveRequest' => array(
-        'actAsSubjectLookup' => array(
+    $groupToSave = [
+      'WsRestGroupSaveRequest' => [
+        'actAsSubjectLookup' => [
           'subjectId' => $userId
-        ),
-        'wsGroupToSaves' => array(
-          array(
-            'wsGroup' => array(
+        ],
+        'wsGroupToSaves' => [
+          [
+            'wsGroup' => [
               'description'      => $groupDescription,
               'name'             => $newGroupToSave,
               'displayExtension' => $groupName
-            ),
-            'wsGroupLookup' => array(
+            ],
+            'wsGroupLookup' => [
               'groupName' => $groupDescription
-            )
-          )
-        )
-      )
-    );
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+            ]
+          ]
+        ]
+      ]
+    ];
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/groups";
 
     try {
@@ -248,16 +243,8 @@ class GrouperApiAccess
       throw $e;
     }
 
-    if (isset($results['WsGroupSaveResults']['results']['resultMetadata']['resultCode'])
-      && stripos(
-        $results['WsGroupSaveResults']['results']['resultMetadata']['resultCode'],
-        'Success',
-        0
-      ) !== false) {
-      return true;
-    }
-
-    return false;
+    return isset($results['WsGroupSaveResults']['results']['resultMetadata']['resultCode'])
+                 && $results['WsGroupSaveResults']['results']['resultMetadata']['resultCode'] === GrouperResultCodesEnum::SUCCESS;
   }
 
   /**
@@ -272,31 +259,30 @@ class GrouperApiAccess
    */
   public function deleteGroupWithTemplate(array $queryData)
   {
-
     $workingGroupExt = $queryData['workingGroupExt'];
     $userId = $queryData['userId'];
 
-    $groupToDelete = array(
-      'WsRestGshTemplateExecRequest' => array(
-        'gshTemplateActAsSubjectLookup' => array(
+    $groupToDelete = [
+      'WsRestGshTemplateExecRequest' => [
+        'gshTemplateActAsSubjectLookup' => [
           'subjectSourceId' => 'ldap',
           'subjectId' => $userId
-        ),
-        'ownerStemLookup'               => array(
+        ],
+        'ownerStemLookup'               => [
           'stemName' => 'ref:incommon-collab'
-        ),
+        ],
         'ownerType'                     => 'stem',
         'configId'                      => 'createWorkingGroup',
-        'inputs' => array(
-          array(
+        'inputs' => [
+          [
             'name'  => 'gsh_input_workingGroupExtension',
             'value' => $workingGroupExt
-          )
-        )
-      )
-    );
+          ]
+        ]
+      ]
+    ];
 
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/gshTemplateExec";
 
     try {
@@ -332,21 +318,21 @@ class GrouperApiAccess
   public function getGrouperGroupInfo(array $queryData)
   {
     $groupName = $queryData['groupName'];
-    $groupInfo = array();
+    $groupInfo = [];
 
     //Build request logic
-    $stemToFind = array(
-      'WsRestGetAttributeAssignmentsRequest' => array(
+    $stemToFind = [
+      'WsRestGetAttributeAssignmentsRequest' => [
         'attributeAssignType'             => 'group',
         'includeAssignmentsOnAssignments' => 'T',
-        'wsOwnerGroupLookups'             => array(
-          array(
+        'wsOwnerGroupLookups'             => [
+          [
             'groupName' => $groupName,
-          )
-        )
-      )
-    );
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+          ]
+        ]
+      ]
+    ];
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/attributeAssignments";
 
     try {
@@ -365,7 +351,7 @@ class GrouperApiAccess
     }
 
     //Now get the Group Attributes and add them to group
-    $groupInfo[0]['attributes'] = $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'] ?? array();
+    $groupInfo[0]['attributes'] = $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'] ?? [];
 
     return $groupInfo;
   }
@@ -376,28 +362,21 @@ class GrouperApiAccess
    * Note: Params added at end make sure that the groups returned can only be viewed by the member logged into
    * Grouper Lite
    *
-   * @param array $queryData Array of conditions for querying
+   * @param   string       $userId
+   *
    * @return array Membership records that User is a member of in Grouper
    *
    * @throws GrouperLiteWidgetException
    */
-  public function getGrouperMemberOfGroups(array $queryData, string $groupName = null)
+  public function getGrouperMemberOfGroups(string $userId)
   {
-    if(empty($queryData['userId'])) {
+    if(empty($userId)) {
       return [];
     }
 
-    $connectionUrl = "{$this->config['fullUrl']}/subjects/{$queryData['userId']}/groups?";
-    $queryParameters = "wsLiteObjectType=WsRestGetGroupsLiteRequest"
-               . "&actAsSubjectId={$queryData['userId']}";
-    if($groupName !== null) {
-      $queryParameters = "wsLiteObjectType=WsRestGetGroupsLiteRequest"
-                 . "&groupName={$groupName}"
-                 . "&queryFilterType=FIND_BY_GROUP_NAME_EXACT"
-                 . "&actAsSubjectId={$queryData['userId']}";
-    }
-    $connectionUrl .= $queryParameters;
-
+    $connectionUrl = "{$this->config['fullUrl']}/subjects/{$userId}/groups?"
+                     . 'wsLiteObjectType=WsRestGetGroupsLiteRequest'
+                     . "&actAsSubjectId={$userId}";
     try {
       $results = $this->http->sendRequest('GET', $connectionUrl);
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($results, true));
@@ -420,45 +399,43 @@ class GrouperApiAccess
    */
   public function getMembersInGroup(array $queryData) {
     //Build request logic
-    $usersToShow = array(
-      'WsRestGetMembersRequest' => array(
-        'actAsSubjectLookup' => array(
+    $usersToShow = [
+      'WsRestGetMembersRequest' => [
+        'actAsSubjectLookup' => [
           'subjectId' => $queryData['userId']
-        ),
-        'wsGroupLookups' => array(
-          array('groupName' => $queryData['groupName'])
-        ),
-        'subjectAttributeNames' => array('name')
-      )
-    );
-    $connectionUrl = "{$this->config['fullUrl']}/groups";
+        ],
+        'wsGroupLookups' => [
+          ['groupName' => $queryData['groupName']]
+        ],
+        'subjectAttributeNames' => ['name']
+      ]
+    ];
 
+    $connectionUrl = "{$this->config['fullUrl']}/groups";
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
 
     try {
-      $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-
       $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($usersToShow, JSON_THROW_ON_ERROR));
       CakeLog::write('debug', __METHOD__ . '::connection url: ' . $connectionUrl);
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($results, true));
-
-      // Parse out relevant records to send front end
-      if(isset($results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'])
-        && $results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'] == 'GROUP_NOT_FOUND') {
-        return array(array(
-          'sourceId' => 'NoAccess',
-          'name'     => '',
-          'id'       => ''
-        ));
-      }
-      if (isset($results['WsGetMembersResults']['results'][0]['wsSubjects'])) {
-        return $results['WsGetMembersResults']['results'][0]['wsSubjects'];
-      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
-    return array();
+    // Parse out relevant records to send front end
+    if(isset($results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'])
+      && $results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'] == 'GROUP_NOT_FOUND') {
+      return [
+        [
+          'sourceId' => 'NoAccess',
+          'name'     => '',
+          'id'       => ''
+        ]
+      ];
+    }
+
+    return $results['WsGetMembersResults']['results'][0]['wsSubjects'] ?? [];
   }
 
   /**
@@ -477,15 +454,11 @@ class GrouperApiAccess
     try {
       $results = $this->useMembershipUrl($queryData);
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($results, true));
-
-      if (isset($results['WsGetMembershipsResults']['wsGroups'])) {
-        return $results['WsGetMembershipsResults']['wsGroups'];
-      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
-    return array();
+    return $results['WsGetMembershipsResults']['wsGroups'] ?? [];
   }
 
   /**
@@ -498,9 +471,6 @@ class GrouperApiAccess
    */
   public function getOwnedGroups(array $queryData)
   {
-    $admins = array();
-    $updaters = array();
-
     try {
       $queryData['groupType'] = 'admin';
       $resultsAdmin = $this->useMembershipUrl($queryData);
@@ -509,19 +479,13 @@ class GrouperApiAccess
       $queryData['groupType'] = 'update';
       $resultsUpdate = $this->useMembershipUrl($queryData);
       CakeLog::write('debug', __METHOD__ . '::response updates: ' . var_export($resultsUpdate, true));
-
-      if (isset($resultsAdmin['WsGetMembershipsResults']['wsGroups'])) {
-        $admins = $resultsAdmin['WsGetMembershipsResults']['wsGroups'];
-      }
-      if (isset($resultsUpdate['WsGetMembershipsResults']['wsGroups'])) {
-        $updaters = $resultsUpdate['WsGetMembershipsResults']['wsGroups'];
-      }
-
-      return $this->removeDuplicates($admins, $updaters);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+
+    return $this->removeDuplicates($resultsAdmin['WsGetMembershipsResults']['wsGroups'] ?? [],
+                                   $resultsUpdate['WsGetMembershipsResults']['wsGroups'] ?? []);
   }
 
   /**
@@ -539,15 +503,56 @@ class GrouperApiAccess
 
     try {
       $results = $this->useMembershipUrl($queryData);
-
-      if (isset($results['WsGetMembershipsResults']['wsStems']) && $results['WsGetMembershipsResults']['wsStems'] != NULL) {
-        return $results['WsGetMembershipsResults']['wsStems'];
-      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
-    return array();
+    return $results['WsGetMembershipsResults']['wsStems'] ?? [];
+  }
+
+  /**
+   * For Optin groups, calls Grouper WS to join a group
+   *
+   * @param   string  $userId
+   * @param   string  $groupName
+   *
+   * @return bool True if join or leave successful, False if not
+   * @throws GrouperLiteWidgetException
+   * @throws JsonException
+   */
+  public function joinGrouperGroup(string $userId, string $groupName)
+  {
+    if(empty($userId) || empty($groupName)) {
+      return false;
+    }
+
+    //Build request logic
+    $groupCommand = [
+      'WsRestAddMemberRequest' => [
+        'actAsSubjectLookup' => [
+          'subjectId' => $userId
+        ],
+        'replaceAllExisting' => 'F',
+        'subjectLookups' => [
+          ['subjectId' => $userId]
+        ]
+      ]
+    ];
+
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
+    $connectionUrl = "{$this->config['fullUrl']}/groups/{$groupName}/members";
+
+    try {
+      $results = $this->http->sendRequest('PUT', $connectionUrl, json_encode($groupCommand, JSON_THROW_ON_ERROR));
+      CakeLog::write('debug', __METHOD__ . '::connection url: ' . $connectionUrl);
+      CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($results, true));
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    return isset($results['WsAddMemberResults']['wsGroupAssigned'])
+      && $results['WsAddMemberResults']['wsGroupAssigned']['name'] == urldecode($groupName);
   }
 
   /**
@@ -558,59 +563,72 @@ class GrouperApiAccess
    * @return bool True if join or leave successful, False if not
    * @throws GrouperLiteWidgetException|JsonException
    */
-  public function grouperGroupLeaveOrJoin(array $queryData)
+  public function leaveGrouperGroup(string $userId,  string $groupName)
   {
-    $groupName = $queryData['groupName'];
-    $userId = $queryData['userId'];
-    $groupLeaveOrJoin = $queryData['LeaveJoin'];
-    $groupName = urlencode($groupName);
-
-    if ($groupLeaveOrJoin == "Leave") {
-      $memberRequest = "WsRestDeleteMemberRequest";
-      $resultResponse = 'WsDeleteMemberResults';
-      $resultGroup = 'wsGroup';
-    } elseif ($groupLeaveOrJoin == "Join") {
-      $memberRequest = "WsRestAddMemberRequest";
-      $resultResponse = 'WsAddMemberResults';
-      $resultGroup = 'wsGroupAssigned';
-    } else {
-      CakeLog::write('error', __METHOD__ . ": Option of $groupLeaveOrJoin is not supported");
-      throw new GrouperLiteWidgetException("Received option of $groupLeaveOrJoin  which is not supported");
+    if(empty($userId) || empty($groupName)) {
+      return false;
     }
 
     //Build request logic
-    $groupCommand = array(
-      $memberRequest => array(
-        "actAsSubjectLookup" => array(
-          "subjectId" => $userId
-        ),
-        "replaceAllExisting" => "F",
-        "subjectLookups" => array(
-          array("subjectId" => $userId)
-        )
-      )
-    );
+    $groupCommand = [
+      '$memberRequest' => [
+        'actAsSubjectLookup' => [
+          'subjectId' => $userId
+        ],
+        'replaceAllExisting' => 'F',
+        'subjectLookups' => [
+          ['subjectId' => $userId]
+        ]
+      ]
+    ];
 
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
-    $connectionUrl = "{$this->config['fullUrl']}/groups/$groupName/members";
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
+    $connectionUrl = "{$this->config['fullUrl']}/groups/{$groupName}/members";
 
     try {
       $results = $this->http->sendRequest('PUT', $connectionUrl, json_encode($groupCommand, JSON_THROW_ON_ERROR));
       CakeLog::write('debug', __METHOD__ . '::connection url: ' . $connectionUrl);
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($results, true));
-
-      if (isset($results[$resultResponse][$resultGroup])) {
-        $groupAssigned = $results[$resultResponse][$resultGroup]['name'];
-        if ($groupAssigned == urldecode($groupName)) {
-          return true;
-        }
-      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
-    return false;
+    return isset($results['WsDeleteMemberResults']['wsGroup'])
+           && $results['WsDeleteMemberResults']['wsGroup']['name'] == urldecode($groupName);
+  }
+
+  /**
+   * Is the user member of the Group
+   *
+   * @param   string  $groupName
+   * @param   string  $userId
+   *
+   * @return bool
+   *
+   * @throws GrouperLiteWidgetException
+   */
+  public function isMemberOf(string $groupName, string $userId): bool
+  {
+    if(empty($userId) || empty($groupName)) {
+      return [];
+    }
+
+    $groupNameEncoded = $this->urlGrouperEncode($groupName);
+
+    $connectionUrl = "{$this->config['fullUrl']}/groups"
+                     . "/{$groupNameEncoded}/members/{$userId}";
+    try {
+      $results = $this->http->sendRequest('GET', $connectionUrl);
+      CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($results, true));
+      CakeLog::write('debug', __METHOD__ . '::connection url: ' . $connectionUrl);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    return isset($results['WsHasMemberLiteResul']['resultMetadata']['resultCode'])
+           && $results['WsHasMemberLiteResul']['resultMetadata']['resultCode'] === GrouperResultCodesEnum::IS_MEMBER;
   }
 
   /**
@@ -654,40 +672,50 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException
    * @throws JsonException
    */
-  public function removeMemberToGroup(array $queryData)
+  public function removeGrouperGroupMember(array $queryData)
   {
     $groupName = $queryData['groupName'];
     $connectionUrl = "{$this->config['fullUrl']}/groups/$groupName/members";
 
     //Build request logic
-    $userToDelete = array(
-      'WsRestDeleteMemberRequest' => array(
-        'subjectLookups' => array(
-          array('subjectId' => $queryData['remUserId']),
-        ),
-        'actAsSubjectLookup' => array(
+    $userToDelete = [
+      'WsRestDeleteMemberRequest' => [
+        'subjectLookups' => [
+          ['subjectId' => $queryData['remUserId']],
+        ],
+        'actAsSubjectLookup' => [
           'subjectId' => $queryData['userId']
-        )
-      )
-    );
+        ]
+      ]
+    ];
 
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
 
     try {
-      $results = $this->http->sendRequest('POST', $connectionUrl, json_encode($userToDelete, JSON_THROW_ON_ERROR));
+      $results = $this->http->sendRequest('POST',
+                                          $connectionUrl, json_encode($userToDelete,
+                                                                      JSON_THROW_ON_ERROR));
       CakeLog::write('debug', __METHOD__ . '::connection url: ' . $connectionUrl);
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($results, true));
-
-      // Parse out relevant records to send front end
-      if (isset($results['WsDeleteMemberResults']['results'][0]['resultMetadata'])) {
-        return $results['WsDeleteMemberResults']['results'][0]['resultMetadata']['resultCode'];
-      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
-    return '';
+    // Parse out relevant records to send front end
+    return $results['WsDeleteMemberResults']['results'][0]['resultMetadata']['resultCode'] ?? '';
+  }
+
+  /**
+   * Properly encode the attribute for the URL
+   *
+   * @param   string  $url
+   *
+   * @return string
+   */
+  public function urlGrouperEncode(string $url) {
+    $url = urlencode($url);
+    return str_replace(':', '%3A', $url);
   }
 
   /**

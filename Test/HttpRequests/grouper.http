@@ -1,0 +1,16 @@
+# https://spaces.at.internet2.edu/display/Grouper/Grouper+Web+Services
+
+### GET groups the actAs is a member of
+GET https://{{ host }}/grouper-ws/servicesRest/{{version}}/subjects/{{identifier}}/groups?
+    wsLiteObjectType=WsRestGetGroupsLiteRequest&
+    actAsSubjectId={{identifier}}
+Authorization: Basic {{username}} {{password}}
+
+
+### isMember of Group
+GET https://{{ host }}/grouper-ws/servicesRest/{{version}}/groups/test%3AviewOnly/members/{{identifier}}
+Authorization: Basic {{username}} {{password}}
+
+### Get memberships
+GET https://{{ host }}/grouper-ws/servicesRest/{{version}}/subjects/{{identifier}}/groups/test%3AviewOnly/memberships
+Authorization: Basic {{username}} {{password}}

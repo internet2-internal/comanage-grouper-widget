@@ -203,7 +203,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     ];
 
     try {
-      $resultAdd = $this->GrouperGroup->addMemberToGroup($scope,
+      $resultAdd = $this->GrouperGroup->addGrouperGroupMember($scope,
                                                          $this->userId, $this->CoGrouperLiteWidget->getConfig());
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($resultAdd, true));
     } catch (Exception $e) {
@@ -349,7 +349,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     ];
 
     try {
-      $resultRemove = $this->GrouperGroup->removeMemberToGroup($scope,
+      $resultRemove = $this->GrouperGroup->removeGrouperGroupMember($scope,
                                                                $this->userId,
                                                                $this->CoGrouperLiteWidget->getConfig());
 

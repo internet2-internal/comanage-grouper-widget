@@ -35,14 +35,26 @@ App::uses('GrouperLiteWidgetException', 'GrouperLiteWidget.Lib/');
  */
 class GrouperHTTPWrapper extends HttpSocket
 {
-  //Connection array sent to HttpSocket
-  private $_request = array();
+  /**
+   * @var array
+   *
+   * Connection array sent to HttpSocket
+   */
+  private array $_request = [];
 
-  // Grouper User Account to access Grouper Web Services
-  private $_user;
+  /**
+   * @var string
+   *
+   * Grouper User Account to access Grouper Web Services
+ */
+  private string $_user;
 
-  // Password of Grouper User Account
-  private $_password;
+  /**
+   * @var string
+   *
+   * Password of Grouper User Account
+   */
+  private string $_password;
 
   /**
    * GrouperHTTPWrapper constructor.
@@ -57,13 +69,26 @@ class GrouperHTTPWrapper extends HttpSocket
     $this->config['ssl_verify_peer'] = false;
   }
 
+
   /**
-   * Setter for SSL Verify Peer
+   * Enable SSL Verify configuration
    *
-   * @param boolean $val
+   * @return void
    */
-  public function setSSLVerify(bool $val) {
-    $this->config['ssl_verify_peer'] = $val;
+  public function enableSSLVerify(): void
+  {
+      $this->config['ssl_verify_peer'] = true;
+  }
+
+
+  /**
+   * Disable SSL Verify Configuration
+   *
+   * @return void
+   */
+  public function disableSSLVerify(): void
+  {
+    $this->config['ssl_verify_peer'] = false;
   }
 
   /**
@@ -71,9 +96,11 @@ class GrouperHTTPWrapper extends HttpSocket
    *
    * @param string $user
    */
-  public function setUser(string $user) {
-
-    $this->_user = $user;
+  public function setUser(string $user): void
+  {
+    if (!empty($user)) {
+      $this->_user = $user;
+    }
   }
 
   /**
@@ -81,9 +108,11 @@ class GrouperHTTPWrapper extends HttpSocket
    *
    * @param string $password
    */
-  public function setPassword(string $password) {
-
-    $this->_password = $password;
+  public function setPassword(string $password): void
+  {
+    if (!empty($password)) {
+      $this->_password = $password;
+    }
   }
 
   /**
@@ -91,8 +120,11 @@ class GrouperHTTPWrapper extends HttpSocket
    *
    * @param array $headerSetting
    */
-  public function setHeader(array $headerSetting) {
-    $this->_request['header'] = $headerSetting;
+  public function setHeader(array $headerSetting): void
+  {
+    if (!empty($headerSetting)) {
+      $this->_request['header'] = $headerSetting;
+    }
   }
 
   /**

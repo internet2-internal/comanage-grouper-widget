@@ -15,3 +15,9 @@ class GrouperSpecialGroups {
   /** Group whose members cannot see Grouper button, even if admin */
   const GROUPER_VISIBLE_GROUP = 'app:comanage:LiteUI:grouperVisible';
 }
+
+class GrouperResultCodesEnum {
+  const IS_MEMBER = 'IS_MEMBER';
+  const SUCCESS   = 'SUCCESS';
+  const GROUP_NOT_FOUND = 'GROUP_NOT_FOUND';
+}

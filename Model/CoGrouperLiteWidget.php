@@ -119,6 +119,8 @@ class CoGrouperLiteWidget extends CoDashboardWidgetBackend {
         'allowEmpty' => false
       )
     ),
+    // TODO: Are there any limitation regarding the acceptable group name characters
+    //       For COmanage there are so we need to check this as well
     'act_as_grp_name' => array(
       'rule' => '/.*/',
       'required' => false,
