@@ -68,6 +68,8 @@ class GrouperApiAccess
 
     $this->http->setUser($cfg['CoGrouperLiteWidget']['conn_user']);
     $this->http->setPassword($cfg['CoGrouperLiteWidget']['conn_pass']);
+    // Assume json content responses
+    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
   }
 
   /**
@@ -95,8 +97,6 @@ class GrouperApiAccess
         ]
       ]
     ];
-
-    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
 
     try {
       $results = $this->http->sendRequest('PUT',
@@ -151,7 +151,6 @@ class GrouperApiAccess
       ]
     ];
 
-    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/gshTemplateExec";
 
     $status = true;
@@ -231,7 +230,6 @@ class GrouperApiAccess
         ]
       ]
     ];
-    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/groups";
 
     try {
@@ -282,7 +280,6 @@ class GrouperApiAccess
       ]
     ];
 
-    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/gshTemplateExec";
 
     try {
@@ -332,7 +329,6 @@ class GrouperApiAccess
         ]
       ]
     ];
-    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/attributeAssignments";
 
     try {
@@ -409,7 +405,6 @@ class GrouperApiAccess
     ];
 
     $connectionUrl = "{$this->config['fullUrl']}/groups";
-    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
 
     try {
       $results = $this->http->sendRequest('POST',
@@ -535,7 +530,6 @@ class GrouperApiAccess
       ]
     ];
 
-    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/groups/{$groupName}/members";
 
     try {
@@ -578,7 +572,6 @@ class GrouperApiAccess
       ]
     ];
 
-    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
     $connectionUrl = "{$this->config['fullUrl']}/groups/{$groupName}/members";
 
     try {
@@ -683,7 +676,6 @@ class GrouperApiAccess
       ]
     ];
 
-    $this->http->setHeader(['Content-Type' => 'application/json', 'Accept' => 'application/json']);
 
     try {
       $results = $this->http->sendRequest('POST',

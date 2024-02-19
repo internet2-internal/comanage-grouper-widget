@@ -20,4 +20,7 @@ class GrouperResultCodesEnum {
   const IS_MEMBER = 'IS_MEMBER';
   const SUCCESS   = 'SUCCESS';
   const GROUP_NOT_FOUND = 'GROUP_NOT_FOUND';
+  const NO_SUCH_OBJECT = 'NO_SUCH_OBJECT';
+  const SUCCESS_NO_INFO = 'SUCCESS_NO_INFO';
+  const EXECUTE_FAILED = 'EXECUTE_FAILED';
 }

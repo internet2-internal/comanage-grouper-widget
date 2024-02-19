@@ -163,7 +163,9 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     ];
 
     try {
-      $subscribers = $this->GrouperGroup->membersInGroup($scope, $this->userId, $this->CoGrouperLiteWidget->getConfig());
+      $subscribers = $this->GrouperGroup->membersInGroup($scope,
+                                                         $this->userId,
+                                                         $this->CoGrouperLiteWidget->getConfig());
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($subscribers, true));
 
     } catch (Exception $e) {
@@ -204,7 +206,8 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 
     try {
       $resultAdd = $this->GrouperGroup->addGrouperGroupMember($scope,
-                                                         $this->userId, $this->CoGrouperLiteWidget->getConfig());
+                                                              $this->userId,
+                                                              $this->CoGrouperLiteWidget->getConfig());
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($resultAdd, true));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -350,8 +353,8 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 
     try {
       $resultRemove = $this->GrouperGroup->removeGrouperGroupMember($scope,
-                                                               $this->userId,
-                                                               $this->CoGrouperLiteWidget->getConfig());
+                                                                    $this->userId,
+                                                                    $this->CoGrouperLiteWidget->getConfig());
 
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($resultRemove, true));
     } catch (Exception $e) {
@@ -390,7 +393,8 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     }
     try {
       $func = $scope['method'];
-      $groupowners = $this->GrouperGroup->$func($scope, $this->CoGrouperLiteWidget->getConfig());
+      $groupowners = $this->GrouperGroup->$func($scope,
+                                                $this->CoGrouperLiteWidget->getConfig());
       CakeLog::write('debug', __METHOD__ . "::response: " . var_export($groupowners, true));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . "::{$errorHint}: " . var_export($e->getMessage(), true));
@@ -534,7 +538,9 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $display = urldecode($this->request->query['GroupDisplayName']);
 
     try {
-      if (!$this->GrouperGroup->joinGroup($this->userId, $name)) {
+      if (!$this->GrouperGroup->joinGroup($this->userId,
+                                          $name,
+                                          $this->CoGrouperLiteWidget->getConfig())) {
         $this->restResponse(HttpStatusCodesEnum::HTTP_UNAUTHORIZED, ErrorsEnum::NotAdded);
         $resultAdd = '';
       }
@@ -593,7 +599,6 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $cfg = $this->CoGrouperLiteWidget->getConfig();
     // Find the identifier
     $args = array();
-    // XXX This should become configuration
     $args['conditions']['Identifier.type'] = $cfg['CoGrouperLiteWidget']['identifier_type'];
     $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
     $args['conditions']['Identifier.co_person_id'] = $roles['copersonid'];
