@@ -81,7 +81,7 @@ class GrouperApiAccess
    * @return string Requests success or not
    * @throws GrouperLiteWidgetException|JsonException
    */
-  public function addGrouperGroupMember(array $queryData)
+  public function addGrouperGroupMember(array $queryData): string
   {
     $groupName = $queryData['groupName'];
     $actionEndpoint = "/groups/$groupName/members";
@@ -119,7 +119,7 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException
    *
    */
-  public function createGroupWithTemplate(array $queryData)
+  public function createGroupWithTemplate(array $queryData): array
   {
     //Currently, only supporting create group, need to test if update a group will work!
 
