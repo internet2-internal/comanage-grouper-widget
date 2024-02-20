@@ -1,23 +1,23 @@
 <!--nocache-->
 <?php $this->extend('/GrouperGroups/base'); ?>
-<?php print $this->Html->script('GrouperLite.vue-router.js'); ?>
+<?= $this->Html->script('GrouperLiteWidget.vue-router.js') ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
-<?php $treatAsOwner = $config['isuserowner'] === 'T'; ?>
+<?php $treatAsOwner = $vv_is_user_owner === 'T'; ?>
 <!--/nocache-->
 <div class="d-flex align-items-center mb-4">
-    <?php print $this->Html->image('GrouperLite.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
+    <?php print $this->Html->image('GrouperLiteWidget.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
     <h1 class="h2"><?php echo $title; ?></h1>
 </div>
 
 <script type="module">
     <?php $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '' ?>
-    import GrouperGroupsView from '<?php print $this->webroot ?>grouper_lite/js/grouper-groups-view.js<?php print $suffix; ?>';
-    import GroupMember from '<?php print $this->webroot ?>grouper_lite/js/page/GroupMember.js<?php print $suffix; ?>';
-    import GroupOptin from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOptin.js<?php print $suffix; ?>';
-    import GroupOwner from '<?php print $this->webroot ?>grouper_lite/js/page/GroupOwner.js<?php print $suffix; ?>';
+    import GrouperGroupsView from '<?= $this->webroot ?>grouper_lite_widget/js/grouper-groups-view.js<?= $suffix ?>';
+    import GroupMember from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupMember.js<?= $suffix ?>';
+    import GroupOptin from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupOptin.js<?= $suffix ?>';
+    import GroupOwner from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupOwner.js<?= $suffix ?>';
 
     <?php
-    $baseUrl = $config['grouperbaseurl'];
+    $baseUrl = $vv_config['CoGrouperLiteWidget']['grouper_url'];
     $path = '/grouper/grouperUi/app/UiV2Main.index';
     $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
     $grouperUrlBase = $baseUrl . $path . $groupOperation;
@@ -47,22 +47,22 @@
     ];
 
     const router = VueRouter.createRouter({
-        history: VueRouter.createWebHistory("<?php echo $this->webroot ?>grouper_lite/grouper_groups"),
+        history: VueRouter.createWebHistory("<?php echo $this->webroot ?>grouper_lite_widget/grouper_groups"),
         routes,
     })
     
 
     const app = Vue.createApp({
         provide: {
-            collapsed: <?php echo $config['defaultCollapse'] == 'collapsed' ? 'true' : 'false'; ?>,
+            collapsed: <?php echo $vv_config['CoGrouperLiteWidget']['default_collapse'] == 'collapsed' ? 'true' : 'false'; ?>,
             optAction: "<?php echo isset($optAction) ? $optAction : 'none'; ?>",
             owner: <?php echo $treatAsOwner ? 'true' : 'false'; ?>,
             url: "<?php echo isset($actionUrl) ? $actionUrl : 'null'; ?>",
             grouperUrl: "<?php echo $grouperUrlBase ?>",
-            view: "<?php echo $config['view']; ?>",
+            view: "<?php echo $this->action; ?>",
             txt: {
-                adhocHeading: "<?php echo $config['adHocHeading'] ? $config['adHocHeading'] : 'Ad-hoc groups' ; ?>",
-                wgHeading: "<?php echo $config['wgHeading'] ? $config['wgHeading'] : 'Working groups' ; ?>",
+                adhocHeading: "<?php echo $vv_config['CoGrouperLiteWidget']['adhoc_heading'] ?? 'Ad-hoc groups' ; ?>",
+                wgHeading: "<?php echo $vv_config['CoGrouperLiteWidget']['wg_heading'] ?? 'Working groups' ; ?>",
                 search: "<?php echo _txt('pl.grouperlite.title.search'); ?>",
                 searchForGroups: "<?php echo _txt('pl.grouperlite.action.search'); ?>",
                 display: "<?php echo _txt('fd.page.limit.display'); ?>",
@@ -112,34 +112,34 @@
             },
             
             api: {
-                co: <?php echo $config['co'] ?>,
-                glid: <?php echo $config['glid'] ?>,
-                mode: "<?php echo PeoplePickerModeEnum::All ?>",
-                base: "<?php echo $this->webroot ?>grouper_lite/grouper_groups",
-                find: "<?php echo $this->Html->url(
-                    array(
-                        'controller' => 'grouper_groups',
-                        'action' => 'findSubscriber'
-                    )
-                ); ?>",
-                join: "<?php echo $this->Html->url(
-                    array(
-                        'controller' => 'grouper_groups',
-                        'action' => 'joinGroup'
-                    )
-                ); ?>",
-                leave: "<?php echo $this->Html->url(
-                    array(
-                        'controller' => 'grouper_groups',
-                        'action' => 'leaveGroup'
-                    )
-                ); ?>",
-                remove: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/removeSubscriber",
-                add: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/addSubscriber",
-                group: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/groupSubscribers",
-                memberships: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/groupmemberapi/co:<?php echo $config['co']; ?>/glid:<?php echo $config['glid']; ?>",
-                optin: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/groupoptinapi/co:<?php echo $config['co']; ?>/glid:<?php echo $config['glid']; ?>",
-                owner: "<?php echo $this->webroot ?>grouper_lite/grouper_groups/groupownerapi/co:<?php echo $config['co']; ?>/glid:<?php echo $config['glid']; ?>",
+                co: <?= $vv_coid ?>,
+                glid: <?= $vv_config['CoGrouperLiteWidget']['id'] ?>,
+                mode: "<?= PeoplePickerModeEnum::All ?>",
+                base: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups",
+                find: "<?= $this->Html->url(
+                  array(
+                    'controller' => 'grouper_groups',
+                    'action'     => 'findSubscriber'
+                  )
+                ) ?>",
+                join: "<?= $this->Html->url(
+                  array(
+                    'controller' => 'grouper_groups',
+                    'action'     => 'joinGroup'
+                  )
+                ) ?>",
+                leave: "<?= $this->Html->url(
+                  array(
+                    'controller' => 'grouper_groups',
+                    'action'     => 'leaveGroup'
+                  )
+                ) ?>",
+                remove: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/removeSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+                add: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/addSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+                group: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupSubscribers/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+                memberships: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupmemberapi/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+                optin: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupoptinapi/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+                owner: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupownerapi/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
             },
         },
         components: {

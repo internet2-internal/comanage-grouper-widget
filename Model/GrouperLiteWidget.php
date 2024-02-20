@@ -25,33 +25,26 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-class GrouperLite extends AppModel {
+class GrouperLiteWidget extends AppModel {
   // Define class name for cake
-  public $name = "GrouperLite";
+  public $name = "GrouperLiteWidget";
 
   // Required by COmanage Plugins
   public $cmPluginType = "dashboardwidget";
 
-  // Association rules from this model to other models
-  public $belongsTo = array(
-  );
+  // Document foreign keys
+  public $cmPluginHasMany = array();
 
-  public $hasMany = array(
-  );
+  // Association rules from this model to other models
+  public $belongsTo = array();
+
+  public $hasMany = array();
 
   // Validation rules for table elements
-  public $validate = array(
-  );
+  public $validate = array();
 
   public function cmPluginMenus() {
-    return array(
-      /*"cogroups" => array(
-        'Grouper groups' => array(
-          'controller' => "groupergroups",
-          'action'     => "groupoptin"
-        )
-      )*/
-    );
+    return array();
   }
 
 

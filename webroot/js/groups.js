@@ -65,10 +65,10 @@ export default {
             });
             if (resp.ok) {
                 this.loadGroups(this.apiPath, this.query, false);
-                generateFlash(`${this.txt.leaveSuccess} ${group.friendlyName}`, 'success');
+                generateFlash(`${this.txt.leaveSuccess} ${group.displayExtension}`, 'success');
             } else {
                 this.error = resp;
-                generateFlash(`${this.txt.leaveError} ${group.friendlyName}`, 'error');
+                generateFlash(`${this.txt.leaveError} ${group.displayExtension}`, 'error');
             }
         },
         async joinGroup(group) {
@@ -83,10 +83,10 @@ export default {
             });
             if (resp.ok) {
                 this.loadGroups(this.apiPath, this.query, false);
-                generateFlash(`${this.txt.joinSuccess} ${group.friendlyName}`, 'success');
+                generateFlash(`${this.txt.joinSuccess} ${group.displayExtension}`, 'success');
             } else {
                 this.error = resp;
-                generateFlash(`${this.txt.joinError} ${group.friendlyName}`, 'error');
+                generateFlash(`${this.txt.joinError} ${group.displayExtension}`, 'error');
             }
         }
     },

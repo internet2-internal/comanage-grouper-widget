@@ -31,35 +31,36 @@
 
 // Figure out the widget ID so we can overwrite the dashboard's widget div
 
-$divid = $vv_config['CoGrouperLite']['co_dashboard_widget_id'];
+$divid = $vv_config['CoGrouperLiteWidget']['co_dashboard_widget_id'];
 
-// $coid = $config['co'];
-// $glid = $config['glid'];
+$plugin = filter_var($vv_codw["CoDashboardWidget"]["plugin"],FILTER_SANITIZE_SPECIAL_CHARS);
+$pl = Inflector::underscore($plugin);
+$plcmodel = Inflector::pluralize($pl);
 
 $this->extend('/GrouperGroups/base');
-echo $this->element('GrouperLite.base-styles');
+echo $this->element('GrouperLiteWidget.base-styles');
 
 $idsuffix = rand();
 
 ?>
 <script type="module">
     <?php if(Configure::read('debug') > 0): ?>
-    import Dashboard from '<?php print $this->webroot ?>grouper_lite/js/dashboard.js?time=<?php print time()?>';
+    import Dashboard from '<?php print $this->webroot ?>grouper_lite_widget/js/dashboard.js?time=<?php print time()?>';
     <?php else: ?>
-    import Dashboard from '<?php print $this->webroot ?>grouper_lite/js/dashboard.js';
+    import Dashboard from '<?php print $this->webroot ?>grouper_lite_widget/js/dashboard.js';
     <?php endif; ?>
     
     const app = Vue.createApp({
         data() {
             return {
-                co: "<?php echo $coid ?>",
-                glid: "<?php echo $glid ?>",
+                co: "<?= $coid ?>",
+                glid: "<?= $glid ?>",
                 pages: [
                     {
                         label: "<?php echo _txt('pl.grouperlite.nav.memberships'); ?>",
                         url: "<?php print $this->Html->url(
                             array(
-                                'plugin' => "grouper_lite",
+                                'plugin' => $pl,
                                 'controller' => 'grouper_groups',
                                 'action' => 'groupmember',
                                 'co' => $coid,
@@ -71,7 +72,7 @@ $idsuffix = rand();
                         label: "<?php echo _txt('pl.grouperlite.nav.groups-can-join'); ?>",
                         url: "<?php print $this->Html->url(
                             array(
-                                'plugin' => "grouper_lite",
+                                'plugin' => $pl,
                                 'controller' => 'grouper_groups',
                                 'action' => 'groupoptin',
                                 'co' => $coid,
@@ -83,7 +84,7 @@ $idsuffix = rand();
                         label: "<?php echo _txt('pl.grouperlite.nav.groups-presided'); ?>",
                         url: "<?php print $this->Html->url(
                             array(
-                                'plugin' => "grouper_lite",
+                                'plugin' => $pl,
                                 'controller' => 'grouper_groups',
                                 'action' => 'groupowner',
                                 'co' => $coid,
@@ -111,7 +112,7 @@ $idsuffix = rand();
                 <div class="row no-gutters py-2">
                     <div class="col-xs-12 col-md-6">
                         <div class="p-4 h-100 d-flex flex-md-column justify-content-center flex-row align-items-center">
-                            <?php print $this->Html->image('GrouperLite.grouper-logo.png', array('class' => 'logo-fluid')); ?>
+                            <?php print $this->Html->image('GrouperLiteWidget.grouper-logo.png', array('class' => 'logo-fluid')); ?>
                         </div>
                     </div>
                     <div class="col-xs-12 col-md-6">

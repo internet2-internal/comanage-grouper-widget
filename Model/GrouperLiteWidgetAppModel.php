@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Grouper Lite Widget Grouper API Access
+ * COmanage Registry Grouper Lite Model
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -25,27 +25,8 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-class GrouperLiteException extends Exception
-{
-  /**
-   * GrouperLiteException constructor.
-   * @param $message
-   * @param int $code
-   * @param Exception|null $previous
-   *
-   */
-  public function __construct($message, $code = 0, Exception $previous = null){
-    parent::__construct($message, $code, $previous);
-  }
+App::uses('AppModel', 'Model');
 
-  /**
-   * Custom string representation of object
-   * - precondition:
-   * - postcondition:
-   *
-   * @return string
-   */
-  public function __toString(){
-    return __CLASS__ . ": [{$this->code}]: {$this->message}\n";
-  }
+class GrouperLiteWidgetAppModel extends AppModel {
+
 }

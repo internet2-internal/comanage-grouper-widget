@@ -16,14 +16,19 @@ echo $this->Html->meta(
     array('inline' => false)
 );
 
-print $this->element('GrouperLite.base-styles');
-print $this->Html->css('GrouperLite.co-grouper-plugin') . "\n    ";
+print $this->element('GrouperLiteWidget.base-styles');
+print $this->Html->css('GrouperLiteWidget.co-grouper-plugin') . "\n    ";
 
 
 ?>
 
 <?php
-$this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'), array('controller' => 'grouper_groups', 'action' => 'groupmember'), array('prepend' => true));
+$this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'),
+                      array(
+                        'controller' => 'grouper_groups',
+                        'action' => 'groupmember'
+                      ),
+                      array('prepend' => true));
 ?>
 
 <!-- Load JavaScript -->

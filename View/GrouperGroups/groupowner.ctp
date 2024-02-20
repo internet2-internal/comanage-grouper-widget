@@ -12,17 +12,17 @@ $columns = array(
     array('value' => 'action', 'label' => _txt('pl.grouperlite.table.action')),
 );
 
-if ($isuserowner !== 'T') {
+if ($vv_is_user_owner !== 'T') {
   array_splice($columns, 1, 1);
 }
 ?>
 
-<?php echo $this->element('GrouperLite.Components/vue-table', array(
+<?php echo $this->element('GrouperLiteWidget.Components/vue-table', array(
     'groupData' => json_encode(array(
         'adhoc' => $groupsowners,
         'working' => array()
     )),
-    'treatAsOwner' => $isuserowner === 'T' ? 'true' : 'false',
+    'treatAsOwner' => $vv_is_user_owner === 'T' ? 'true' : 'false',
     'columns' => json_encode($columns),
     'addSubscribers' => true,
     'members' => true

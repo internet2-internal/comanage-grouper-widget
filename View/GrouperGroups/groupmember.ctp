@@ -2,7 +2,7 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
 
-<?php echo $this->element('GrouperLite.Components/vue-table', array(
+<?php echo $this->element('GrouperLiteWidget.Components/vue-table', array(
     'groupData' => json_encode(array(
         'adhoc' => $groupmemberships,
         'working' => $wgmemberships

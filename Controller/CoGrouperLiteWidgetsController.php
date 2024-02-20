@@ -2,16 +2,18 @@
 
 App::uses("SDWController", "Controller");
 
-class CoGrouperLitesController extends SDWController {
+class CoGrouperLiteWidgetsController extends SDWController {
 
   public $helpers = array('Html', 'Form', 'Flash');
   public $components = array('Flash');
 
   // Class name, used by Cake
-  public $name = "CoGrouperLites";
+  public $name = "CoGrouperLiteWidgets";
 
   public $uses = array(
-    "GrouperLite.CoGrouperLite"
+    'GrouperLiteWidget.CoGrouperLiteWidget',
+    'Identifier',
+    'Co',
   );
 
   /**
@@ -21,13 +23,26 @@ class CoGrouperLitesController extends SDWController {
    */
 
   function beforeRender() {
+    parent::beforeRender();
+
     $this->set('title_for_layout', _txt('pl.grouperlite.config.edit.title'));
 
-    parent::beforeRender();
+    // Gather the available identifier address types for the config form
+    $this->set('vv_available_types', $this->Identifier->types($this->cur_co['Co']['id'], 'type'));
+    // Pass the config
+    $cfg = $this->CoGrouperLiteWidget->getConfig();
+    $this->set('vv_config', $cfg);
   }
 
+
+  /**
+   * Render the widget according to the requested user and current configuration.
+   *
+   * @since  COmanage Registry v4.4.0
+   * @param  Integer $id CO Grouper Lite Widget ID
+   */
   public function display($id) {
-    $cfg = $this->CoGrouperLite->getConfig();
+    $cfg = $this->CoGrouperLiteWidget->getConfig();
 
     $this->set('pl_grouperlite_index_url', Router::url([
       'plugin' => "grouper_lite",
@@ -43,6 +58,14 @@ class CoGrouperLitesController extends SDWController {
 
     // Pass the config so we know which div to overwrite
     $this->set('vv_config', $cfg);
+
+    // Pass the Dashboard Widget configuration
+    $args = array();
+    $args['conditions']['CoGrouperLiteWidget.id'] = $id;
+    $args['contain']['CoDashboardWidget'][] = 'CoDashboard';
+
+    $codw = $this->CoGrouperLiteWidget->find('first', $args);
+    $this->set('vv_codw', $codw);
   }
 
 
