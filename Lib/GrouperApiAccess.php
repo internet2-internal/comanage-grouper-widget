@@ -76,25 +76,38 @@ class GrouperApiAccess
   /**
    * Add a member to a specific Grouper Group
    *
-   * @param array $queryData Array of conditions for querying
+   * @param   string  $actAsUserId
+   * @param   string  $groupName
+   * @param   string  $addUserId
    *
-   * @return string Requests success or not
-   * @throws GrouperLiteWidgetException|JsonException
+   * @return bool Requests success or not
+   * @throws GrouperLiteWidgetException
+   * @throws JsonException
    */
-  public function addGrouperGroupMember(array $queryData): string
+  public function addGrouperGroupMember(string $actAsUserId,
+                                        string $groupName,
+                                        string $addUserId): bool
   {
-    $groupName = $queryData['groupName'];
+    if(empty($actAsUserId)
+       || empty($groupName)
+       || empty($addUserId)
+    ) {
+      return false;
+    }
+
+    // We have to urlencode the Group Names passed in the url
+    $groupName = $this->urlGrouperEncode($groupName);
     $actionEndpoint = "/groups/$groupName/members";
 
     //Build request logic
     $usersToAdd = [
       'WsRestAddMemberRequest' => [
         'subjectLookups'     => [
-          ['subjectId' => $queryData['addUserId']],
+          ['subjectId' => $addUserId],
         ],
         'replaceAllExisting' => 'F',
         'actAsSubjectLookup' => [
-          'subjectId' => $queryData['userId']
+          'subjectId' => $actAsUserId
         ]
       ]
     ];
@@ -108,7 +121,8 @@ class GrouperApiAccess
       throw $e;
     }
 
-    return $results['WsAddMemberResults']['results'][0]['resultMetadata']['resultCode'] ?? '';
+    return isset($results['WsAddMemberResults']['wsGroupAssigned'])
+           && $results['WsAddMemberResults']['wsGroupAssigned']['name'] === urldecode($groupName);
   }
 
   /**
@@ -503,92 +517,6 @@ class GrouperApiAccess
   }
 
   /**
-   * For Optin groups, calls Grouper WS to join a group
-   *
-   * @param   string  $userId
-   * @param   string  $groupName
-   *
-   * @return bool True if join or leave successful, False if not
-   * @throws GrouperLiteWidgetException
-   * @throws JsonException
-   */
-  public function joinGrouperGroup(string $userId, string $groupName)
-  {
-    if(empty($userId) || empty($groupName)) {
-      return false;
-    }
-
-    //Build request logic
-    $groupCommand = [
-      'WsRestAddMemberRequest' => [
-        'actAsSubjectLookup' => [
-          'subjectId' => $userId
-        ],
-        'replaceAllExisting' => 'F',
-        'subjectLookups' => [
-          ['subjectId' => $userId]
-        ]
-      ]
-    ];
-
-    $actionEndpoint = "/groups/{$groupName}/members";
-
-    try {
-      $results = $this->http->sendRequest('PUT',
-                                          $actionEndpoint,
-                                          json_encode($groupCommand, JSON_THROW_ON_ERROR));
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return isset($results['WsAddMemberResults']['wsGroupAssigned'])
-           && $results['WsAddMemberResults']['wsGroupAssigned']['name'] == urldecode($groupName);
-  }
-
-  /**
-   * For Optin groups, calls Grouper WS to join or leave a group
-   *
-   * @param array $queryData Array of conditions for querying
-   *
-   * @return bool True if join or leave successful, False if not
-   * @throws GrouperLiteWidgetException|JsonException
-   */
-  public function leaveGrouperGroup(string $userId,  string $groupName)
-  {
-    if(empty($userId) || empty($groupName)) {
-      return false;
-    }
-
-    //Build request logic
-    $groupCommand = [
-      '$memberRequest' => [
-        'actAsSubjectLookup' => [
-          'subjectId' => $userId
-        ],
-        'replaceAllExisting' => 'F',
-        'subjectLookups' => [
-          ['subjectId' => $userId]
-        ]
-      ]
-    ];
-
-    $actionEndpoint = "/groups/{$groupName}/members";
-
-    try {
-      $results = $this->http->sendRequest('PUT',
-                                          $actionEndpoint,
-                                          json_encode($groupCommand, JSON_THROW_ON_ERROR));
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return isset($results['WsDeleteMemberResults']['wsGroup'])
-           && $results['WsDeleteMemberResults']['wsGroup']['name'] == urldecode($groupName);
-  }
-
-  /**
    * Is the user member of the Group
    *
    * @param   string  $groupName
@@ -598,7 +526,7 @@ class GrouperApiAccess
    *
    * @throws GrouperLiteWidgetException
    */
-  public function isMemberOf(string $groupName, string $userId): bool
+  public function isMemberOfGrouperGroup(string $groupName, string $userId): bool
   {
     if(empty($userId) || empty($groupName)) {
       return [];
@@ -653,26 +581,37 @@ class GrouperApiAccess
   /**
    * Remove a member from a specific Grouper Group
    *
-   * @param   array  $queryData  Array of conditions for querying
+   * @param   string  $actAsUserId   The actor of the remove action
+   * @param   string  $groupName     Group to remove the member from
+   * @param   string  $removeUserId  User to be removed from the Group
    *
-   * @return string Requests success or not
+   * @return bool     True on success, false otherwise
    *
    * @throws GrouperLiteWidgetException
    * @throws JsonException
    */
-  public function removeGrouperGroupMember(array $queryData)
+  public function removeGrouperGroupMember(string $actAsUserId,
+                                           string $groupName,
+                                           string $removeUserId): bool
   {
-    $groupName = $queryData['groupName'];
+    if(empty($actAsUserId)
+      || empty($groupName)
+      || empty($removeUserId)
+    ) {
+      return false;
+    }
+    // We have to urlencode the Group Names passed in the url
+    $groupName = $this->urlGrouperEncode($groupName);
     $actionEndpoint = "/groups/$groupName/members";
 
     //Build request logic
     $userToDelete = [
       'WsRestDeleteMemberRequest' => [
         'subjectLookups' => [
-          ['subjectId' => $queryData['remUserId']],
+          ['subjectId' => $removeUserId],
         ],
         'actAsSubjectLookup' => [
-          'subjectId' => $queryData['userId']
+          'subjectId' => $actAsUserId
         ]
       ]
     ];
@@ -688,7 +627,8 @@ class GrouperApiAccess
     }
 
     // Parse out relevant records to send front end
-    return $results['WsDeleteMemberResults']['results'][0]['resultMetadata']['resultCode'] ?? '';
+    return isset($results['WsDeleteMemberResults']['resultMetadata']['resultCode'])
+           && $results['WsDeleteMemberResults']['resultMetadata']['resultCode'] === GrouperResultCodesEnum::SUCCESS;
   }
 
   /**
@@ -698,7 +638,8 @@ class GrouperApiAccess
    *
    * @return string
    */
-  public function urlGrouperEncode(string $url) {
+  public function urlGrouperEncode(string $url): string
+  {
     $url = urlencode($url);
     return str_replace(':', '%3A', $url);
   }
@@ -740,7 +681,6 @@ class GrouperApiAccess
       $groupsToShow['WsRestGetMembershipsRequest']['wsSubjectLookups'][1]['subjectId'] = $userId;
     }
 
-    $this->http->setHeader(array('Content-Type' => 'application/json', 'Accept' => 'application/json'));
     $actionEndpoint = "/memberships";
 
     try {

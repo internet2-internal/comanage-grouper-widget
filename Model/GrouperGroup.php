@@ -106,12 +106,12 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *
    * @since  COmanage Registry v4.4.0
    */
-  public function isGrouperVisible(string $userId, array $cfg)
+  public function isGrouperVisible(string $userId, array $cfg): string
   {
     $this->initApi($cfg);
 
     try {
-      $isMember = $this->grouperAPI->isMemberOf(GrouperSpecialGroups::GROUPER_VISIBLE_GROUP, $userId);
+      $isMember = $this->grouperAPI->isMemberOfGrouperGroup(GrouperSpecialGroups::GROUPER_VISIBLE_GROUP, $userId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -201,12 +201,15 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *
    * @since  COmanage Registry v4.4.0
    */
-  public function leaveGroup(string $userId, string $groupName, array $cfg)
+  public function leaveGroup(string $userId, string $groupName, array $cfg): bool
   {
     $this->initApi($cfg);
 
     try {
-      return $this->grouperAPI->leaveGrouperGroup($userId, $groupName);
+      return $this->grouperAPI->removeGrouperGroupMember($userId,
+                                                         $groupName,
+                                                         $userId      // Remove myself from the Group
+      );
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -223,12 +226,12 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *
    * @since  COmanage Registry v4.4.0
    */
-  public function joinGroup(string $userId, string $groupName, array $cfg)
+  public function joinGroup(string $userId, string $groupName, array $cfg): bool
   {
     $this->initApi($cfg);
 
     try {
-      return $this->grouperAPI->joinGrouperGroup($userId, $groupName);
+      return $this->grouperAPI->addGrouperGroupMember($userId, $groupName, $userId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -298,21 +301,22 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   /**
    * Add a member to a specific Grouper Group
    *
-   * @param array $conditions Listing of conditions for display of records
-   * @param string $userId Id of User
+   * @param   string  $userId  Id of User
+   * @param   string  $groupName
+   * @param   string  $addUserId
+   * @param   array   $cfg
+   *
    * @return string success of Request
    * @throws GrouperLiteWidgetException Captured in Controller
-   *
+   * @throws JsonException
    * @since  COmanage Registry v4.4.0
    */
-  public function addGrouperGroupMember(array $conditions, string $userId, array $cfg)
+  public function addGrouperGroupMember(string $userId, string $groupName, string $addUserId, array $cfg)
   {
     $this->initApi($cfg);
 
-    $conditions['userId'] = $userId;
-
     try {
-      return $this->grouperAPI->addGrouperGroupMember($conditions);
+      return $this->grouperAPI->addGrouperGroupMember($userId, $groupName, $addUserId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -322,21 +326,24 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   /**
    * Remove a member from a specific Grouper Group
    *
-   * @param array $conditions Listing of conditions for display of records
-   * @param string $userId Id of User
-   * @return string success of Request
-   * @throws GrouperLiteWidgetException Captured in Controller
+   * @param   string  $userId               Id of User
+   * @param   string  $groupName
+   * @param   string  $removeUserId
+   * @param   array   $cfg
    *
+   * @return bool success of Request
+   * @throws GrouperLiteWidgetException Captured in Controller
+   * @throws JsonException Captured in Controller
    * @since  COmanage Registry v4.4.0
    */
-  public function removeGrouperGroupMember(array $conditions, string $userId, array $cfg)
+  public function removeGrouperGroupMember(string $userId, string $groupName, string $removeUserId, array $cfg): bool
   {
     $this->initApi($cfg);
 
-    $conditions['userId'] = $userId;
-
     try {
-      return $this->grouperAPI->removeGrouperGroupMember($conditions);
+      return $this->grouperAPI->removeGrouperGroupMember($userId,
+                                                         $groupName,
+                                                         $removeUserId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -389,7 +396,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     $this->initApi($cfg);
 
     try {
-      $isMember = $this->grouperAPI->isMemberOf(GrouperSpecialGroups::TEMPLATE_CREATION_GROUP, $userId);
+      $isMember = $this->grouperAPI->isMemberOfGrouperGroup(GrouperSpecialGroups::TEMPLATE_CREATION_GROUP, $userId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;

@@ -16,7 +16,10 @@
     )),
     'optAction' => "leavegroup",
     'actionUrl' => $this->Html->url([
-        'controller' => 'grouper_groups', 'action' => 'leavegroup'
+        'controller' => 'grouper_groups',
+        'action' => 'leavegroup',
+        'co' => $vv_coid,
+        'glid' => $vv_config['CoGrouperLiteWidget']['id'],
     ]),
     'members' => true,
     'addSubscribers' => false,

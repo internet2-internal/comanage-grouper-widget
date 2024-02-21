@@ -85,9 +85,11 @@
             var load, modal, group;
             var loadUrl = '<?php print $this->Html->url(
                                 array(
-                                    'plugin' => "grouper_lite",
+                                    'plugin' => 'grouper_lite',
                                     'controller' => 'grouper_groups',
-                                    'action' => 'groupSubscribers'
+                                    'action' => 'groupSubscribers',
+                                    'co' => $vv_coid,
+                                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                                 )
                             ); ?>';
 
@@ -95,7 +97,9 @@
                                     array(
                                         'plugin' => "grouper_lite",
                                         'controller' => 'grouper_groups',
-                                        'action' => 'removeSubscriber'
+                                        'action' => 'removeSubscriber',
+                                        'co' => $vv_coid,
+                                        'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                                     )
                                 ); ?>';
 
@@ -103,7 +107,9 @@
                                 array(
                                     'plugin' => "grouper_lite",
                                     'controller' => 'grouper_groups',
-                                    'action' => 'addSubscriber'
+                                    'action' => 'addSubscriber',
+                                    'co' => $vv_coid,
+                                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                                 )
                             ); ?>';
             $('.members-btn').click(function(ev) {
@@ -125,13 +131,6 @@
 
             function attachAutoComplete() {
                 $("#addUser").autocomplete({
-                    /*source: "< ?php print $this->Html->url(
-                                    array(
-                                        'controller' => 'grouper_groups',
-                                        'action' => 'findSubscriber',
-                                        '?' => array('co' => $config['co'])
-                                    )
-                                ); ?>&mode=All",*/
                     source: [].concat(test, test, test, test, test, test, test, test, test, test, test, test, test, test, test, test, test, test, test),
                     minLength: 3,
                     select: function(event, ui) {

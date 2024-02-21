@@ -16,7 +16,10 @@
     )),
     'optAction' => "joingroup",
     'actionUrl' => $this->Html->url([
-        'controller' => 'grouper_groups', 'action' => 'joingroup'
+        'controller' => 'grouper_groups',
+        'action' => 'joingroup',
+        'co' => $vv_coid,
+        'glid' => $vv_config['CoGrouperLiteWidget']['id'],
     ]),
 )); ?>
 <?php if (count($groupoptins) < 1) : ?>

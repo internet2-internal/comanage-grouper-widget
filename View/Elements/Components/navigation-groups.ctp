@@ -6,7 +6,9 @@
                 _txt('pl.grouperlite.nav.memberships'),
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'groupmember'
+                    'action' => 'groupmember',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                 ),
                 array('class' => array('nav-link', $active == 'groupmember' ? 'active' : ''))
             )
@@ -18,7 +20,9 @@
                 _txt('pl.grouperlite.nav.groups-can-join'),
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'groupoptin'
+                    'action' => 'groupoptin',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                 ),
                 array('class' => array('nav-link', $active == 'groupoptin' ? 'active' : ''))
             )
@@ -30,7 +34,9 @@
                 _txt('pl.grouperlite.nav.groups-presided'),
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'groupowner'
+                    'action' => 'groupowner',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                 ),
                 array('class' => array('nav-link', $active == 'groupowner' ? 'active' : ''))
             )
@@ -42,7 +48,9 @@
             _txt('pl.grouperlite.nav.users-presided'),
             array(
               'controller' => 'grouper_groups',
-              'action' => 'userowner'
+              'action' => 'userowner',
+              'co' => $vv_coid,
+              'glid' => $vv_config['CoGrouperLiteWidget']['id'],
             ),
             array('class' => array('nav-link', $active == 'groupowner' ? 'active' : ''))
           )
@@ -55,7 +63,9 @@
             $createGroupUrl = $this->Html->url(
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'groupcreate'
+                    'action' => 'groupcreate',
+                     'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                 )
             );
             $createGroupUrl = '#';
@@ -71,7 +81,9 @@
             $createTemplateGroupUrl = $this->Html->url(
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'groupcreatetemplate'
+                    'action' => 'groupcreatetemplate',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                 )
             );
             ?>

@@ -44,7 +44,9 @@
                 find: "<?= $this->Html->url(
                   array(
                     'controller' => 'grouper_groups',
-                    'action'     => 'findSubscriber'
+                    'action'     => 'findSubscriber',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                   )
                 ) ?>",
                 remove: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/removeSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
