@@ -6,7 +6,9 @@
                 _txt('pl.grouperlite.nav.emaillists-member'),
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'emaillistsmember'
+                    'action' => 'emaillistsmember',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                 ),
                 array('class' => array('nav-link', $active == 'emaillistsmember' ? 'active' : ''))
             )
@@ -18,7 +20,9 @@
                 _txt('pl.grouperlite.nav.emaillists-join'),
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'emaillistsoptin'
+                    'action' => 'emaillistsoptin',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                 ),
                 array('class' => array('nav-link', $active == 'emaillistsoptin' ? 'active' : ''))
             )
@@ -30,7 +34,9 @@
                 _txt('pl.grouperlite.nav.emaillists-manage'),
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'emaillistsmanage'
+                    'action' => 'emaillistsmanage',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                 ),
                 array('class' => array('nav-link', $active == 'emaillistsmanage' ? 'active' : ''))
             )
@@ -43,7 +49,9 @@
             $createTemplateGroupUrl = $this->Html->url(
                 array(
                     'controller' => 'grouper_groups',
-                    'action' => 'groupcreatetemplate'
+                    'action' => 'groupcreatetemplate',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                 )
             );
             ?>
@@ -57,7 +65,9 @@
         $gotoGroupsUrl = $this->Html->url(
             array(
                 'controller' => 'grouper_groups',
-                'action' => 'groupmember'
+                'action' => 'groupmember',
+                'co' => $vv_coid,
+                'glid' => $vv_config['CoGrouperLiteWidget']['id'],
             )
         );
         ?>

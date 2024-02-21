@@ -119,19 +119,25 @@
                 find: "<?= $this->Html->url(
                   array(
                     'controller' => 'grouper_groups',
-                    'action'     => 'findSubscriber'
+                    'action'     => 'findSubscriber',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                   )
                 ) ?>",
                 join: "<?= $this->Html->url(
                   array(
                     'controller' => 'grouper_groups',
-                    'action'     => 'joinGroup'
+                    'action'     => 'joinGroup',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                   )
                 ) ?>",
                 leave: "<?= $this->Html->url(
                   array(
                     'controller' => 'grouper_groups',
-                    'action'     => 'leaveGroup'
+                    'action'     => 'leaveGroup',
+                    'co' => $vv_coid,
+                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
                   )
                 ) ?>",
                 remove: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/removeSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",

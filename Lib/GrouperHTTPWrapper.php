@@ -172,6 +172,8 @@ class GrouperHTTPWrapper extends HttpSocket
    * @param string $body JSON formatted request, if applicable
    * @return array array of records | array with error message
    * @throws GrouperLiteWidgetException If issue with Grouper WS connection
+   *
+   * TODO: Handle unauthorized request-responses
    */
   public function sendRequest(string $method, string $endPoint, string $body = ''): array {
     $uri = "{$this->_serviceUrl}{$endPoint}";
