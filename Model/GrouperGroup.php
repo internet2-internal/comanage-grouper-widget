@@ -61,14 +61,12 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
 
 
   /**
-   * Verifies if user is an owner/admin of a group and then stores results in Session.
+   * Verifies if user is an owner/admin of a group.
    * Session variable is reset on Group Creation and Group Deletion
    *
    * @param string $userId Id of User
    * @return String T or F
    * @throws GrouperLiteWidgetException
-   *
-   * @see GrouperGroup::resetUserOwner()
    *
    * @since  COmanage Registry v4.4.0
    */
@@ -76,10 +74,9 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   {
     $this->initApi($cfg);
     $args = array();
-    $args['userId'] = $userId;
 
     try {
-      $ownGroups = $this->grouperAPI->getOwnedGroups($args);
+      $ownGroups = $this->grouperAPI->getOwnedGroups($userId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -140,10 +137,8 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
 
     try {
       $memberOfGroups = $this->memberOfGroups($conditions['userId'], $conditions['userId'], $cfg);
-
-      $conditions['groupType'] = 'optouts';
-      // Determine which groups can be left by user, if want.
-      $optOutGroups = $this->grouperAPI->getOptionalGroups($conditions);
+      // Determine which groups can be left by user, if wanted.
+      $optOutGroups = $this->grouperAPI->getOptionalGroups($conditions['userId'], GrouperGroupTypeEnum::OPTOUTS);
       $optOutGroupsNames = Hash::combine($optOutGroups, '{n}.name', '{n}.displayExtension');
 
       foreach ($memberOfGroups as &$memberOfGroup) {
@@ -356,7 +351,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     $this->initApi($cfg);
 
     try {
-      return $this->grouperAPI->getOwnedGroups($conditions);
+      return $this->grouperAPI->getOwnedGroups($conditions['userId']);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -405,7 +400,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   /**
    * Add a member to a specific Grouper Group
    *
-   * @param   string  $userId  Id of User
+   * @param   string  $actAsUserId  Id of User
    * @param   string  $groupName
    * @param   string  $addUserId
    * @param   array   $cfg
@@ -415,12 +410,12 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @throws JsonException
    * @since  COmanage Registry v4.4.0
    */
-  public function addGrouperGroupMember(string $userId, string $groupName, string $addUserId, array $cfg)
+  public function addGrouperGroupMember(string $actAsUserId, string $groupName, string $addUserId, array $cfg)
   {
     $this->initApi($cfg);
 
     try {
-      return $this->grouperAPI->addGrouperGroupMember($userId, $groupName, $addUserId);
+      return $this->grouperAPI->addGrouperGroupMember($actAsUserId, $groupName, $addUserId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -469,13 +464,15 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   public function optinGroups(array $conditions, array $cfg)
   {
     $this->initApi($cfg);
-    $conditions['groupType'] = 'optins';
 
     try {
       // Groups the user can join or leave
-      $joinOrLeave = $this->grouperAPI->getOptionalGroups($conditions);
+      $joinOrLeave = $this->grouperAPI->getOptionalGroups($conditions['userId'],
+                                                          GrouperGroupTypeEnum::OPTINS);
       // Groups the user is a member of
-      $userGroups = $this->memberOfGroups($conditions['userId'], $conditions['userId'], $cfg);
+      $userGroups = $this->memberOfGroups($conditions['userId'],
+                                          $conditions['userId'],
+                                          $cfg);
       // Extract the names of the Groups the user is a member of
       $userGroupsNames = Hash::extract($userGroups, '{n}.name');
       // Return the groups the user can join and is not a member of
@@ -522,35 +519,28 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   public function createGroupWithTemplate(string $userId, array $groupData, array $cfg)
   {
     $this->initApi($cfg);
+    //Need to massage incoming data to meet Grouper Template requirements
+    $fields = array(
+      'gsh_input_isSympa',
+      'gsh_input_isSympaModerated',
+      'gsh_input_isOptin',
+      'gsh_input_isConfluence',
+      'gsh_input_isJira'
+    );
+    // Template does not except true/false, so convert to string and send that way
+    foreach ($fields as $field) {
+      ($groupData[$field] == '0') ? $groupData[$field] = 'false' : $groupData[$field] = 'true';
+    }
 
+    $args = array();
+    $args['userId'] = $userId;
+    $args['data'] = $groupData;
     try {
-      //Need to massage incoming data to meet Grouper Template requirements
-      $fields = array(
-        'gsh_input_isSympa',
-        'gsh_input_isSympaModerated',
-        'gsh_input_isOptin',
-        'gsh_input_isConfluence',
-        'gsh_input_isJira'
-      );
-      // Template does not except true/false, so convert to string and send that way
-      foreach ($fields as $field) {
-        ($groupData[$field] == '0') ? $groupData[$field] = 'false' : $groupData[$field] = 'true';
-      }
-
-      $args = array();
-      $args['userId'] = $userId;
-      $args['data'] = $groupData;
-
-      // Reset Session variable that shows if User is an owner or not
-      $this->resetUserOwner();
-
       return $this->grouperAPI->createGroupWithTemplate($args);
-
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
-
   }
 
   /**
@@ -619,9 +609,6 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   private function getFriendlyWorkingGroupName(array $groups, string $method) {
     $arrayIndex = 0;
     $workingGroups = array();
-
-
-    CakeLog::write('debug', __METHOD__ . '::raw groups: ', print_r($groups, true));
 
     //First need to loop through all groups and pull in all top levels
     $topLevelWG = array();

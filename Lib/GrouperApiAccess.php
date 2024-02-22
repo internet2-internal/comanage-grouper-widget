@@ -206,36 +206,28 @@ class GrouperApiAccess
    *
    * Create or Update a Group where User is Admin/Owner
    *
-   * @param array $queryData Array of conditions and data adding new Grouper Group
+   * @param   string  $actAsUserId
+   * @param   string  $groupName
+   * @param   string  $stem
+   * @param   string  $groupDescription
    *
    * @return bool True if added or updated successful
-   * @throws GrouperLiteWidgetException|JsonException
+   * @throws GrouperLiteWidgetException
+   * @throws JsonException
    */
-  public function createUpdateGroup(array $queryData)
+  public function createUpdateGroup(string $actAsUserId, string $groupName, string $stem, string $groupDescription ): bool
   {
-
-    $groupName = htmlentities($queryData['name']);
-    $stemName = htmlentities($queryData['stem']);
-    $userId = $queryData['userId'];
-    $groupDescription = htmlentities($queryData['description']);
-
-    //Group name may be in "friendly" format, so need to do some small conversions before saving.
-    $newGroupName = ucfirst(strtolower($groupName));
-    $newGroupName = str_replace(' ', '', $newGroupName);
-
-    $newGroupToSave = "$stemName:$newGroupName";
-
     //Build request logic
     $groupToSave = [
       'WsRestGroupSaveRequest' => [
         'actAsSubjectLookup' => [
-          'subjectId' => $userId
+          'subjectId' => $actAsUserId
         ],
         'wsGroupToSaves' => [
           [
             'wsGroup' => [
               'description'      => $groupDescription,
-              'name'             => $newGroupToSave,
+              'name'             => "{$stem}:{$groupName}",
               'displayExtension' => $groupName
             ],
             'wsGroupLookup' => [
@@ -322,14 +314,14 @@ class GrouperApiAccess
    *
    * Grouper Group information plus a listing of attributes in Grouper for that given Group
    *
-   * @param array $queryData Array of conditions for querying
+   * @param   string  $groupName
    *
    * @return array Record of Grouper attributes for given GroupName
-   * @throws GrouperLiteWidgetException|JsonException
+   * @throws GrouperLiteWidgetException
+   * @throws JsonException
    */
-  public function getGrouperGroupInfo(array $queryData)
+  public function getGrouperGroupInfo(string $groupName)
   {
-    $groupName = $queryData['groupName'];
     $groupInfo = [];
 
     //Build request logic
@@ -436,7 +428,7 @@ class GrouperApiAccess
 
     // Parse out relevant records to send front end
     if(isset($results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'])
-      && $results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'] == 'GROUP_NOT_FOUND') {
+      && $results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'] === GrouperResultCodesEnum::GROUP_NOT_FOUND) {
       return [
         [
           'sourceId' => 'NoAccess',
@@ -450,20 +442,76 @@ class GrouperApiAccess
   }
 
   /**
+   * Used for requests made to Membership endpoint in Grouper WS
+   *
+   * @param   string  $userId
+   * @param   string  $groupType
+   *
+   * @return array Group records associated to calling method
+   * @throws GrouperLiteWidgetException
+   * @see getOwnedStems()
+   * @see getOptinGroups()
+   * @see getOptOutGroups()
+   * @see getOwnedGroups()
+   */
+  private function getGrouperUserMemberships(string $userId, string $groupType): array
+  {
+    if (in_array($groupType, [
+      GrouperGroupTypeEnum::OPTINS,
+      GrouperGroupTypeEnum::OPTOUTS], true)
+    ) {
+      $subjectId = 'GrouperAll';
+    } elseif (in_array($groupType, [
+      GrouperGroupTypeEnum::ADMIN,
+      GrouperGroupTypeEnum::UPDATE,
+      GrouperGroupTypeEnum::STEM_ADMIN], true)
+    ) {
+      $subjectId = $userId;
+    } else {
+      CakeLog::write('error', __METHOD__ . ": Option of {$groupType} is not supported");
+      throw new GrouperLiteWidgetException("Option of {$groupType} is not supported");
+    }
+
+    //Build request logic
+    $data = [];
+    $data['WsRestGetMembershipsRequest']['fieldName'] = $groupType;
+    $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][0]['subjectId'] = $subjectId;
+
+    if ($groupType == GrouperGroupTypeEnum::OPTINS
+      || $groupType == GrouperGroupTypeEnum::OPTOUTS) {
+      // Build request logic, 2 subjectId's, second is for when user in "Secret" Optin/Optout Group
+      $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][1]['subjectId'] = $userId;
+    }
+
+    $actionEndpoint = '/memberships';
+
+    try {
+      $results = $this->http->sendRequest('POST',
+                                          $actionEndpoint,
+                                          json_encode($data));
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    return $results;
+  }
+
+  /**
    * Gets all available Optin/OptOut groups in Grouper
    *
    * Returns Optin/OptOut groups that can be joined/left
    *
-   * @param array $queryData Array of conditions for querying
+   * @param   string  $userId
+   * @param   string  $groupType
+   *
    * @return array Optin groups from Grouper
    * @throws GrouperLiteWidgetException
-   *
    */
-  public function getOptionalGroups(array $queryData)
+  public function getOptionalGroups(string $userId, string $groupType): array
   {
-
     try {
-      $results = $this->useMembershipUrl($queryData);
+      $results = $this->getGrouperUserMemberships($userId, $groupType);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -474,21 +522,16 @@ class GrouperApiAccess
   /**
    * Gets all groups in Grouper where user is an admin/owner or has update privs
    *
-   * @param array $queryData Array of conditions for querying
-   * @return array Array of groups from Grouper
-   * @throws GrouperLiteWidgetException
+   * @param   string  $userId
    *
+   * @return array Array of groups from Grouper
+   * @throws Exception
    */
-  public function getOwnedGroups(array $queryData)
+  public function getOwnedGroups(string $userId): array
   {
     try {
-      $queryData['groupType'] = 'admin';
-      $resultsAdmin = $this->useMembershipUrl($queryData);
-      CakeLog::write('debug', __METHOD__ . '::response admins: ' . var_export($resultsAdmin, true));
-
-      $queryData['groupType'] = 'update';
-      $resultsUpdate = $this->useMembershipUrl($queryData);
-      CakeLog::write('debug', __METHOD__ . '::response updates: ' . var_export($resultsUpdate, true));
+      $resultsAdmin = $this->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::ADMIN);
+      $resultsUpdate = $this->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::UPDATE);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -503,16 +546,15 @@ class GrouperApiAccess
    *
    * Gets all Stems/Folders where User is admin/owner
    *
-   * @param array $queryData Array of conditions for querying
+   * @param   string  $userId
+   *
    * @return array Array of Stems/Folders from Grouper
    * @throws GrouperLiteWidgetException
    */
-  public function getOwnedStems(array $queryData)
+  public function getOwnedStems(string $userId): array
   {
-    $queryData['groupType'] = 'stemAdmin';
-
     try {
-      $results = $this->useMembershipUrl($queryData);
+      $results = $this->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::ADMIN);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -646,56 +688,5 @@ class GrouperApiAccess
   {
     $url = urlencode($url);
     return str_replace(':', '%3A', $url);
-  }
-
-  /**
-   * Used for requests made to Membership endpoint in Grouper WS
-   *
-   * @param array $queryData Array of conditions for querying
-   * @return array Group records associated to calling method
-   * @throws GrouperLiteWidgetException
-   *
-   * @see getOwnedStems()
-   * @see getOptinGroups()
-   * @see getOptOutGroups()
-   * @see getOwnedGroups()
-   */
-  private function useMembershipUrl(array $queryData)
-  {
-    $groupType = $queryData['groupType'];
-    $userId = $queryData['userId'];
-
-    if ($groupType == 'optins' || $groupType == 'optouts') {
-      $subjectId = 'GrouperAll';
-    } elseif ($groupType == 'admin' || $groupType == 'update' || $groupType == 'stemAdmin') {
-      $subjectId = $userId;
-    } else {
-      CakeLog::write('error', __METHOD__ . ": Option of {$groupType} is not supported");
-      throw new GrouperLiteWidgetException("Option of {$groupType} is not supported");
-    }
-
-    //Build request logic
-    $groupsToShow = [];
-    $groupsToShow['WsRestGetMembershipsRequest']['fieldName'] = $groupType;
-    $groupsToShow['WsRestGetMembershipsRequest']['wsSubjectLookups'][0]['subjectId'] = $subjectId;
-
-    if ($groupType == 'optins'
-        || $groupType == 'optouts') {
-      // Build request logic, 2 subjectId's, second is for when user in "Secret" Optin/Optout Group
-      $groupsToShow['WsRestGetMembershipsRequest']['wsSubjectLookups'][1]['subjectId'] = $userId;
-    }
-
-    $actionEndpoint = "/memberships";
-
-    try {
-      $results = $this->http->sendRequest('POST',
-                                          $actionEndpoint,
-                                          json_encode($groupsToShow));
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return $results;
   }
 }

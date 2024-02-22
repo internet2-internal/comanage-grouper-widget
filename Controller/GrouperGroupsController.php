@@ -155,16 +155,14 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $groupName = urldecode($this->request->query['groupname']);
     $subscribers = 0;
 
-    //Need to see if coming from AdHoc or from a WG (Working Group)
-    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
-                                                                   : $groupName;
+//    //Need to see if coming from AdHoc or from a WG (Working Group)
+//    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
+//                                                                   : $groupName;
 
     try {
       $subscribers = $this->GrouperGroup->getGrouperGroupMembers($this->userId,
-                                                                 $groupNameFormatted,
+                                                                 $groupName,
                                                                  $this->CoGrouperLiteWidget->getConfig());
-      CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($subscribers, true));
-
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
 
@@ -194,15 +192,14 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $resultAdd = false;
 
     //Need to see if coming from AdHoc or from a WG (Working Group)
-    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
-                                                                   : $groupName;
+//    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
+//                                                                   : $groupName;
 
     try {
       $resultAdd = $this->GrouperGroup->addGrouperGroupMember($this->userId,
-                                                              $groupNameFormatted,
+                                                              $groupName,
                                                               $addUserId,
                                                               $this->CoGrouperLiteWidget->getConfig());
-      CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($resultAdd, true));
     } catch (Exception $e) {
 //      $this->restResponse(HttpStatusCodesEnum::HTTP_UNAUTHORIZED, ErrorsEnum::NotAdded);
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -246,8 +243,6 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    * Remove a member from a group
    * Called from all pages via AJAX call
    *
-   * TODO: We should probably save extra metadata in a data attribute and then pass that attribute to the request and not
-   *       the Human Readable name
    * TODO: We need to appropriately handle Unathenticated call. We have to bubble up the response and do something.
    */
   public function removeSubscriber(): void
@@ -265,8 +260,6 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                                                     $groupNameFormatted,
                                                                     $remUserId,
                                                                     $this->CoGrouperLiteWidget->getConfig());
-
-      CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($resultRemove, true));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
     }
@@ -304,7 +297,6 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
       $func = $scope['method'];
       $groupowners = $this->GrouperGroup->$func($scope,
                                                 $this->CoGrouperLiteWidget->getConfig());
-      CakeLog::write('debug', __METHOD__ . "::response: " . var_export($groupowners, true));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . "::{$errorHint}: " . var_export($e->getMessage(), true));
       $this->restResponse(HttpStatusCodesEnum::HTTP_INTERNAL_SERVER_ERROR, ErrorsEnum::Exception);

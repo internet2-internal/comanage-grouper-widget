@@ -28,3 +28,11 @@ class GrouperResultCodesEnum {
   const SUCCESS_NO_INFO = 'SUCCESS_NO_INFO';
   const EXECUTE_FAILED = 'EXECUTE_FAILED';
 }
+
+class GrouperGroupTypeEnum {
+  const OPTINS = 'optins';
+  const OPTOUTS = 'optouts';
+  const ADMIN = 'admin';
+  const UPDATE = 'update';
+  const STEM_ADMIN = 'stemAdmin';
+}
