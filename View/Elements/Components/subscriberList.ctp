@@ -1,6 +1,4 @@
 <div id="subscriber-picker" class="ui-front">
-
-
     <div class="modal modal-members modal-primary fade" tabindex="-1" id="subscribers" aria-labelledby="modal-title">
         <div class="modal-dialog modal-dialog-scrollable modal-lg">
             <div class="modal-content">

@@ -221,7 +221,6 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 
   public function findSubscriber(): void
   {
-    $this->autoRender = false;
     $this->request->allowMethod('ajax');
     $this->layout = 'ajax';
 

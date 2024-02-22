@@ -217,15 +217,11 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
 
         // Iterate over the email array
         if(!empty($emailArr) && !empty($pickerEmailType)) {
-          if(!empty($pickerDisplayTypes)) {
-            $emailLabel = _txt('fd.extended_type.generic.label', array(_txt('fd.email_address.mail'), $pickerEmailType));
-          }
-          else {
-            $emailLabel = _txt('fd.email_address.mail') . ': ';
-          }
+          $emailLabel = !empty($pickerDisplayTypes) ? _txt('fd.extended_type.generic.label', array(_txt('fd.email_address.mail'), $pickerEmailType))
+                                                    : _txt('fd.email_address.mail') . ': ';
           foreach($emailArr as $e) {
             if($e['type'] == $pickerEmailType) {
-              $email = $e['mail'] . ' ' . $pickerDisplayTypes;
+              $email = $e['mail'];
               break;
             }
           }
