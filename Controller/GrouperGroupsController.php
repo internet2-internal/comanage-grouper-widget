@@ -158,15 +158,11 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     //Need to see if coming from AdHoc or from a WG (Working Group)
     $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
                                                                    : $groupName;
-    //Set initial
-    $scope = [
-      'groupName' => $groupNameFormatted
-    ];
 
     try {
-      $subscribers = $this->GrouperGroup->membersInGroup($scope,
-                                                         $this->userId,
-                                                         $this->CoGrouperLiteWidget->getConfig());
+      $subscribers = $this->GrouperGroup->getGrouperGroupMembers($this->userId,
+                                                                 $groupNameFormatted,
+                                                                 $this->CoGrouperLiteWidget->getConfig());
       CakeLog::write('debug', __METHOD__ . '::response: ' . var_export($subscribers, true));
 
     } catch (Exception $e) {
@@ -219,109 +215,28 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
-   * The majority of this code is copied from the find() function in the CoPeopleController that was added by
-   * Arlen. Eventually this will become a component, so for now just tweaking the code needed for the Grouper plugin
-   * to work.
+   * Perform a "keyword" search for CO People, sort of like the CO Dashboard
+   * cross controller search, but intended specifically for "people finder"
+   * search while you type API calls.
    *
+   * @since  COmanage Registry v3.3.0
    */
-  public function findSubscriber() {
-    $findUserId = urldecode($this->request->query['term']);
-    $co = urldecode($this->request->query['co']);
 
-    $mode = urldecode($this->request->query['mode']);
+  public function findSubscriber(): void
+  {
+    $this->autoRender = false;
+    $this->request->allowMethod('ajax');
+    $this->layout = 'ajax';
 
-    // jquery Autocomplete sends the search as url?term=foo
-    $coPersonIds = array();
-    if(!empty($findUserId)) {
-      // Leverage model specific keyword search
-
-      // Note EmailAddress and Identifier don't support substring search
-      foreach(array('Name', 'EmailAddress', 'Identifier') as $m) {
-        $hits = $this->CoPerson->$m->search($co, $findUserId, 25);
-
-        foreach($hits as $hit) {
-          if ($hit['CoPerson']['status'] == 'A') {
-            $coPersonIds[] = $hit['CoPerson']['id'];
-          }
-        }
-        // $coPersonIds = array_merge($coPersonIds, Hash::extract($hits, '{n}.CoPerson.id'));
-      }
+    // What search mode should we use?
+    if(empty($this->request->query['mode'])) {
+      $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_BAD_REQUEST, 'Mode Not Specified');
+      return;
     }
 
-    $coPersonIds = array_unique($coPersonIds);
-
-    // Look up additional information to provide hints as to which person is which.
-    // We only do this when there are relatively small numbers of results to
-    // avoid making a bunch of database queries early in the search.
-
-    $matches = array();
-
-    if(count($coPersonIds) > 100) {
-      // We don't return large sets to avoid slow performance
-
-      $this->response->type('json');
-      $this->response->statusCode(401);
-      $this->response->body(json_encode(array('status' => 'ERROR', 'message' => 'Too Many Results')));
-      $this->response->send();
-      $matches = '';
-    } else {
-      $people = $this->CoPerson->filterPicker($co, $coPersonIds, $mode);
-      $pickerEmailType = $this->Co->CoSetting->getPersonPickerEmailType($co);
-      $pickerIdentifierType = $this->Co->CoSetting->getPersonPickerIdentifierType($co);
-      $pickerDisplayTypes = $this->Co->CoSetting->getPersonPickerDisplayTypes($co);
-
-      foreach($people as $p) {
-        $label = generateCn($p['Name'][0]);
-        $idArr = $p['Identifier'];
-        $emailArr = $p['EmailAddress'];
-        $email = '';
-        $emailLabel = '';
-        $id = '';
-        $idLabel = '';
-
-        // Iterate over the email array
-        if(!empty($emailArr) && !empty($pickerEmailType)) {
-          if(!empty($pickerDisplayTypes)) {
-            $emailLabel = _txt('fd.extended_type.generic.label', array(_txt('fd.email_address.mail'), $pickerEmailType));
-          }
-          else {
-            $emailLabel = _txt('fd.email_address.mail') . ': ';
-          }
-          foreach($emailArr as $e) {
-            if($e['type'] == $pickerEmailType) {
-              $email = $e['mail'];
-              break;
-            }
-          }
-        }
-
-        // Set the identifier for display (and limit it to 30 characters max)
-        if(!empty($idArr[0]['identifier']) && !empty($pickerIdentifierType)) {
-          if(!empty($pickerDisplayTypes)) {
-            $idLabel = _txt('fd.extended_type.generic.label', array(_txt('fd.identifier.identifier'), $pickerIdentifierType));
-          }
-          else {
-            $idLabel = _txt('fd.identifier.identifier') . ': ';
-          }
-          foreach($idArr as $i) {
-            if($i['type'] == $pickerIdentifierType) {
-              //$id = mb_strimwidth($i['identifier'], 0, 30, '...');
-              $id = $i['identifier'];
-              break;
-            }
-          }
-        }
-
-        $matches[] = array(
-          'value' => $p['CoPerson']['id'],
-          'label' => $label,
-          'email' => $email,
-          'emailLabel' => $emailLabel,
-          'identifier' => $id,
-          'identifierLabel' => $idLabel
-        );
-      }
-    }
+    $matches = $this->GrouperGroup->findForPicker($this->cur_co['Co']['id'],
+                                                  $this->request->query['mode'],
+                                                  $this->request->query['term'] ?? null);
 
     $this->set(compact('matches'));
     $this->set('_serialize', 'matches');

@@ -372,13 +372,14 @@ class GrouperApiAccess
    * Note: Params added at end make sure that the groups returned can only be viewed by the member logged into
    * Grouper Lite
    *
-   * @param   string       $userId
+   * @param   string  $actorUserId
+   * @param   string  $userId
    *
    * @return array Membership records that User is a member of in Grouper
    *
    * @throws GrouperLiteWidgetException
    */
-  public function getGrouperMemberOfGroups(string $userId)
+  public function getUserGrouperGroupMemberships(string $actorUserId, string $userId): array
   {
     if(empty($userId)) {
       return [];
@@ -386,7 +387,7 @@ class GrouperApiAccess
 
     $actionEndpoint = "/subjects/{$userId}/groups?"
                      . 'wsLiteObjectType=WsRestGetGroupsLiteRequest'
-                     . "&actAsSubjectId={$userId}";
+                     . "&actAsSubjectId={$actorUserId}";
     try {
       $results = $this->http->sendRequest('GET', $actionEndpoint);
     } catch (Exception $e) {
@@ -400,20 +401,23 @@ class GrouperApiAccess
   /**
    * Get members associated to a specific Grouper Group
    *
-   * @param array $queryData Array of conditions for querying
+   * @param   string  $actorUserId
+   * @param   string  $groupName
    *
    * @return array Listing of Members belonging to Grouper Group
-   * @throws GrouperLiteWidgetException|JsonException
+   * @throws GrouperLiteWidgetException
+   * @throws JsonException
    */
-  public function getMembersInGroup(array $queryData) {
+  public function getGrouperGroupMembers(string $actorUserId, string $groupName): array
+  {
     //Build request logic
     $usersToShow = [
       'WsRestGetMembersRequest' => [
         'actAsSubjectLookup' => [
-          'subjectId' => $queryData['userId']
+          'subjectId' => $actorUserId
         ],
         'wsGroupLookups' => [
-          ['groupName' => $queryData['groupName']]
+          ['groupName' => $groupName]
         ],
         'subjectAttributeNames' => ['name']
       ]

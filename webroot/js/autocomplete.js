@@ -21,7 +21,7 @@ export default {
         const input = $(this.$el).find('#add-user-input');
         input.autocomplete({
             source: `${this.api.find}?co=${this.api.co}&mode=${this.api.mode}`,
-            minLength: 1,
+            minLength: 3,
             maxShowItems: 10,
             focus: function( event, ui ) {
                 this.search = ui.item.label;
