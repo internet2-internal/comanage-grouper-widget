@@ -36,7 +36,7 @@ export default {
                                     :disabled="group.loading">
                                     {{ txt.join }}
                                     &nbsp;
-                                    <em class="material-icons mt-0" aria-hidden="true">{{ person }}</em>
+                                    <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person }}</em>
                                 </button>
                                 <button
                                     v-if="$attrs.onLeaveGroup"
@@ -45,7 +45,7 @@ export default {
                                     :disabled="group.loading">
                                     {{ txt.leave }}
                                     &nbsp;
-                                    <em class="material-icons mt-0" aria-hidden="true">{{ person_off }}</em>
+                                    <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person_off }}</em>
                                 </button>
                             </template>
                             <button 
@@ -53,11 +53,11 @@ export default {
                                 class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
                                 @click="$emit('showSubscribers', group)"
                                 :data-id="encodeURIComponent(group.name)"
-                                :data-name="group.displayExtension">{{ txt.members }}<em class="material-icons mt-0" aria-hidden="true">group</em>
+                                :data-name="group.displayExtension">{{ txt.members }}<em class="material-icons mt-0 ml-1" aria-hidden="true">group</em>
                             </button>
                             <a v-if="grouper && owner" :href="grouperUrl + group.uuid" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
                                 {{ txt.grouper }} &nbsp;
-                                <em class="material-icons mt-0" aria-hidden="true">link</em>
+                                <em class="material-icons mt-0 ml-1" aria-hidden="true">link</em>
                             </a>
                         </span>
                         <span v-else>
@@ -75,7 +75,7 @@ export default {
                             role="button"
                             :aria-expanded="!show ? 'false' : 'true'">
                             {{ config.wgHeading || 'Working groups' }}
-                            <em class="material-icons mt-0" aria-hidden="true">{{ !show ? 'arrow_right' : 'arrow_drop_down'}}</em>
+                            <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ !show ? 'arrow_right' : 'arrow_drop_down'}}</em>
                         </button>
                     </td>
                 </tr>
@@ -89,7 +89,7 @@ export default {
                                 <button @click="toggle" type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" role="button" :aria-expanded="show ? 'false' : 'true'">  
                                     <span class="grpr-popover-toggle">
                                         {{ wggroup.WGShowName || "No Name" }}
-                                        <em class="material-icons mt-0" aria-hidden="true">{{ show ? 'arrow_drop_down' : 'arrow_right' }}</em>
+                                        <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ show ? 'arrow_drop_down' : 'arrow_right' }}</em>
                                     </span>
                                 </button>
                             </td>
@@ -136,7 +136,7 @@ export default {
                             role="button"
                             :aria-expanded="[!show ? 'false' : 'true']">
                             {{ txt.adhocHeading }}
-                            <em class="material-icons mt-0" aria-hidden="true">{{ !show ? 'arrow_right' : 'arrow_drop_down' }}</em>
+                            <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ !show ? 'arrow_right' : 'arrow_drop_down' }}</em>
                         </button>
                     </td>
                 </tr>

@@ -35,8 +35,6 @@
                             <label class="sr-only" for="addUser"><?php echo _txt('pl.grouperlite.search.tags.text'); ?></label>
                             <div class="input-group">
                                 <?php echo $this->Form->input("addUser", array('label' => false, 'class' => 'form-control', 'value' => isset($searchcriteria) ? $searchcriteria : '')) ?>
-                                <!--<input type="text" name="search" class="form-control" value="<?php echo isset($searchcriteria) ? $searchcriteria : ''; ?>" /> -->
-
                                 <div class="input-group-append">
                                     <button id="addUserbutton" class=" btn btn-grouper btn-primary px-4" type="submit" value="Submit">
                                         <em class="material-icons lg" aria-hidden="true">add</em>

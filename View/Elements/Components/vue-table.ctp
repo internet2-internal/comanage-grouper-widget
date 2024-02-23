@@ -121,7 +121,7 @@
                     class="btn btn-sm btn-block text-nowrap m-1 btn-success" type="submit">
                     {{ actionform.actionlabel }}
                     &nbsp;
-                    <em class="material-icons mt-0" aria-hidden="true">{{ actionform.actionicon }}</em>
+                    <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ actionform.actionicon }}</em>
                 </button>
                 <?= $this->Form->end(null); ?>
             </template>

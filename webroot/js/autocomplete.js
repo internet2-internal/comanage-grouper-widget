@@ -58,7 +58,7 @@ export default {
                        name="display"
                        class="form-control" 
                        v-model="search"
-                       :placeholder="[[ txt.peoplePickerPlaceHolder ]]"
+                       :placeholder="txt.peoplePickerPlaceHolder"
                        autofocus/>
                 <span class="co-loading-mini"><span></span><span></span><span></span></span>
             </span>

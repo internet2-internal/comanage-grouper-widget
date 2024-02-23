@@ -24,7 +24,7 @@ $attrUrlBase = $baseUrl . $path . $attrOperation;
                 <?php /* if ($isuserowner === 'T') : ?>
                     <button class="btn btn-grouper btn btn-primary btn btn-sm ml-4">
                         <?php echo _txt('pl.grouperlite.action.edit'); ?>
-                        <em class="material-icons mt-0" aria-hidden="true">edit</em>
+                        <em class="material-icons mt-0 ml-1" aria-hidden="true">edit</em>
                     </button>
                 <?php endif; */ ?>
             </div>
