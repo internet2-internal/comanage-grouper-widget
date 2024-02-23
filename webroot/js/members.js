@@ -25,6 +25,8 @@
  */
 
 import Autocomplete from './autocomplete.js';
+import Loader from './loader.js';
+
 
 export default {
     props: {
@@ -34,6 +36,7 @@ export default {
     },
     inject: ['txt', 'api'],
     components: {
+        Loader,
         Autocomplete
     },
     data () {
@@ -148,20 +151,13 @@ export default {
               </button>
             </div>
             <div className="modal-body">
-                <div v-if="loading">
-                    <svg id="grouper-loader" class="fade-out-half" role="status" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">
-                        <circle r="20%" cx="15%" cy="50%" color="#000" />
-                        <circle r="20%" cx="50%" cy="50%" color="#000" />
-                        <circle r="20%" cx="85%" cy="50%" color="#000" />
-                    </svg>
-                    <p class="sr-only">Loading...</p>
-                </div>
-                <div v-else>
+                <Loader :active="loading"/>
+                <div v-if="!loading">
                     <div v-if="canAdd">
                         <div class="d-flex mb-4">
                             <form id="add-user-form" class="add-user-form w-100">
                                 <label class="sr-only" for="addUser">{{ txt.search }}</label>
-                                <autocomplete :group="encodeURIComponent(this.group.name)" @add="(item) => addSubscriber(item)" />
+                                <autocomplete @add="(item) => addSubscriber(item)" />
                             </form>
                         </div>
                     </div>

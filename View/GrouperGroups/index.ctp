@@ -6,7 +6,7 @@
 <!--/nocache-->
 <div class="d-flex align-items-center mb-4">
     <?php print $this->Html->image('GrouperLiteWidget.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
-    <h1 class="h2"><?php echo $title; ?></h1>
+    <h1 class="h2"><?= $title; ?></h1>
 </div>
 
 <script type="module">
@@ -47,60 +47,61 @@
     ];
 
     const router = VueRouter.createRouter({
-        history: VueRouter.createWebHistory("<?php echo $this->webroot ?>grouper_lite_widget/grouper_groups"),
+        history: VueRouter.createWebHistory("<?= $this->webroot ?>grouper_lite_widget/grouper_groups"),
         routes,
     })
     
 
     const app = Vue.createApp({
         provide: {
-            collapsed: <?php echo $vv_config['CoGrouperLiteWidget']['default_collapse'] == 'collapsed' ? 'true' : 'false'; ?>,
-            optAction: "<?php echo isset($optAction) ? $optAction : 'none'; ?>",
-            owner: <?php echo $treatAsOwner ? 'true' : 'false'; ?>,
-            url: "<?php echo isset($actionUrl) ? $actionUrl : 'null'; ?>",
-            grouperUrl: "<?php echo $grouperUrlBase ?>",
-            view: "<?php echo $this->action; ?>",
+            collapsed: <?= $vv_config['CoGrouperLiteWidget']['default_collapse'] == 'collapsed' ? 'true' : 'false' ?>,
+            optAction: "<?= $optAction ?? 'none' ?>",
+            owner: <?= $treatAsOwner ? 'true' : 'false' ?>,
+            url: "<?= $actionUrl ?? 'null' ?>",
+            grouperUrl: "<?= $grouperUrlBase ?>",
+            view: "<?= $this->action; ?>",
             txt: {
-                adhocHeading: "<?php echo $vv_config['CoGrouperLiteWidget']['adhoc_heading'] ?? 'Ad-hoc groups' ; ?>",
-                wgHeading: "<?php echo $vv_config['CoGrouperLiteWidget']['wg_heading'] ?? 'Working groups' ; ?>",
-                search: "<?php echo _txt('pl.grouperlite.title.search'); ?>",
-                searchForGroups: "<?php echo _txt('pl.grouperlite.action.search'); ?>",
-                display: "<?php echo _txt('fd.page.limit.display'); ?>",
-                records: "<?php echo _txt('fd.page.limit.records'); ?>",
-                first: "<?php echo _txt('op.first'); ?>",
-                last: "<?php echo _txt('op.last'); ?>",
-                previous: "<?php echo _txt('op.previous'); ?>",
-                next: "<?php echo _txt('op.next'); ?>",
-                groups: "<?php echo _txt('pl.grouperlite.dashboard.heading.groups'); ?>",
-                grouper: "<?php echo _txt('pl.grouperlite.action.grouper'); ?>",
-                leave: "<?php echo _txt('pl.grouperlite.action.leave') ?>",
+                adhocHeading: "<?= $vv_config['CoGrouperLiteWidget']['adhoc_heading'] ?? 'Ad-hoc groups' ?>",
+                wgHeading: "<?= $vv_config['CoGrouperLiteWidget']['wg_heading'] ?? 'Working groups' ?>",
+                search: "<?= _txt('pl.grouperlite.title.search') ?>",
+                searchForGroups: "<?= _txt('pl.grouperlite.action.search') ?>",
+                display: "<?= _txt('fd.page.limit.display') ?>",
+                records: "<?= _txt('fd.page.limit.records') ?>",
+                first: "<?= _txt('op.first') ?>",
+                last: "<?= _txt('op.last') ?>",
+                previous: "<?= _txt('op.previous') ?>",
+                next: "<?= _txt('op.next') ?>",
+                groups: "<?= _txt('pl.grouperlite.dashboard.heading.groups') ?>",
+                grouper: "<?= _txt('pl.grouperlite.action.grouper') ?>",
+                leave: "<?= _txt('pl.grouperlite.action.leave') ?>",
                 zero: {
-                    description: "<?php echo _txt('pl.grouperlite.value.descr.zerostate') ?>",
-                    records: "<?php echo _txt('pl.grouperlite.groups.zero-state'); ?>"
+                    description: "<?= _txt('pl.grouperlite.value.descr.zerostate') ?>",
+                    records: "<?= _txt('pl.grouperlite.groups.zero-state') ?>"
                 },
-                members: "<?php echo _txt('pl.grouperlite.action.members') ?>",
-                email: "<?php echo _txt('pl.grouperlite.value.email') ?>",
-                close: "<?php echo _txt('pl.grouperlite.action.close') ?>",
-                remove: "<?php echo _txt('pl.grouperlite.action.remove-user') ?>",
-                addUser: "<?php echo _txt('pl.grouperlite.action.add-user') ?>",
-                addSubscriberError: "<?php echo _txt('pl.grouperlite.message.flash.add-subscriber-failed') ?>",
-                addSubscriberSuccess: "<?php echo _txt('pl.grouperlite.message.flash.add-subscriber-success') ?>",
-                removeSubscriberError: "<?php echo _txt('pl.grouperlite.message.flash.remove-subscriber-failed') ?>",
-                removeSubscriberSuccess: "<?php echo _txt('pl.grouperlite.message.flash.remove-subscriber-success') ?>",
-                search: "<?php echo _txt('pl.grouperlite.search.tags.text') ?>",
-                noaccess: "<?php echo _txt('pl.grouperlite.members.noaccess') ?>",
-                empty: "<?php echo _txt('pl.grouperlite.members.empty') ?>",
-                join: "<?php echo _txt('pl.grouperlite.action.join') ?>",
-                joinSuccess: "<?php echo _txt('pl.grouperlite.message.flash.join-group-success'); ?>",
-                joinFailure: "<?php echo _txt('pl.grouperlite.message.flash.join-group-failed'); ?>",
-                joinError: "<?php echo _txt('pl.grouperlite.message.flash.join-group-error'); ?>",
-                leaveSuccess: "<?php echo _txt('pl.grouperlite.message.flash.leave-group-success'); ?>",
-                leaveFailure: "<?php echo _txt('pl.grouperlite.message.flash.leave-group-failure'); ?>",
-                leaveError: "<?php echo _txt('pl.grouperlite.message.flash.leave-group-error'); ?>",
+                members: "<?= _txt('pl.grouperlite.action.members') ?>",
+                email: "<?= _txt('pl.grouperlite.value.email') ?>",
+                close: "<?= _txt('pl.grouperlite.action.close') ?>",
+                remove: "<?= _txt('pl.grouperlite.action.remove-user') ?>",
+                addUser: "<?= _txt('pl.grouperlite.action.add-user') ?>",
+                addSubscriberError: "<?= _txt('pl.grouperlite.message.flash.add-subscriber-failed') ?>",
+                addSubscriberSuccess: "<?= _txt('pl.grouperlite.message.flash.add-subscriber-success') ?>",
+                removeSubscriberError: "<?= _txt('pl.grouperlite.message.flash.remove-subscriber-failed') ?>",
+                removeSubscriberSuccess: "<?= _txt('pl.grouperlite.message.flash.remove-subscriber-success') ?>",
+                searchTag: "<?= _txt('pl.grouperlite.search.tags.text') ?>",
+                peoplePickerPlaceHolder: "<?= _txt('op.grm.add.placeholder') ?>",
+                noaccess: "<?= _txt('pl.grouperlite.members.noaccess') ?>",
+                empty: "<?= _txt('pl.grouperlite.members.empty') ?>",
+                join: "<?= _txt('pl.grouperlite.action.join') ?>",
+                joinSuccess: "<?= _txt('pl.grouperlite.message.flash.join-group-success') ?>",
+                joinFailure: "<?= _txt('pl.grouperlite.message.flash.join-group-failed') ?>",
+                joinError: "<?= _txt('pl.grouperlite.message.flash.join-group-error') ?>",
+                leaveSuccess: "<?= _txt('pl.grouperlite.message.flash.leave-group-success') ?>",
+                leaveFailure: "<?= _txt('pl.grouperlite.message.flash.leave-group-failure') ?>",
+                leaveError: "<?= _txt('pl.grouperlite.message.flash.leave-group-error') ?>",
                 tabs: {
-                    memberships: "<?php echo _txt('pl.grouperlite.nav.memberships') ?>",
-                    optin: "<?php echo _txt('pl.grouperlite.nav.groups-can-join') ?>",
-                    owner: "<?php echo _txt('pl.grouperlite.nav.groups-presided') ?>",
+                    memberships: "<?= _txt('pl.grouperlite.nav.memberships') ?>",
+                    optin: "<?= _txt('pl.grouperlite.nav.groups-can-join') ?>",
+                    owner: "<?= _txt('pl.grouperlite.nav.groups-presided') ?>",
                 },
                 columns: <?php print_r(json_encode(array(
                     'name' => _txt('pl.grouperlite.table.name'),

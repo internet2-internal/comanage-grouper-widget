@@ -174,6 +174,8 @@ class GrouperHTTPWrapper extends HttpSocket
    * @throws GrouperLiteWidgetException If issue with Grouper WS connection
    *
    * TODO: Handle unauthorized request-responses
+   * TODO: Handle SUBJECT_NOT_FOUND,
+   * TODO: Handle GROUP_NOT_FOUND,
    */
   public function sendRequest(string $method, string $endPoint, string $body = ''): array {
     $uri = "{$this->_serviceUrl}{$endPoint}";

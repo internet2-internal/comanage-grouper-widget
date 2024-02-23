@@ -316,3 +316,15 @@ a.list-group-item-action:hover .fa {
     border-bottom: 1px solid #FFF !important;
     margin-bottom: 1px;
 }
+
+.co-loading-mini-input-container {
+    flex-grow: 1;
+}
+
+.co-loading-mini-input-container .co-loading-mini {
+    display: none;
+    position: absolute;
+    right: 38px;
+    bottom: 10px;
+    margin-right: -26px;
+}

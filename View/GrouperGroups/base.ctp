@@ -17,7 +17,7 @@ echo $this->Html->meta(
 );
 
 print $this->element('GrouperLiteWidget.base-styles');
-print $this->Html->css('GrouperLiteWidget.co-grouper-plugin') . "\n    ";
+print $this->Html->css('GrouperLiteWidget.co-grouper-plugin') . PHP_EOL;
 
 
 ?>
