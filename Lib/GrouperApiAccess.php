@@ -60,7 +60,7 @@ class GrouperApiAccess
         || empty($cfg['CoGrouperLiteWidget']['conn_pass'])
         || empty($cfg['CoGrouperLiteWidget']['conn_ver'])
     ) {
-      throw new GrouperLiteWidgetException('No GrouperLite instance captured');
+      throw new \http\Exception\RuntimeException('No GrouperLite instance captured');
     }
 
     $this->http->setServiceUrl($cfg['CoGrouperLiteWidget']['conn_url'], $cfg['CoGrouperLiteWidget']['conn_ver']);
@@ -78,8 +78,7 @@ class GrouperApiAccess
    * @param   string  $addUserId
    *
    * @return bool Requests success or not
-   * @throws GrouperLiteWidgetException
-   * @throws JsonException
+   * @throws GrouperLiteWidgetException|JsonException
    */
   public function addGroupMember(string $actAsUserId,
                                  string $groupName,
@@ -423,7 +422,7 @@ class GrouperApiAccess
                                   [GrouperGroupTypeEnum::OPTINS, GrouperGroupTypeEnum::OPTOUTS],
                                   true);
 
-    //Build request logic
+    // Build request logic
     $data = [];
     $data['WsRestGetMembershipsRequest']['fieldName'] = $groupType;
     $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][0]['subjectId'] = $isOptinsOrOptouts ? GrouperConfigEnums::ALL : $userId;
@@ -482,16 +481,9 @@ class GrouperApiAccess
       throw $e;
     }
 
-    // Parse out relevant records to send front end
-    if(isset($results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'])
-      && $results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'] === GrouperResultCodesEnum::GROUP_NOT_FOUND) {
-      return [
-        [
-          'sourceId' => 'NoAccess',
-          'name'     => '',
-          'id'       => ''
-        ]
-      ];
+    if(isset($results['error']) && $results['error']) {
+      $cakeExceptionClass = $results['cakeException'];
+      throw new $cakeExceptionClass($results['message']);
     }
 
     return $results['WsGetMembersResults']['results'][0]['wsSubjects'] ?? [];

@@ -70,13 +70,17 @@ export default {
             const resp = await fetch(`${this.api.group}?groupname=${encodeURIComponent(name)}`, {
                 headers: {
                     "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 method: "GET"
             });
             if (resp.ok) {
                 this.subscribers = await resp.json();
             } else {
+                generateFlash(
+                  `${this.txt.getSubscriberError.replace('this', `"${name}"`)}`,
+                  'error');
+                let errorResponse = await resp.json();
+                generateFlash(`${errorResponse.message}`, 'error');
                 this.error = resp;
             }
             this.loading = false;

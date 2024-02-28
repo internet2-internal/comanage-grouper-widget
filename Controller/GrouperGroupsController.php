@@ -149,11 +149,12 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    * Show all members of a group
    * Called from all pages via AJAX call
    *
+   * @throws Exception
    */
   public function groupSubscribers(): void
   {
     $groupName = urldecode($this->request->query['groupname']);
-    $subscribers = 0;
+    $subscribers = [];
 
 //    //Need to see if coming from AdHoc or from a WG (Working Group)
 //    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
@@ -165,15 +166,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                                           $this->CoGrouperLiteWidget->getConfig());
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-
-      $this->Flash->set(_txt('pl.grouperlite.message.flash.group-detail-members-failed'), array('key' => 'error'));
-    }
-
-    if(count($subscribers) < 1){
-      $this->restResponse(HttpStatusCodesEnum::HTTP_NOT_FOUND, ErrorsEnum::Error);
-    } elseif (count($subscribers) == 1
-              && $subscribers[0]['sourceId'] === 'NoAccess') {
-      $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN, ErrorsEnum::NoAccess);
+      throw $e;
     }
 
     $this->set(compact('subscribers'));
