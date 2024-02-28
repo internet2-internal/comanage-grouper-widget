@@ -1,11 +1,11 @@
 <?php
 
 class ErrorsEnum {
-  const Exception  = array('status' => 'ERROR', 'message' => 'EXCEPTION');
-  const NotDeleted = array('status' => 'ERROR', 'message' => 'NOT DELETED');
-  const NotAdded = array('status' => 'ERROR', 'message' => 'NOT ADDED');
-  const Error = array('status' => 'ERROR', 'message' => 'ERROR');
-  const NoAccess = array('status' => 'ERROR', 'message' => 'NO ACCESS');
+  const Error = ['status' => 'ERROR', 'message' => 'ERROR'];
+  const Exception  = ['status' => 'ERROR', 'message' => 'EXCEPTION'];
+  const NoAccess = ['status' => 'ERROR', 'message' => 'NO ACCESS'];
+  const NotAdded = ['status' => 'ERROR', 'message' => 'NOT ADDED'];
+  const NotDeleted = ['status' => 'ERROR', 'message' => 'NOT DELETED'];
 }
 
 class GrouperSpecialGroups {
@@ -20,19 +20,29 @@ class GrouperSpecialGroups {
 }
 
 class GrouperResultCodesEnum {
-  const IS_MEMBER = 'IS_MEMBER';
-  const SUCCESS   = 'SUCCESS';
-  const GROUP_NOT_FOUND = 'GROUP_NOT_FOUND';
-  const SUBJECT_NOT_FOUND = 'SUBJECT_NOT_FOUND';
-  const NO_SUCH_OBJECT = 'NO_SUCH_OBJECT';
-  const SUCCESS_NO_INFO = 'SUCCESS_NO_INFO';
   const EXECUTE_FAILED = 'EXECUTE_FAILED';
+  const GROUP_NOT_FOUND = 'GROUP_NOT_FOUND';
+  const IS_MEMBER = 'IS_MEMBER';
+  const NO_SUCH_OBJECT = 'NO_SUCH_OBJECT';
+  const PROBLEM_WITH_ASSIGNMENT = 'PROBLEM_WITH_ASSIGNMENT';
+  const SUBJECT_NOT_FOUND = 'SUBJECT_NOT_FOUND';
+  const SUCCESS   = 'SUCCESS';
+  const SUCCESS_NO_INFO = 'SUCCESS_NO_INFO';
+}
+
+class GrouperCodesToExceptionClassEnum {
+  const EXECUTE_FAILED = 'BadRequestException';
+  const GROUP_NOT_FOUND = 'NotFoundException';
+  const NO_SUCH_OBJECT = 'NotFoundException';
+  const PROBLEM_WITH_ASSIGNMENT = 'BadRequestException';
+  const SUBJECT_NOT_FOUND = 'NotFoundException';
+  const SUCCESS_NO_INFO = 'MethodNotAllowedException';
 }
 
 class GrouperGroupTypeEnum {
+  const ADMIN = 'admin';
   const OPTINS = 'optins';
   const OPTOUTS = 'optouts';
-  const ADMIN = 'admin';
-  const UPDATE = 'update';
   const STEM_ADMIN = 'stemAdmin';
+  const UPDATE = 'update';
 }

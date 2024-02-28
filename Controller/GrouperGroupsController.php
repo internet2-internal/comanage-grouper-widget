@@ -160,9 +160,9 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 //                                                                   : $groupName;
 
     try {
-      $subscribers = $this->GrouperGroup->getGrouperGroupMembers($this->userId,
-                                                                 $groupName,
-                                                                 $this->CoGrouperLiteWidget->getConfig());
+      $subscribers = $this->GrouperGroup->getGroupMembers($this->userId,
+                                                          $groupName,
+                                                          $this->CoGrouperLiteWidget->getConfig());
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
 
@@ -184,31 +184,31 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    * Add a new member to a group
    * Called from all pages via AJAX call
    *
+   * @throws JsonException
+   * @throws Exception
    */
   public function addSubscriber(): void
   {
     $groupName = urldecode($this->request->query['group']);
     $addUserId = urldecode($this->request->query['userId']);
-    $resultAdd = false;
 
-    //Need to see if coming from AdHoc or from a WG (Working Group)
+    // Need to see if coming from AdHoc or from a WG (Working Group)
+    // todo: Investigate further
+    // XXX groupJoin is not using this formatted syntax???
 //    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
 //                                                                   : $groupName;
 
     try {
-      $resultAdd = $this->GrouperGroup->addGrouperGroupMember($this->userId,
-                                                              $groupName,
-                                                              $addUserId,
-                                                              $this->CoGrouperLiteWidget->getConfig());
+      $this->GrouperGroup->addGroupMember($this->userId,
+                                          $groupName,
+                                          $addUserId,
+                                          $this->CoGrouperLiteWidget->getConfig());
     } catch (Exception $e) {
-//      $this->restResponse(HttpStatusCodesEnum::HTTP_UNAUTHORIZED, ErrorsEnum::NotAdded);
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-      $this->restResponse(HttpStatusCodesEnum::HTTP_NOT_FOUND, ErrorsEnum::Exception);
+      throw $e;
     }
 
-    $this->set(compact($resultAdd ? GrouperResultCodesEnum::SUCCESS : ''));
-    $this->set('_serialize', 'resultAdd');
-
+    $this->restResponse(HttpStatusCodesEnum::HTTP_OK);
   }
 
   /**
@@ -255,10 +255,10 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                                                      : $groupName;
 
     try {
-      $resultRemove = $this->GrouperGroup->removeGrouperGroupMember($this->userId,
-                                                                    $groupNameFormatted,
-                                                                    $remUserId,
-                                                                    $this->CoGrouperLiteWidget->getConfig());
+      $resultRemove = $this->GrouperGroup->removeGroupMember($this->userId,
+                                                             $groupNameFormatted,
+                                                             $remUserId,
+                                                             $this->CoGrouperLiteWidget->getConfig());
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
     }
@@ -432,22 +432,22 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    */
   public function joinGroup(): void
   {
+    // todo: add Subscriber and joinGroup should accept the same query parameters. Currently the join Group
+    //       accepts a GroupName, while the addSubscriber accepts a group parameter
     $name    = urldecode($this->request->query['GroupName']);
-    $resultAdd = false;
 
     try {
       // Add myself
-      $resultAdd = $this->GrouperGroup->joinGroup($this->userId,
-                                                  $name,
-                                                  $this->CoGrouperLiteWidget->getConfig());
+      $this->GrouperGroup->addGroupMember($this->userId,
+                                          $name,
+                                          $this->userId,
+                                          $this->CoGrouperLiteWidget->getConfig());
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-//      $this->restResponse(HttpStatusCodesEnum::HTTP_UNAUTHORIZED, ErrorsEnum::NotAdded);
-      $this->restResponse(HttpStatusCodesEnum::HTTP_NOT_FOUND, ErrorsEnum::Exception);
+      throw $e;
     }
 
-    $this->set(compact($resultAdd ? GrouperResultCodesEnum::SUCCESS : ''));
-    $this->set('_serialize', 'resultAdd');
+    $this->restResponse(HttpStatusCodesEnum::HTTP_OK);
   }
 
   /**

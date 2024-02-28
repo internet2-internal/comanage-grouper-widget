@@ -35,14 +35,11 @@ App::uses('GrouperLiteWidgetException', 'GrouperLiteWidget.Lib/');
  */
 class GrouperApiAccess
 {
-  // Array for storing settings needed in call to Grouper
-  private $config;
-
   // Instance of Grouper HTTP Wrapper class
-  private $http;
+  private GrouperHTTPWrapper $http;
 
   // String used to build out Grouper WS URL
-  private $_urlServlet = '/grouper-ws/servicesRest/';
+  private string $_urlServlet = '/grouper-ws/servicesRest/';
 
   /**
    * GrouperApiAccess constructor.
@@ -84,9 +81,9 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException
    * @throws JsonException
    */
-  public function addGrouperGroupMember(string $actAsUserId,
-                                        string $groupName,
-                                        string $addUserId): bool
+  public function addGroupMember(string $actAsUserId,
+                                 string $groupName,
+                                 string $addUserId): bool
   {
     if(empty($actAsUserId)
        || empty($groupName)
@@ -119,6 +116,11 @@ class GrouperApiAccess
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
+    }
+
+    if(isset($results['error']) && $results['error']) {
+      $cakeExceptionClass = $results['cakeException'];
+      throw new $cakeExceptionClass($results['message']);
     }
 
     return isset($results['WsAddMemberResults']['wsGroupAssigned'])
@@ -262,7 +264,7 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException|JsonException
    *
    */
-  public function deleteGroupWithTemplate(array $queryData)
+  public function deleteGroupWithTemplate(array $queryData): bool
   {
     $workingGroupExt = $queryData['workingGroupExt'];
     $userId = $queryData['userId'];
@@ -320,7 +322,7 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException
    * @throws JsonException
    */
-  public function getGrouperGroupInfo(string $groupName)
+  public function getGroupInfo(string $groupName): array
   {
     $groupInfo = [];
 
@@ -371,7 +373,7 @@ class GrouperApiAccess
    *
    * @throws GrouperLiteWidgetException
    */
-  public function getUserGrouperGroupMemberships(string $actorUserId, string $userId): array
+  public function getUserGroupMemberships(string $actorUserId, string $userId): array
   {
     if(empty($userId)) {
       return [];
@@ -400,7 +402,7 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException
    * @throws JsonException
    */
-  public function getGrouperGroupMembers(string $actorUserId, string $groupName): array
+  public function getGroupMembers(string $actorUserId, string $groupName): array
   {
     //Build request logic
     $usersToShow = [
@@ -572,7 +574,7 @@ class GrouperApiAccess
    *
    * @throws GrouperLiteWidgetException
    */
-  public function isMemberOfGrouperGroup(string $groupName, string $userId): bool
+  public function isMemberOfGroup(string $groupName, string $userId): bool
   {
     if(empty($userId) || empty($groupName)) {
       return [];
@@ -636,9 +638,7 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException
    * @throws JsonException
    */
-  public function removeGrouperGroupMember(string $actAsUserId,
-                                           string $groupName,
-                                           string $removeUserId): bool
+  public function removeGroupMember(string $actAsUserId, string $groupName, string $removeUserId): bool
   {
     if(empty($actAsUserId)
       || empty($groupName)

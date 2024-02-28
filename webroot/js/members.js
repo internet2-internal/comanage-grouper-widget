@@ -89,13 +89,12 @@ export default {
             const resp = await fetch(`${this.api.remove}?group=${(name)}&userId=${id}`, {
                 method: "DELETE",
                 headers: {
-                    "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                    "Accept": "application/json"
                 }
             });
             if (resp.ok) {
                 this.subscribers = [];
-                this.loadGroupSubscribers(this.group);
+                await this.loadGroupSubscribers(this.group);
                 generateFlash(`${label || subName} ${this.txt.removeSubscriberSuccess} ${(displayExtension)}`, 'success');
             } else {
                 this.disabled = [ ...this.disabled, id ];
@@ -115,15 +114,16 @@ export default {
                 method: "POST",
                 headers: {
                     "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 body: formData
             });
             if (resp.ok) {
-                this.loadGroupSubscribers(this.group);
+                await this.loadGroupSubscribers(this.group);
                 generateFlash(`${label} ${this.txt.addSubscriberSuccess} ${(displayExtension)}`, 'success');
             } else {
-                generateFlash(this.txt.addSubscriberError, 'error');
+                generateFlash(`${this.txt.addSubscriberError}`, 'error');
+                let errorResponse = await resp.json();
+                generateFlash(`Server Reported:${errorResponse.message}`, 'error');
             }
 
             this.loading = false;
