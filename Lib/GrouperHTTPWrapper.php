@@ -228,7 +228,7 @@ class GrouperHTTPWrapper extends HttpSocket
       ];
     }
 
-    CakeLog::write('debug', __METHOD__ . '::payload: ' . var_export($payload, true));
+//    CakeLog::write('debug', __METHOD__ . '::payload: ' . var_export($payload, true));
 
     return $payload;
   }
