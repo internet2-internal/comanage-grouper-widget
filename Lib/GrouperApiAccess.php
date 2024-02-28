@@ -393,6 +393,62 @@ class GrouperApiAccess
   }
 
   /**
+   * Used for requests made to Membership endpoint in Grouper WS
+   *
+   * @param   string  $userId
+   * @param   string  $groupType
+   *
+   * @return array Group records associated to calling method
+   * @throws GrouperLiteWidgetException
+   * @see getOwnedStems()
+   * @see getOptinGroups()
+   * @see getOptOutGroups()
+   * @see getOwnedGroups()
+   */
+  public function getGrouperUserMemberships(string $userId, string $groupType): array
+  {
+    if (in_array($groupType, [
+      GrouperGroupTypeEnum::OPTINS,
+      GrouperGroupTypeEnum::OPTOUTS], true)
+    ) {
+      $subjectId = 'GrouperAll';
+    } elseif (in_array($groupType, [
+      GrouperGroupTypeEnum::ADMIN,
+      GrouperGroupTypeEnum::UPDATE,
+      GrouperGroupTypeEnum::STEM_ADMIN], true)
+    ) {
+      $subjectId = $userId;
+    } else {
+      CakeLog::write('error', __METHOD__ . ": Option of {$groupType} is not supported");
+      throw new GrouperLiteWidgetException("Option of {$groupType} is not supported");
+    }
+
+    //Build request logic
+    $data = [];
+    $data['WsRestGetMembershipsRequest']['fieldName'] = $groupType;
+    $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][0]['subjectId'] = $subjectId;
+
+    if ($groupType == GrouperGroupTypeEnum::OPTINS
+      || $groupType == GrouperGroupTypeEnum::OPTOUTS) {
+      // Build request logic, 2 subjectId's, second is for when user in "Secret" Optin/Optout Group
+      $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][1]['subjectId'] = $userId;
+    }
+
+    $actionEndpoint = '/memberships';
+
+    try {
+      $results = $this->http->sendRequest('POST',
+                                          $actionEndpoint,
+                                          json_encode($data));
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    return $results;
+  }
+
+  /**
    * Get members associated to a specific Grouper Group
    *
    * @param   string  $actorUserId
@@ -444,62 +500,6 @@ class GrouperApiAccess
   }
 
   /**
-   * Used for requests made to Membership endpoint in Grouper WS
-   *
-   * @param   string  $userId
-   * @param   string  $groupType
-   *
-   * @return array Group records associated to calling method
-   * @throws GrouperLiteWidgetException
-   * @see getOwnedStems()
-   * @see getOptinGroups()
-   * @see getOptOutGroups()
-   * @see getOwnedGroups()
-   */
-  private function getGrouperUserMemberships(string $userId, string $groupType): array
-  {
-    if (in_array($groupType, [
-      GrouperGroupTypeEnum::OPTINS,
-      GrouperGroupTypeEnum::OPTOUTS], true)
-    ) {
-      $subjectId = 'GrouperAll';
-    } elseif (in_array($groupType, [
-      GrouperGroupTypeEnum::ADMIN,
-      GrouperGroupTypeEnum::UPDATE,
-      GrouperGroupTypeEnum::STEM_ADMIN], true)
-    ) {
-      $subjectId = $userId;
-    } else {
-      CakeLog::write('error', __METHOD__ . ": Option of {$groupType} is not supported");
-      throw new GrouperLiteWidgetException("Option of {$groupType} is not supported");
-    }
-
-    //Build request logic
-    $data = [];
-    $data['WsRestGetMembershipsRequest']['fieldName'] = $groupType;
-    $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][0]['subjectId'] = $subjectId;
-
-    if ($groupType == GrouperGroupTypeEnum::OPTINS
-      || $groupType == GrouperGroupTypeEnum::OPTOUTS) {
-      // Build request logic, 2 subjectId's, second is for when user in "Secret" Optin/Optout Group
-      $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][1]['subjectId'] = $userId;
-    }
-
-    $actionEndpoint = '/memberships';
-
-    try {
-      $results = $this->http->sendRequest('POST',
-                                          $actionEndpoint,
-                                          json_encode($data));
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return $results;
-  }
-
-  /**
    * Gets all available Optin/OptOut groups in Grouper
    *
    * Returns Optin/OptOut groups that can be joined/left
@@ -519,28 +519,6 @@ class GrouperApiAccess
       throw $e;
     }
     return $results['WsGetMembershipsResults']['wsGroups'] ?? [];
-  }
-
-  /**
-   * Gets all groups in Grouper where user is an admin/owner or has update privs
-   *
-   * @param   string  $userId
-   *
-   * @return array Array of groups from Grouper
-   * @throws Exception
-   */
-  public function getOwnedGroups(string $userId): array
-  {
-    try {
-      $resultsAdmin = $this->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::ADMIN);
-      $resultsUpdate = $this->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::UPDATE);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return $this->removeDuplicates($resultsAdmin['WsGetMembershipsResults']['wsGroups'] ?? [],
-                                   $resultsUpdate['WsGetMembershipsResults']['wsGroups'] ?? []);
   }
 
   /**
@@ -582,7 +560,7 @@ class GrouperApiAccess
 
     $groupNameEncoded = $this->urlGrouperEncode($groupName);
 
-    $actionEndpoint = "/groups"
+    $actionEndpoint = '/groups'
                      . "/{$groupNameEncoded}/members/{$userId}";
     try {
       $results = $this->http->sendRequest('GET', $actionEndpoint);
@@ -593,37 +571,6 @@ class GrouperApiAccess
 
     return isset($results['WsHasMemberLiteResul']['resultMetadata']['resultCode'])
            && $results['WsHasMemberLiteResul']['resultMetadata']['resultCode'] === GrouperResultCodesEnum::IS_MEMBER;
-  }
-
-  /**
-   * Removes duplicates where the user is the owner and the updater of the group. Just one line instead of two.
-   *
-   * @param array $arrOne
-   * @param array $arrTwo
-   * @return array
-   */
-  public function removeDuplicates(array $arrOne, array $arrTwo)
-  {
-    //Determine which array is bigger and use as base
-    $countOne = count($arrOne);
-    $countTwo = count($arrTwo);
-    if ($countOne >= $countTwo) {
-      $arrL = $arrOne;
-      $arrS = $arrTwo;
-    } else {
-      $arrL = $arrTwo;
-      $arrS = $arrOne;
-    }
-
-    foreach ($arrL as $large) {
-      foreach ($arrS as $key => $val) {
-        if ($large['uuid'] == $val['uuid']) {
-          unset($arrS[$key]);
-        }
-      }
-    }
-
-    return array_merge_recursive($arrL, $arrS);
   }
 
   /**
@@ -672,7 +619,11 @@ class GrouperApiAccess
       throw $e;
     }
 
-    // Parse out relevant records to send front end
+    if(isset($results['error']) && $results['error']) {
+      $cakeExceptionClass = $results['cakeException'];
+      throw new $cakeExceptionClass($results['message']);
+    }
+
     return isset($results['WsDeleteMemberResults']['resultMetadata']['resultCode'])
            && $results['WsDeleteMemberResults']['resultMetadata']['resultCode'] === GrouperResultCodesEnum::SUCCESS;
   }

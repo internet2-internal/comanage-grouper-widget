@@ -70,19 +70,24 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *
    * @since  COmanage Registry v4.4.0
    */
-  public function isUserOwner(string $userId, array $cfg)
+  public function isUserGroupOwner(string $userId, array $cfg): bool
   {
     $this->initApi($cfg);
-    $args = array();
+
+    if(empty($userId)) {
+      return false;
+    }
 
     try {
-      $ownGroups = $this->grouperAPI->getOwnedGroups($userId);
+      $resultsAdmin = $this->grouperAPI->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::ADMIN);
+      $resultsUpdate = $this->grouperAPI->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::UPDATE);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
-    return count($ownGroups) > 0 ? 'T' : 'F';
+    return count($resultsAdmin['WsGetMembershipsResults']['wsGroups'] ?? []) > 0
+           || count($resultsUpdate['WsGetMembershipsResults']['wsGroups'] ?? []) > 0;
   }
 
   /**
@@ -286,22 +291,31 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   /**
    * Return all Grouper Groups that the User has a role of owner/admin
    *
-   * @param array $conditions Listing of conditions for display of records, including UserId
+   * @param   array  $conditions  Listing of conditions for display of records, including UserId
+   * @param   array  $cfg
+   *
    * @return array
    * @throws GrouperLiteWidgetException
-   *
    * @since  COmanage Registry v4.4.0
    */
-  public function ownerGroups(array $conditions, array $cfg)
+  public function getOwnedGroups(array $conditions, array $cfg): array
   {
+    if(empty($conditions['userId'])) {
+      return false;
+    }
+
     $this->initApi($cfg);
 
     try {
-      return $this->grouperAPI->getOwnedGroups($conditions['userId']);
+      $resultsAdmin = $this->grouperAPI->getGrouperUserMemberships($conditions['userId'], GrouperGroupTypeEnum::ADMIN);
+      $resultsUpdate = $this->grouperAPI->getGrouperUserMemberships($conditions['userId'], GrouperGroupTypeEnum::UPDATE);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+
+    return $this->removeDuplicates($resultsAdmin['WsGetMembershipsResults']['wsGroups'] ?? [],
+                                   $resultsUpdate['WsGetMembershipsResults']['wsGroups'] ?? []);
   }
 
   /**
@@ -383,14 +397,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   {
     $this->initApi($cfg);
 
-    try {
-      return $this->grouperAPI->removeGroupMember($userId,
-                                                  $groupName,
-                                                  $removeUserId);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
+    return $this->grouperAPI->removeGroupMember($userId, $groupName, $removeUserId);
   }
 
 
@@ -673,5 +680,37 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     }
 
     return $finalWorkingGroups;
+  }
+
+
+  /**
+   * Removes duplicates where the user is the owner and the updater of the group. Just one line instead of two.
+   *
+   * @param array $arrOne
+   * @param array $arrTwo
+   * @return array
+   */
+  public function removeDuplicates(array $arrOne, array $arrTwo)
+  {
+    //Determine which array is bigger and use as base
+    $countOne = count($arrOne);
+    $countTwo = count($arrTwo);
+    if ($countOne >= $countTwo) {
+      $arrL = $arrOne;
+      $arrS = $arrTwo;
+    } else {
+      $arrL = $arrTwo;
+      $arrS = $arrOne;
+    }
+
+    foreach ($arrL as $large) {
+      foreach ($arrS as $key => $val) {
+        if ($large['uuid'] == $val['uuid']) {
+          unset($arrS[$key]);
+        }
+      }
+    }
+
+    return array_merge_recursive($arrL, $arrS);
   }
 }

@@ -99,6 +99,8 @@ export default {
             } else {
                 this.disabled = [ ...this.disabled, id ];
                 generateFlash(this.txt.removeSubscriberError, 'error');
+                let errorResponse = await resp.json();
+                generateFlash(`${errorResponse.message}`, 'error');
             }
 
             this.loading = false;
@@ -123,7 +125,7 @@ export default {
             } else {
                 generateFlash(`${this.txt.addSubscriberError}`, 'error');
                 let errorResponse = await resp.json();
-                generateFlash(`Server Reported:${errorResponse.message}`, 'error');
+                generateFlash(`${errorResponse.message}`, 'error');
             }
 
             this.loading = false;

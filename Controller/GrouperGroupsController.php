@@ -107,7 +107,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $this->set('vv_config', $cfg);
 
     $this->set('title', _txt('pl.grouperlite.title.groupmember'));
-    $this->set('vv_is_user_owner', $this->GrouperGroup->isUserOwner($this->userId ?? '', $cfg) );
+    $this->set('vv_is_user_owner', $this->GrouperGroup->isUserGroupOwner($this->userId ?? '', $cfg) );
 //    $this->set('vv_is_template_user', $this->GrouperGroup->isTemplateUser($this->userId ?? '', $cfg) );
 //    $this->set('vv_is_grouper_visible', $this->GrouperGroup->isGrouperVisible($this->userId ?? '', $cfg));
     $this->set('vv_coid', $this->cur_co['Co']['id']);
@@ -189,6 +189,9 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    */
   public function addSubscriber(): void
   {
+    $this->layout     = null;
+    $this->autoRender = false;
+
     $groupName = urldecode($this->request->query['group']);
     $addUserId = urldecode($this->request->query['userId']);
 
@@ -199,10 +202,14 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 //                                                                   : $groupName;
 
     try {
-      $this->GrouperGroup->addGroupMember($this->userId,
-                                          $groupName,
-                                          $addUserId,
-                                          $this->CoGrouperLiteWidget->getConfig());
+      if(!$this->GrouperGroup->addGroupMember($this->userId,
+                                              $groupName,
+                                              $addUserId,
+                                              $this->CoGrouperLiteWidget->getConfig())) {
+        // The Request returned unsuccessful, but we have not more infomration. In this case we will just return
+        // forbidden since we do not actually now what happened
+        $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN);
+      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
       throw $e;
@@ -243,32 +250,35 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    * Called from all pages via AJAX call
    *
    * TODO: We need to appropriately handle Unathenticated call. We have to bubble up the response and do something.
+   * @throws JsonException
    */
   public function removeSubscriber(): void
   {
+    $this->layout     = null;
+    $this->autoRender = false;
+
     $groupName = urldecode($this->request->query['group']);
     $remUserId = urldecode($this->request->query['userId']);
-    $resultRemove = false;
 
     //Need to see if coming from AdHoc or from a WG (Working Group)
-    $groupNameFormatted = (strpos($groupName, ':') === false) ? 'ref:incommon-collab:' . $groupName . ':users'
-                                                                     : $groupName;
+//    $groupNameFormatted = (strpos($groupName, ':') === false) ? 'ref:incommon-collab:' . $groupName . ':users'
+//                                                                     : $groupName;
 
     try {
-      $resultRemove = $this->GrouperGroup->removeGroupMember($this->userId,
-                                                             $groupNameFormatted,
-                                                             $remUserId,
-                                                             $this->CoGrouperLiteWidget->getConfig());
+      if(!$this->GrouperGroup->removeGroupMember($this->userId,
+                                                 $groupName,
+                                                 $remUserId,
+                                                 $this->CoGrouperLiteWidget->getConfig())) {
+        // The Request returned unsuccessful, but we have not more infomration. In this case we will just return
+        // forbidden since we do not actually now what happened
+        $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN);
+      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+      throw $e;
     }
 
-    if (!$resultRemove) {
-      $this->restResponse(HttpStatusCodesEnum::HTTP_NOT_FOUND, ErrorsEnum::Error);
-    }
-
-    $this->set(compact($resultRemove ? GrouperResultCodesEnum::SUCCESS : ''));
-    $this->set('_serialize', 'resultRemove');
+    $this->restResponse(HttpStatusCodesEnum::HTTP_OK);
   }
 
   /**
@@ -289,7 +299,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
       $scope['searchpage'] = 'ownerGroups';
       $errorHint = 'Search';
     } else {
-      $scope['method'] = 'ownerGroups';
+      $scope['method'] = 'getOwnedGroups';
       $errorHint = '';
     }
     try {
@@ -429,19 +439,26 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   /**
    * Process to join a group displayed on the "Optin" page
    *
+   * @throws Exception
    */
   public function joinGroup(): void
   {
+    $this->layout     = null;
+    $this->autoRender = false;
     // todo: add Subscriber and joinGroup should accept the same query parameters. Currently the join Group
     //       accepts a GroupName, while the addSubscriber accepts a group parameter
-    $name    = urldecode($this->request->query['GroupName']);
+    $groupName    = urldecode($this->request->query['GroupName']);
 
     try {
       // Add myself
-      $this->GrouperGroup->addGroupMember($this->userId,
-                                          $name,
-                                          $this->userId,
-                                          $this->CoGrouperLiteWidget->getConfig());
+      if(!$this->GrouperGroup->addGroupMember($this->userId,
+                                              $groupName,
+                                              $this->userId,
+                                              $this->CoGrouperLiteWidget->getConfig())) {
+        // The Request returned unsuccessful, but we have not more infomration. In this case we will just return
+        // forbidden since we do not actually now what happened
+        $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN);
+      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
       throw $e;
@@ -456,25 +473,25 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    */
   public function leaveGroup(): void
   {
-    $name    = urldecode($this->request->query['GroupName']);
-    $resultRemove = false;
+    $this->layout     = null;
+    $this->autoRender = false;
+    $groupName    = urldecode($this->request->query['GroupName']);
 
     try {
-      $resultRemove = $this->GrouperGroup->leaveGroup($this->userId,
-                                                      $name,
-                                                      $this->CoGrouperLiteWidget->getConfig());
+      if(!$this->GrouperGroup->removeGroupMember($this->userId,
+                                                 $groupName,
+                                                 $this->userId,
+                                                 $this->CoGrouperLiteWidget->getConfig())) {
+        // The Request returned unsuccessful, but we have not more infomration. In this case we will just return
+        // forbidden since we do not actually now what happened
+        $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN);
+      }
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+      throw $e;
     }
 
-//    $this->restResponse(HttpStatusCodesEnum::HTTP_UNAUTHORIZED, ErrorsEnum::NotDeleted);
-
-    if (!$resultRemove) {
-      $this->restResponse(HttpStatusCodesEnum::HTTP_NOT_FOUND, ErrorsEnum::Error);
-    }
-
-    $this->set(compact($resultRemove ? GrouperResultCodesEnum::SUCCESS : ''));
-    $this->set('_serialize', 'resultRemove');
+    $this->restResponse(HttpStatusCodesEnum::HTTP_OK);
   }
 
   /**

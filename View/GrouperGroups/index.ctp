@@ -2,7 +2,6 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?= $this->Html->script('GrouperLiteWidget.vue-router.js') ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
-<?php $treatAsOwner = $vv_is_user_owner === 'T'; ?>
 <!--/nocache-->
 <div class="d-flex align-items-center mb-4">
     <?php print $this->Html->image('GrouperLiteWidget.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
@@ -56,7 +55,7 @@
         provide: {
             collapsed: <?= $vv_config['CoGrouperLiteWidget']['default_collapse'] == 'collapsed' ? 'true' : 'false' ?>,
             optAction: "<?= $optAction ?? 'none' ?>",
-            owner: <?= $treatAsOwner ? 'true' : 'false' ?>,
+            owner: <?= $vv_is_user_owner ? 'true' : 'false' ?>,
             url: "<?= $actionUrl ?? 'null' ?>",
             grouperUrl: "<?= $grouperUrlBase ?>",
             view: "<?= $this->action; ?>",
