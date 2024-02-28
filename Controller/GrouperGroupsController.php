@@ -215,7 +215,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
       throw $e;
     }
 
-    $this->restResponse(HttpStatusCodesEnum::HTTP_OK);
+    $this->restResponse(HttpStatusCodesEnum::HTTP_CREATED);
   }
 
   /**
@@ -464,7 +464,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
       throw $e;
     }
 
-    $this->restResponse(HttpStatusCodesEnum::HTTP_OK);
+    $this->restResponse(HttpStatusCodesEnum::HTTP_CREATED);
   }
 
   /**

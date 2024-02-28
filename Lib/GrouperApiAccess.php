@@ -407,29 +407,28 @@ class GrouperApiAccess
    */
   public function getGrouperUserMemberships(string $userId, string $groupType): array
   {
-    if (in_array($groupType, [
+    if(!in_array($groupType, [
       GrouperGroupTypeEnum::OPTINS,
-      GrouperGroupTypeEnum::OPTOUTS], true)
-    ) {
-      $subjectId = 'GrouperAll';
-    } elseif (in_array($groupType, [
+      GrouperGroupTypeEnum::OPTOUTS,
       GrouperGroupTypeEnum::ADMIN,
       GrouperGroupTypeEnum::UPDATE,
-      GrouperGroupTypeEnum::STEM_ADMIN], true)
+      GrouperGroupTypeEnum::STEM_ADMIN
+    ], true)
     ) {
-      $subjectId = $userId;
-    } else {
       CakeLog::write('error', __METHOD__ . ": Option of {$groupType} is not supported");
-      throw new GrouperLiteWidgetException("Option of {$groupType} is not supported");
+      throw new BadRequestException("Option of {$groupType} is not supported");
     }
+
+    $isOptinsOrOptouts = in_array($groupType,
+                                  [GrouperGroupTypeEnum::OPTINS, GrouperGroupTypeEnum::OPTOUTS],
+                                  true);
 
     //Build request logic
     $data = [];
     $data['WsRestGetMembershipsRequest']['fieldName'] = $groupType;
-    $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][0]['subjectId'] = $subjectId;
+    $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][0]['subjectId'] = $isOptinsOrOptouts ? GrouperConfigEnums::ALL : $userId;
 
-    if ($groupType == GrouperGroupTypeEnum::OPTINS
-      || $groupType == GrouperGroupTypeEnum::OPTOUTS) {
+    if ($isOptinsOrOptouts) {
       // Build request logic, 2 subjectId's, second is for when user in "Secret" Optin/Optout Group
       $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][1]['subjectId'] = $userId;
     }
@@ -455,8 +454,7 @@ class GrouperApiAccess
    * @param   string  $groupName
    *
    * @return array Listing of Members belonging to Grouper Group
-   * @throws GrouperLiteWidgetException
-   * @throws JsonException
+   * @throws GrouperLiteWidgetException|JsonException|NotFoundException
    */
   public function getGroupMembers(string $actorUserId, string $groupName): array
   {
@@ -473,7 +471,7 @@ class GrouperApiAccess
       ]
     ];
 
-    $actionEndpoint = "/groups";
+    $actionEndpoint = '/groups';
 
     try {
       $results = $this->http->sendRequest('POST',
