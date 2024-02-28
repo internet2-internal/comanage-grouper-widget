@@ -1,11 +1,11 @@
 <?php
 
 class ErrorsEnum {
-  const Exception  = array('status' => 'ERROR', 'message' => 'EXCEPTION');
-  const NotDeleted = array('status' => 'ERROR', 'message' => 'NOT DELETED');
-  const NotAdded = array('status' => 'ERROR', 'message' => 'NOT ADDED');
-  const Error = array('status' => 'ERROR', 'message' => 'ERROR');
-  const NoAccess = array('status' => 'ERROR', 'message' => 'NO ACCESS');
+  const Error = ['status' => 'ERROR', 'message' => 'ERROR'];
+  const Exception  = ['status' => 'ERROR', 'message' => 'EXCEPTION'];
+  const NoAccess = ['status' => 'ERROR', 'message' => 'NO ACCESS'];
+  const NotAdded = ['status' => 'ERROR', 'message' => 'NOT ADDED'];
+  const NotDeleted = ['status' => 'ERROR', 'message' => 'NOT DELETED'];
 }
 
 class GrouperSpecialGroups {
@@ -20,19 +20,40 @@ class GrouperSpecialGroups {
 }
 
 class GrouperResultCodesEnum {
-  const IS_MEMBER = 'IS_MEMBER';
-  const SUCCESS   = 'SUCCESS';
-  const GROUP_NOT_FOUND = 'GROUP_NOT_FOUND';
-  const SUBJECT_NOT_FOUND = 'SUBJECT_NOT_FOUND';
-  const NO_SUCH_OBJECT = 'NO_SUCH_OBJECT';
-  const SUCCESS_NO_INFO = 'SUCCESS_NO_INFO';
+  const SUCCESS_ALREADY_EXISTED = 'SUCCESS_ALREADY_EXISTED';
   const EXECUTE_FAILED = 'EXECUTE_FAILED';
+  const GROUP_NOT_FOUND = 'GROUP_NOT_FOUND';
+  const IS_MEMBER = 'IS_MEMBER';
+  const IS_NOT_MEMBER = 'IS_NOT_MEMBER';
+  const NO_SUCH_OBJECT = 'NO_SUCH_OBJECT';
+  const PROBLEM_WITH_ASSIGNMENT = 'PROBLEM_WITH_ASSIGNMENT';
+  const PROBLEM_GETTING_MEMBERS = 'PROBLEM_GETTING_MEMBERS';
+  const SUBJECT_NOT_FOUND = 'SUBJECT_NOT_FOUND';
+  const SUCCESS   = 'SUCCESS';
+  const SUCCESS_INSERTED   = 'SUCCESS_INSERTED';
+  const SUCCESS_NO_CHANGES_NEEDED = 'SUCCESS_NO_CHANGES_NEEDED';
+  const SUCCESS_NO_INFO = 'SUCCESS_NO_INFO';
+  const SUCCESS_UPDATED   = 'SUCCESS_UPDATED';
+}
+
+class GrouperCodesToExceptionClassEnum {
+  const EXECUTE_FAILED = 'BadRequestException';
+  const GROUP_NOT_FOUND = 'NotFoundException';
+  const NO_SUCH_OBJECT = 'NotFoundException';
+  const PROBLEM_WITH_ASSIGNMENT = 'BadRequestException';
+  const SUBJECT_NOT_FOUND = 'NotFoundException';
+  const SUCCESS_NO_INFO = 'MethodNotAllowedException';
 }
 
 class GrouperGroupTypeEnum {
+  const ADMIN = 'admin';
   const OPTINS = 'optins';
   const OPTOUTS = 'optouts';
-  const ADMIN = 'admin';
-  const UPDATE = 'update';
   const STEM_ADMIN = 'stemAdmin';
+  const UPDATE = 'update';
+}
+
+class GrouperConfigEnums {
+  //  https://github.com/Internet2/grouper/blob/GROUPER_4_BRANCH/grouper/src/grouper/edu/internet2/middleware/grouper/cfg/GrouperConfig.java
+  const ALL = 'GrouperAll';
 }

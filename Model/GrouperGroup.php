@@ -70,19 +70,24 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *
    * @since  COmanage Registry v4.4.0
    */
-  public function isUserOwner(string $userId, array $cfg)
+  public function isUserGroupOwner(string $userId, array $cfg): bool
   {
     $this->initApi($cfg);
-    $args = array();
+
+    if(empty($userId)) {
+      return false;
+    }
 
     try {
-      $ownGroups = $this->grouperAPI->getOwnedGroups($userId);
+      $resultsAdmin = $this->grouperAPI->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::ADMIN);
+      $resultsUpdate = $this->grouperAPI->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::UPDATE);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
 
-    return count($ownGroups) > 0 ? 'T' : 'F';
+    return count($resultsAdmin['WsGetMembershipsResults']['wsGroups'] ?? []) > 0
+           || count($resultsUpdate['WsGetMembershipsResults']['wsGroups'] ?? []) > 0;
   }
 
   /**
@@ -99,7 +104,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     $this->initApi($cfg);
 
     try {
-      $isMember = $this->grouperAPI->isMemberOfGrouperGroup(GrouperSpecialGroups::GROUPER_VISIBLE_GROUP, $userId);
+      $isMember = $this->grouperAPI->isMemberOfGroup(GrouperSpecialGroups::GROUPER_VISIBLE_GROUP, $userId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -276,57 +281,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     $this->initApi($cfg);
 
     try {
-      return $this->grouperAPI->getUserGrouperGroupMemberships($actorUserId, $userId);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-  }
-
-
-  /**
-   * Process for User to Leave a Group
-   *
-   * @param string $userId Id of User
-   * @param string $groupName Name of Group Leaving, do not confuse with DisplayName field!
-   * @param array  $cfg the plugin configuration
-   *
-   * @return bool True|False
-   * @throws GrouperLiteWidgetException
-   *
-   * @since  COmanage Registry v4.4.0
-   */
-  public function leaveGroup(string $userId, string $groupName, array $cfg): bool
-  {
-    $this->initApi($cfg);
-
-    try {
-      return $this->grouperAPI->removeGrouperGroupMember($userId,
-                                                         $groupName,
-                                                         $userId      // Remove myself from the Group
-      );
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-  }
-
-  /**
-   * Process for User to Join a Group
-   *
-   * @param string $userId Id of User
-   * @param string $groupName Name of Group Joining, do not confuse with DisplayName field!
-   * @return bool True|False
-   * @throws GrouperLiteWidgetException
-   *
-   * @since  COmanage Registry v4.4.0
-   */
-  public function joinGroup(string $userId, string $groupName, array $cfg): bool
-  {
-    $this->initApi($cfg);
-
-    try {
-      return $this->grouperAPI->addGrouperGroupMember($userId, $groupName, $userId);
+      return $this->grouperAPI->getUserGroupMemberships($actorUserId, $userId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -336,22 +291,31 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   /**
    * Return all Grouper Groups that the User has a role of owner/admin
    *
-   * @param array $conditions Listing of conditions for display of records, including UserId
+   * @param   array  $conditions  Listing of conditions for display of records, including UserId
+   * @param   array  $cfg
+   *
    * @return array
    * @throws GrouperLiteWidgetException
-   *
    * @since  COmanage Registry v4.4.0
    */
-  public function ownerGroups(array $conditions, array $cfg)
+  public function getOwnedGroups(array $conditions, array $cfg): array
   {
+    if(empty($conditions['userId'])) {
+      return false;
+    }
+
     $this->initApi($cfg);
 
     try {
-      return $this->grouperAPI->getOwnedGroups($conditions['userId']);
+      $resultsAdmin = $this->grouperAPI->getGrouperUserMemberships($conditions['userId'], GrouperGroupTypeEnum::ADMIN);
+      $resultsUpdate = $this->grouperAPI->getGrouperUserMemberships($conditions['userId'], GrouperGroupTypeEnum::UPDATE);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+
+    return $this->removeDuplicates($resultsAdmin['WsGetMembershipsResults']['wsGroups'] ?? [],
+                                   $resultsUpdate['WsGetMembershipsResults']['wsGroups'] ?? []);
   }
 
   /**
@@ -368,12 +332,12 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @throws JsonException
    * @since  COmanage Registry v4.4.0
    */
-  public function getGrouperGroupMembers(string $actorUserId, string $groupName, array $cfg): array
+  public function getGroupMembers(string $actorUserId, string $groupName, array $cfg): array
   {
     $this->initApi($cfg);
 
     try {
-      $groupMembers = $this->grouperAPI->getGrouperGroupMembers($actorUserId, $groupName);
+      $groupMembers = $this->grouperAPI->getGroupMembers($actorUserId, $groupName);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -406,16 +370,11 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @throws JsonException
    * @since  COmanage Registry v4.4.0
    */
-  public function addGrouperGroupMember(string $actAsUserId, string $groupName, string $addUserId, array $cfg)
+  public function addGroupMember(string $actAsUserId, string $groupName, string $addUserId, array $cfg)
   {
     $this->initApi($cfg);
 
-    try {
-      return $this->grouperAPI->addGrouperGroupMember($actAsUserId, $groupName, $addUserId);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
+    return $this->grouperAPI->addGroupMember($actAsUserId, $groupName, $addUserId);
   }
 
   /**
@@ -431,18 +390,14 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    * @throws JsonException Captured in Controller
    * @since  COmanage Registry v4.4.0
    */
-  public function removeGrouperGroupMember(string $userId, string $groupName, string $removeUserId, array $cfg): bool
+  public function removeGroupMember(string $userId,
+                                    string $groupName,
+                                    string $removeUserId,
+                                    array $cfg): bool
   {
     $this->initApi($cfg);
 
-    try {
-      return $this->grouperAPI->removeGrouperGroupMember($userId,
-                                                         $groupName,
-                                                         $removeUserId);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
+    return $this->grouperAPI->removeGroupMember($userId, $groupName, $removeUserId);
   }
 
 
@@ -457,7 +412,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *
    * @since  COmanage Registry v4.4.0
    */
-  public function optinGroups(array $conditions, array $cfg)
+  public function optinGroups(array $conditions, array $cfg): array
   {
     $this->initApi($cfg);
 
@@ -465,18 +420,19 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
       // Groups the user can join or leave
       $joinOrLeave = $this->grouperAPI->getOptionalGroups($conditions['userId'],
                                                           GrouperGroupTypeEnum::OPTINS);
-      // Groups the user is a member of
-      $userGroups = $this->memberOfGroups($conditions['userId'],
-                                          $conditions['userId'],
-                                          $cfg);
-      // Extract the names of the Groups the user is a member of
-      $userGroupsNames = Hash::extract($userGroups, '{n}.name');
-      // Return the groups the user can join and is not a member of
-      return array_filter($joinOrLeave, static fn($value) => !in_array($value['name'], $userGroupsNames));
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
+
+    // Groups the user is a member of
+    $userGroups = $this->memberOfGroups($conditions['userId'],
+                                        $conditions['userId'],
+                                        $cfg);
+    // Extract the names of the Groups the user is a member of
+    $userGroupsNames = Hash::extract($userGroups, '{n}.name');
+    // Return the groups the user can join and is not a member of
+    return array_filter($joinOrLeave, static fn($value) => !in_array($value['name'], $userGroupsNames));
   }
 
   /**
@@ -493,7 +449,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     $this->initApi($cfg);
 
     try {
-      $isMember = $this->grouperAPI->isMemberOfGrouperGroup(GrouperSpecialGroups::TEMPLATE_CREATION_GROUP, $userId);
+      $isMember = $this->grouperAPI->isMemberOfGroup(GrouperSpecialGroups::TEMPLATE_CREATION_GROUP, $userId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -724,5 +680,37 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     }
 
     return $finalWorkingGroups;
+  }
+
+
+  /**
+   * Removes duplicates where the user is the owner and the updater of the group. Just one line instead of two.
+   *
+   * @param array $arrOne
+   * @param array $arrTwo
+   * @return array
+   */
+  public function removeDuplicates(array $arrOne, array $arrTwo)
+  {
+    //Determine which array is bigger and use as base
+    $countOne = count($arrOne);
+    $countTwo = count($arrTwo);
+    if ($countOne >= $countTwo) {
+      $arrL = $arrOne;
+      $arrS = $arrTwo;
+    } else {
+      $arrL = $arrTwo;
+      $arrS = $arrOne;
+    }
+
+    foreach ($arrL as $large) {
+      foreach ($arrS as $key => $val) {
+        if ($large['uuid'] == $val['uuid']) {
+          unset($arrS[$key]);
+        }
+      }
+    }
+
+    return array_merge_recursive($arrL, $arrS);
   }
 }

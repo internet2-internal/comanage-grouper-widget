@@ -35,14 +35,11 @@ App::uses('GrouperLiteWidgetException', 'GrouperLiteWidget.Lib/');
  */
 class GrouperApiAccess
 {
-  // Array for storing settings needed in call to Grouper
-  private $config;
-
   // Instance of Grouper HTTP Wrapper class
-  private $http;
+  private GrouperHTTPWrapper $http;
 
   // String used to build out Grouper WS URL
-  private $_urlServlet = '/grouper-ws/servicesRest/';
+  private string $_urlServlet = '/grouper-ws/servicesRest/';
 
   /**
    * GrouperApiAccess constructor.
@@ -63,7 +60,7 @@ class GrouperApiAccess
         || empty($cfg['CoGrouperLiteWidget']['conn_pass'])
         || empty($cfg['CoGrouperLiteWidget']['conn_ver'])
     ) {
-      throw new GrouperLiteWidgetException('No GrouperLite instance captured');
+      throw new \http\Exception\RuntimeException('No GrouperLite instance captured');
     }
 
     $this->http->setServiceUrl($cfg['CoGrouperLiteWidget']['conn_url'], $cfg['CoGrouperLiteWidget']['conn_ver']);
@@ -81,12 +78,11 @@ class GrouperApiAccess
    * @param   string  $addUserId
    *
    * @return bool Requests success or not
-   * @throws GrouperLiteWidgetException
-   * @throws JsonException
+   * @throws GrouperLiteWidgetException|JsonException
    */
-  public function addGrouperGroupMember(string $actAsUserId,
-                                        string $groupName,
-                                        string $addUserId): bool
+  public function addGroupMember(string $actAsUserId,
+                                 string $groupName,
+                                 string $addUserId): bool
   {
     if(empty($actAsUserId)
        || empty($groupName)
@@ -119,6 +115,11 @@ class GrouperApiAccess
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
+    }
+
+    if(isset($results['error']) && $results['error']) {
+      $cakeExceptionClass = $results['cakeException'];
+      throw new $cakeExceptionClass($results['message']);
     }
 
     return isset($results['WsAddMemberResults']['wsGroupAssigned'])
@@ -262,7 +263,7 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException|JsonException
    *
    */
-  public function deleteGroupWithTemplate(array $queryData)
+  public function deleteGroupWithTemplate(array $queryData): bool
   {
     $workingGroupExt = $queryData['workingGroupExt'];
     $userId = $queryData['userId'];
@@ -320,7 +321,7 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException
    * @throws JsonException
    */
-  public function getGrouperGroupInfo(string $groupName)
+  public function getGroupInfo(string $groupName): array
   {
     $groupInfo = [];
 
@@ -371,7 +372,7 @@ class GrouperApiAccess
    *
    * @throws GrouperLiteWidgetException
    */
-  public function getUserGrouperGroupMemberships(string $actorUserId, string $userId): array
+  public function getUserGroupMemberships(string $actorUserId, string $userId): array
   {
     if(empty($userId)) {
       return [];
@@ -391,57 +392,6 @@ class GrouperApiAccess
   }
 
   /**
-   * Get members associated to a specific Grouper Group
-   *
-   * @param   string  $actorUserId
-   * @param   string  $groupName
-   *
-   * @return array Listing of Members belonging to Grouper Group
-   * @throws GrouperLiteWidgetException
-   * @throws JsonException
-   */
-  public function getGrouperGroupMembers(string $actorUserId, string $groupName): array
-  {
-    //Build request logic
-    $usersToShow = [
-      'WsRestGetMembersRequest' => [
-        'actAsSubjectLookup' => [
-          'subjectId' => $actorUserId
-        ],
-        'wsGroupLookups' => [
-          ['groupName' => $groupName]
-        ],
-        'subjectAttributeNames' => ['name']
-      ]
-    ];
-
-    $actionEndpoint = "/groups";
-
-    try {
-      $results = $this->http->sendRequest('POST',
-                                          $actionEndpoint,
-                                          json_encode($usersToShow, JSON_THROW_ON_ERROR));
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    // Parse out relevant records to send front end
-    if(isset($results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'])
-      && $results['WsGetMembersResults']['results'][0]['resultMetadata']['resultCode'] === GrouperResultCodesEnum::GROUP_NOT_FOUND) {
-      return [
-        [
-          'sourceId' => 'NoAccess',
-          'name'     => '',
-          'id'       => ''
-        ]
-      ];
-    }
-
-    return $results['WsGetMembersResults']['results'][0]['wsSubjects'] ?? [];
-  }
-
-  /**
    * Used for requests made to Membership endpoint in Grouper WS
    *
    * @param   string  $userId
@@ -454,31 +404,30 @@ class GrouperApiAccess
    * @see getOptOutGroups()
    * @see getOwnedGroups()
    */
-  private function getGrouperUserMemberships(string $userId, string $groupType): array
+  public function getGrouperUserMemberships(string $userId, string $groupType): array
   {
-    if (in_array($groupType, [
+    if(!in_array($groupType, [
       GrouperGroupTypeEnum::OPTINS,
-      GrouperGroupTypeEnum::OPTOUTS], true)
-    ) {
-      $subjectId = 'GrouperAll';
-    } elseif (in_array($groupType, [
+      GrouperGroupTypeEnum::OPTOUTS,
       GrouperGroupTypeEnum::ADMIN,
       GrouperGroupTypeEnum::UPDATE,
-      GrouperGroupTypeEnum::STEM_ADMIN], true)
+      GrouperGroupTypeEnum::STEM_ADMIN
+    ], true)
     ) {
-      $subjectId = $userId;
-    } else {
       CakeLog::write('error', __METHOD__ . ": Option of {$groupType} is not supported");
-      throw new GrouperLiteWidgetException("Option of {$groupType} is not supported");
+      throw new BadRequestException("Option of {$groupType} is not supported");
     }
 
-    //Build request logic
+    $isOptinsOrOptouts = in_array($groupType,
+                                  [GrouperGroupTypeEnum::OPTINS, GrouperGroupTypeEnum::OPTOUTS],
+                                  true);
+
+    // Build request logic
     $data = [];
     $data['WsRestGetMembershipsRequest']['fieldName'] = $groupType;
-    $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][0]['subjectId'] = $subjectId;
+    $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][0]['subjectId'] = $isOptinsOrOptouts ? GrouperConfigEnums::ALL : $userId;
 
-    if ($groupType == GrouperGroupTypeEnum::OPTINS
-      || $groupType == GrouperGroupTypeEnum::OPTOUTS) {
+    if ($isOptinsOrOptouts) {
       // Build request logic, 2 subjectId's, second is for when user in "Secret" Optin/Optout Group
       $data['WsRestGetMembershipsRequest']['wsSubjectLookups'][1]['subjectId'] = $userId;
     }
@@ -495,6 +444,49 @@ class GrouperApiAccess
     }
 
     return $results;
+  }
+
+  /**
+   * Get members associated to a specific Grouper Group
+   *
+   * @param   string  $actorUserId
+   * @param   string  $groupName
+   *
+   * @return array Listing of Members belonging to Grouper Group
+   * @throws GrouperLiteWidgetException|JsonException|NotFoundException
+   */
+  public function getGroupMembers(string $actorUserId, string $groupName): array
+  {
+    //Build request logic
+    $usersToShow = [
+      'WsRestGetMembersRequest' => [
+        'actAsSubjectLookup' => [
+          'subjectId' => $actorUserId
+        ],
+        'wsGroupLookups' => [
+          ['groupName' => $groupName]
+        ],
+        'subjectAttributeNames' => ['name']
+      ]
+    ];
+
+    $actionEndpoint = '/groups';
+
+    try {
+      $results = $this->http->sendRequest('POST',
+                                          $actionEndpoint,
+                                          json_encode($usersToShow, JSON_THROW_ON_ERROR));
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    if(isset($results['error']) && $results['error']) {
+      $cakeExceptionClass = $results['cakeException'];
+      throw new $cakeExceptionClass($results['message']);
+    }
+
+    return $results['WsGetMembersResults']['results'][0]['wsSubjects'] ?? [];
   }
 
   /**
@@ -517,28 +509,6 @@ class GrouperApiAccess
       throw $e;
     }
     return $results['WsGetMembershipsResults']['wsGroups'] ?? [];
-  }
-
-  /**
-   * Gets all groups in Grouper where user is an admin/owner or has update privs
-   *
-   * @param   string  $userId
-   *
-   * @return array Array of groups from Grouper
-   * @throws Exception
-   */
-  public function getOwnedGroups(string $userId): array
-  {
-    try {
-      $resultsAdmin = $this->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::ADMIN);
-      $resultsUpdate = $this->getGrouperUserMemberships($userId, GrouperGroupTypeEnum::UPDATE);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return $this->removeDuplicates($resultsAdmin['WsGetMembershipsResults']['wsGroups'] ?? [],
-                                   $resultsUpdate['WsGetMembershipsResults']['wsGroups'] ?? []);
   }
 
   /**
@@ -572,7 +542,7 @@ class GrouperApiAccess
    *
    * @throws GrouperLiteWidgetException
    */
-  public function isMemberOfGrouperGroup(string $groupName, string $userId): bool
+  public function isMemberOfGroup(string $groupName, string $userId): bool
   {
     if(empty($userId) || empty($groupName)) {
       return [];
@@ -580,7 +550,7 @@ class GrouperApiAccess
 
     $groupNameEncoded = $this->urlGrouperEncode($groupName);
 
-    $actionEndpoint = "/groups"
+    $actionEndpoint = '/groups'
                      . "/{$groupNameEncoded}/members/{$userId}";
     try {
       $results = $this->http->sendRequest('GET', $actionEndpoint);
@@ -591,37 +561,6 @@ class GrouperApiAccess
 
     return isset($results['WsHasMemberLiteResul']['resultMetadata']['resultCode'])
            && $results['WsHasMemberLiteResul']['resultMetadata']['resultCode'] === GrouperResultCodesEnum::IS_MEMBER;
-  }
-
-  /**
-   * Removes duplicates where the user is the owner and the updater of the group. Just one line instead of two.
-   *
-   * @param array $arrOne
-   * @param array $arrTwo
-   * @return array
-   */
-  public function removeDuplicates(array $arrOne, array $arrTwo)
-  {
-    //Determine which array is bigger and use as base
-    $countOne = count($arrOne);
-    $countTwo = count($arrTwo);
-    if ($countOne >= $countTwo) {
-      $arrL = $arrOne;
-      $arrS = $arrTwo;
-    } else {
-      $arrL = $arrTwo;
-      $arrS = $arrOne;
-    }
-
-    foreach ($arrL as $large) {
-      foreach ($arrS as $key => $val) {
-        if ($large['uuid'] == $val['uuid']) {
-          unset($arrS[$key]);
-        }
-      }
-    }
-
-    return array_merge_recursive($arrL, $arrS);
   }
 
   /**
@@ -636,9 +575,7 @@ class GrouperApiAccess
    * @throws GrouperLiteWidgetException
    * @throws JsonException
    */
-  public function removeGrouperGroupMember(string $actAsUserId,
-                                           string $groupName,
-                                           string $removeUserId): bool
+  public function removeGroupMember(string $actAsUserId, string $groupName, string $removeUserId): bool
   {
     if(empty($actAsUserId)
       || empty($groupName)
@@ -672,7 +609,11 @@ class GrouperApiAccess
       throw $e;
     }
 
-    // Parse out relevant records to send front end
+    if(isset($results['error']) && $results['error']) {
+      $cakeExceptionClass = $results['cakeException'];
+      throw new $cakeExceptionClass($results['message']);
+    }
+
     return isset($results['WsDeleteMemberResults']['resultMetadata']['resultCode'])
            && $results['WsDeleteMemberResults']['resultMetadata']['resultCode'] === GrouperResultCodesEnum::SUCCESS;
   }

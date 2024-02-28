@@ -76,10 +76,8 @@ export default {
             group.loading = true;
             const resp = await fetch(`${this.api.join}?GroupName=${group.name}&GroupDisplayName=${group.displayName}`, {
                 headers: {
-                    "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                method: "DELETE"
+                    "Accept": "application/json"
+                }
             });
             if (resp.ok) {
                 this.loadGroups(this.apiPath, this.query, false);

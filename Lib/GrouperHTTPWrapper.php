@@ -190,22 +190,45 @@ class GrouperHTTPWrapper extends HttpSocket
       $apiResults = $this->request($this->_request);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ .  ': An error occurred: ' . var_export($e->getMessage(), true));
-      throw new GrouperLiteWidgetException('An error occurred talking to Grouper WS');
+      throw new RuntimeException(_txt('er.notfound-b', array(
+                                    _txt('pl.grouperlite.crumb.root'))
+                                 ));
     }
-
-    // Call may return non-200, which may be okay depending on call
-    if (!$apiResults->isOk()) {
-      CakeLog::write('error', __METHOD__ .  ': Grouper WS returned non-200 of ' . var_export($apiResults->body(), true));
-    }
-
-    $payload = json_decode($apiResults->body(), true);
-    
-    CakeLog::write('debug', __METHOD__ . '::payload: ' . var_export($payload, true));
 
     $successHeader = $apiResults->getHeader('X-Grouper-success');
     if (empty($successHeader)) {
       throw new RuntimeException('Web service did not even respond!');
     }
+
+    $payload = json_decode($apiResults->body(), true);
+
+    $code = $apiResults->code;
+    $reasonPhrase = $apiResults->reasonPhrase;
+
+    // The request returned with Failed status
+    if($successHeader == 'F' && !empty($payload)) {
+      CakeLog::write('debug', __METHOD__ .  '::body ' . var_export($apiResults->body(), true));
+      CakeLog::write('debug', __METHOD__ .  '::headers: ' . var_export($apiResults->headers, true));
+
+      // I need to pop the element since the key is request specific.
+      // For example, it is WsAddMemberResults for an Add request
+      $error_payload = array_pop($payload);
+      $constant_error = 'GrouperCodesToExceptionClassEnum::' . $error_payload['resultMetadata']['resultCode'];
+      $cakeException = defined($constant_error) ? constant($constant_error) : 'BadRequestException';
+      if($code == HttpStatusCodesEnum::HTTP_UNAUTHORIZED) {
+        $cakeException = 'UnauthorizedException';
+      }
+
+      return [
+        'error' => true,
+        'grouperCode' => $error_payload['resultMetadata']['resultCode'],
+        'message' => $error_payload['resultMetadata']['resultMessage'],
+        'reasonPhrase' => $reasonPhrase,
+        'cakeException' => $cakeException
+      ];
+    }
+
+//    CakeLog::write('debug', __METHOD__ . '::payload: ' . var_export($payload, true));
 
     return $payload;
   }

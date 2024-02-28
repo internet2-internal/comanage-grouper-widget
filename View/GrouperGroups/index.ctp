@@ -2,7 +2,6 @@
 <?php $this->extend('/GrouperGroups/base'); ?>
 <?= $this->Html->script('GrouperLiteWidget.vue-router.js') ?>
 <?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
-<?php $treatAsOwner = $vv_is_user_owner === 'T'; ?>
 <!--/nocache-->
 <div class="d-flex align-items-center mb-4">
     <?php print $this->Html->image('GrouperLiteWidget.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
@@ -56,7 +55,7 @@
         provide: {
             collapsed: <?= $vv_config['CoGrouperLiteWidget']['default_collapse'] == 'collapsed' ? 'true' : 'false' ?>,
             optAction: "<?= $optAction ?? 'none' ?>",
-            owner: <?= $treatAsOwner ? 'true' : 'false' ?>,
+            owner: <?= $vv_is_user_owner ? 'true' : 'false' ?>,
             url: "<?= $actionUrl ?? 'null' ?>",
             grouperUrl: "<?= $grouperUrlBase ?>",
             view: "<?= $this->action; ?>",
@@ -87,6 +86,7 @@
                 addSubscriberSuccess: "<?= _txt('pl.grouperlite.message.flash.add-subscriber-success') ?>",
                 removeSubscriberError: "<?= _txt('pl.grouperlite.message.flash.remove-subscriber-failed') ?>",
                 removeSubscriberSuccess: "<?= _txt('pl.grouperlite.message.flash.remove-subscriber-success') ?>",
+                getSubscriberError: "<?= _txt('pl.grouperlite.message.flash.group-detail-members-failed') ?>",
                 searchTag: "<?= _txt('pl.grouperlite.search.tags.text') ?>",
                 peoplePickerPlaceHolder: "<?= _txt('op.grm.add.placeholder') ?>",
                 noaccess: "<?= _txt('pl.grouperlite.members.noaccess') ?>",

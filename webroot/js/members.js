@@ -70,13 +70,17 @@ export default {
             const resp = await fetch(`${this.api.group}?groupname=${encodeURIComponent(name)}`, {
                 headers: {
                     "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 method: "GET"
             });
             if (resp.ok) {
                 this.subscribers = await resp.json();
             } else {
+                generateFlash(
+                  `${this.txt.getSubscriberError.replace('this', `"${name}"`)}`,
+                  'error');
+                let errorResponse = await resp.json();
+                generateFlash(`${errorResponse.message}`, 'error');
                 this.error = resp;
             }
             this.loading = false;
@@ -89,17 +93,18 @@ export default {
             const resp = await fetch(`${this.api.remove}?group=${(name)}&userId=${id}`, {
                 method: "DELETE",
                 headers: {
-                    "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                    "Accept": "application/json"
                 }
             });
             if (resp.ok) {
                 this.subscribers = [];
-                this.loadGroupSubscribers(this.group);
+                await this.loadGroupSubscribers(this.group);
                 generateFlash(`${label || subName} ${this.txt.removeSubscriberSuccess} ${(displayExtension)}`, 'success');
             } else {
                 this.disabled = [ ...this.disabled, id ];
                 generateFlash(this.txt.removeSubscriberError, 'error');
+                let errorResponse = await resp.json();
+                generateFlash(`${errorResponse.message}`, 'error');
             }
 
             this.loading = false;
@@ -115,15 +120,16 @@ export default {
                 method: "POST",
                 headers: {
                     "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 body: formData
             });
             if (resp.ok) {
-                this.loadGroupSubscribers(this.group);
+                await this.loadGroupSubscribers(this.group);
                 generateFlash(`${label} ${this.txt.addSubscriberSuccess} ${(displayExtension)}`, 'success');
             } else {
-                generateFlash(this.txt.addSubscriberError, 'error');
+                generateFlash(`${this.txt.addSubscriberError}`, 'error');
+                let errorResponse = await resp.json();
+                generateFlash(`${errorResponse.message}`, 'error');
             }
 
             this.loading = false;
