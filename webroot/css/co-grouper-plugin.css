@@ -317,11 +317,11 @@ a.list-group-item-action:hover .fa {
     margin-bottom: 1px;
 }
 
-.co-loading-mini-input-container {
+.grouper_groups .co-loading-mini-input-container {
     flex-grow: 1;
 }
 
-.co-loading-mini-input-container .co-loading-mini {
+.grouper_groups .co-loading-mini-input-container .co-loading-mini {
     display: none;
     position: absolute;
     right: 38px;

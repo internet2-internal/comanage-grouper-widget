@@ -19,12 +19,16 @@ class GrouperSpecialGroups {
   const GROUPER_EMAIL_STEM = 'app:sympa';
 }
 
+// https://software.internet2.edu/grouper/doc/master/grouper-ws-parent/grouper-ws/apidocs/edu/internet2/middleware/grouper/ws/rest/WsRestResultProblem.html
+// https://software.internet2.edu/grouper/doc/master/grouper-ws-parent/grouper-ws/apidocs/edu/internet2/middleware/grouper/ws/coresoap/WsAddMemberResult.WsAddMemberResultCode.html#
 class GrouperResultCodesEnum {
   const SUCCESS_ALREADY_EXISTED = 'SUCCESS_ALREADY_EXISTED';
   const EXECUTE_FAILED = 'EXECUTE_FAILED';
   const GROUP_NOT_FOUND = 'GROUP_NOT_FOUND';
   const IS_MEMBER = 'IS_MEMBER';
   const IS_NOT_MEMBER = 'IS_NOT_MEMBER';
+  const INSUFFICIENT_PRIVILEGES = 'INSUFFICIENT_PRIVILEGES';
+  const INVALID_QUERY = 'INVALID_QUERY';
   const NO_SUCH_OBJECT = 'NO_SUCH_OBJECT';
   const PROBLEM_WITH_ASSIGNMENT = 'PROBLEM_WITH_ASSIGNMENT';
   const PROBLEM_GETTING_MEMBERS = 'PROBLEM_GETTING_MEMBERS';
@@ -39,6 +43,8 @@ class GrouperResultCodesEnum {
 class GrouperCodesToExceptionClassEnum {
   const EXECUTE_FAILED = 'BadRequestException';
   const GROUP_NOT_FOUND = 'NotFoundException';
+  const INSUFFICIENT_PRIVILEGES = 'UnauthorizedException';
+  const INVALID_QUERY = 'BadRequestException';
   const NO_SUCH_OBJECT = 'NotFoundException';
   const PROBLEM_WITH_ASSIGNMENT = 'BadRequestException';
   const SUBJECT_NOT_FOUND = 'NotFoundException';
