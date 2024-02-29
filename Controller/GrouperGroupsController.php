@@ -56,6 +56,42 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   public $name = 'GrouperGroups';
 
   /**
+   * Add a new member to a group
+   * Called from all pages via AJAX call
+   *
+   * @throws JsonException
+   * @throws Exception
+   */
+  public function addSubscriber(): void
+  {
+    $this->layout     = null;
+    $this->autoRender = false;
+
+    $groupName = urldecode($this->request->query['group']);
+    $addUserId = urldecode($this->request->query['userId']);
+
+    // Need to see if coming from AdHoc or from a WG (Working Group)
+    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
+                                                                   : $groupName;
+
+    try {
+      if(!$this->GrouperGroup->addGroupMember($this->userId,
+                                              $groupNameFormatted,
+                                              $addUserId,
+                                              $this->CoGrouperLiteWidget->getConfig())) {
+        // The Request returned unsuccessful, but we have not more infomration. In this case we will just return
+        // forbidden since we do not actually now what happened
+        $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN);
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+      throw $e;
+    }
+
+    $this->restResponse(HttpStatusCodesEnum::HTTP_CREATED);
+  }
+
+  /**
    * Overrides parent beforeFilter to verify that Session contains the correct API settings.
    *
    * @return CakeResponse|void|null
@@ -114,12 +150,31 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
-   * No true Index page, so sent to default page of My Membership
+   * Perform a "keyword" search for CO People, sort of like the CO Dashboard
+   * cross controller search, but intended specifically for "people finder"
+   * search while you type API calls.
    *
-   * @return CakeResponse Redirect to MyMembership page
+   * @since  COmanage Registry v3.3.0
    */
-  public function index(): void
-  {}
+
+  public function findSubscriber(): void
+  {
+    $this->request->allowMethod('ajax');
+    $this->layout = 'ajax';
+
+    // What search mode should we use?
+    if(empty($this->request->query['mode'])) {
+      $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_BAD_REQUEST, 'Mode Not Specified');
+      return;
+    }
+
+    $matches = $this->GrouperGroup->findForPicker($this->cur_co['Co']['id'],
+                                                  $this->request->query['mode'],
+                                                  $this->request->query['term'] ?? null);
+
+    $this->set(compact('matches'));
+    $this->set('_serialize', 'matches');
+  }
 
   /**
    * @return void
@@ -156,13 +211,13 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $groupName = urldecode($this->request->query['groupname']);
     $subscribers = [];
 
-//    //Need to see if coming from AdHoc or from a WG (Working Group)
-//    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
-//                                                                   : $groupName;
+    //Need to see if coming from AdHoc or from a WG (Working Group)
+    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
+                                                                   : $groupName;
 
     try {
       $subscribers = $this->GrouperGroup->getGroupMembers($this->userId,
-                                                          $groupName,
+                                                          $groupNameFormatted,
                                                           $this->CoGrouperLiteWidget->getConfig());
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
@@ -174,136 +229,36 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
-   * Add a new member to a group
-   * Called from all pages via AJAX call
-   *
-   * @throws JsonException
-   * @throws Exception
-   */
-  public function addSubscriber(): void
-  {
-    $this->layout     = null;
-    $this->autoRender = false;
-
-    $groupName = urldecode($this->request->query['group']);
-    $addUserId = urldecode($this->request->query['userId']);
-
-    // Need to see if coming from AdHoc or from a WG (Working Group)
-    // todo: Investigate further
-    // XXX groupJoin is not using this formatted syntax???
-//    $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'
-//                                                                   : $groupName;
-
-    try {
-      if(!$this->GrouperGroup->addGroupMember($this->userId,
-                                              $groupName,
-                                              $addUserId,
-                                              $this->CoGrouperLiteWidget->getConfig())) {
-        // The Request returned unsuccessful, but we have not more infomration. In this case we will just return
-        // forbidden since we do not actually now what happened
-        $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN);
-      }
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-      throw $e;
-    }
-
-    $this->restResponse(HttpStatusCodesEnum::HTTP_CREATED);
-  }
-
-  /**
-   * Perform a "keyword" search for CO People, sort of like the CO Dashboard
-   * cross controller search, but intended specifically for "people finder"
-   * search while you type API calls.
-   *
-   * @since  COmanage Registry v3.3.0
-   */
-
-  public function findSubscriber(): void
-  {
-    $this->request->allowMethod('ajax');
-    $this->layout = 'ajax';
-
-    // What search mode should we use?
-    if(empty($this->request->query['mode'])) {
-      $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_BAD_REQUEST, 'Mode Not Specified');
-      return;
-    }
-
-    $matches = $this->GrouperGroup->findForPicker($this->cur_co['Co']['id'],
-                                                  $this->request->query['mode'],
-                                                  $this->request->query['term'] ?? null);
-
-    $this->set(compact('matches'));
-    $this->set('_serialize', 'matches');
-  }
-
-  /**
-   * Remove a member from a group
-   * Called from all pages via AJAX call
-   *
-   * TODO: We need to appropriately handle Unathenticated call. We have to bubble up the response and do something.
-   * @throws JsonException
-   */
-  public function removeSubscriber(): void
-  {
-    $this->layout     = null;
-    $this->autoRender = false;
-
-    $groupName = urldecode($this->request->query['group']);
-    $remUserId = urldecode($this->request->query['userId']);
-
-    //Need to see if coming from AdHoc or from a WG (Working Group)
-//    $groupNameFormatted = (strpos($groupName, ':') === false) ? 'ref:incommon-collab:' . $groupName . ':users'
-//                                                                     : $groupName;
-
-    try {
-      if(!$this->GrouperGroup->removeGroupMember($this->userId,
-                                                 $groupName,
-                                                 $remUserId,
-                                                 $this->CoGrouperLiteWidget->getConfig())) {
-        // The Request returned unsuccessful, but we have not more infomration. In this case we will just return
-        // forbidden since we do not actually now what happened
-        $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN);
-      }
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
-      throw $e;
-    }
-
-    $this->restResponse(HttpStatusCodesEnum::HTTP_OK);
-  }
-
-  /**
    * Listing of all Grouper Groups owned/admin by User Or search those Grouper Groups
    */
   public function groupOwnerApi() {
     //Set initial setting
-    $scope = [
-      'userId' => $this->userId
+    $arguments = [
+      'userId' => $this->userId,
+      'cfg' => $this->CoGrouperLiteWidget->getConfig()
     ];
 
     if (isset($this->request->query['search'])) {
       $searchCriteria = urldecode($this->request->query['search']);
       $this->set('searchcriteria', $searchCriteria);
+
       //Add settings for search Owned Groups
-      $scope['method'] = 'getSearchedGroups';
-      $scope['searchcriteria'] = $searchCriteria;
-      $scope['searchpage'] = 'ownerGroups';
+      $arguments['searchCriteria'] = $searchCriteria;
+      $arguments['searchPage'] = 'ownerGroups';
+
+      $func = 'getSearchedGroups';
       $errorHint = 'Search';
     } else {
-      $scope['method'] = 'getOwnedGroups';
+      $func = 'getOwnedGroups';
       $errorHint = '';
     }
     try {
-      $func = $scope['method'];
-      $groupowners = $this->GrouperGroup->$func($scope,
-                                                $this->CoGrouperLiteWidget->getConfig());
+      $groupowners = $this->GrouperGroup->$func(...$arguments);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . "::{$errorHint}: " . var_export($e->getMessage(), true));
       $this->restResponse(HttpStatusCodesEnum::HTTP_INTERNAL_SERVER_ERROR, ErrorsEnum::Exception);
 
-      $this->set('groupsowners', array());
+      $this->set('groupsowners', []);
       $this->Flash->set(_txt('pl.grouperlite.message.flash.owner-group-failed'), array('key' => 'error'));
       return;
     }
@@ -319,8 +274,9 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    */
   public function groupMemberApi() {
     //Set initial setting
-    $scope = [
-      'userId' => $this->userId
+    $arguments = [
+      'userId' => $this->userId,
+      'cfg' => $this->CoGrouperLiteWidget->getConfig()
     ];
 
     if (isset($this->request->query['search'])) {
@@ -328,22 +284,20 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
       $this->set('searchcriteria', $searchCriteria);
 
       //Add settings for search Member Groups
-      $scope['method'] = 'getSearchedGroups';
-      $scope['searchcriteria'] = $searchCriteria;
-      $scope['searchpage'] = 'filteredMemberOfGroups';
-      $scope['ContainsWG'] = true;
+      $arguments['searchCriteria'] = $searchCriteria;
+      $arguments['searchPage'] = 'filteredMemberOfGroups';
+
+      $func = 'getSearchedGroups';
       $errorHint = 'Search';
     } else {
       //Add setting for Group Membership
-      $scope['method'] = 'filteredMemberOfGroups';
+      $func = 'filteredMemberOfGroups';
       $errorHint = '';
     }
 
     try {
-      $func = $scope['method'];
-      $data = $this->GrouperGroup->$func($scope,
-                                         $this->CoGrouperLiteWidget->getConfig());
-      $finalData = $this->breakoutGroups($data);
+      $data = $this->GrouperGroup->$func(...$arguments);
+      $finalData = $this->GrouperGroup->breakoutWrkFromAdHocGroups($data);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . "::{$errorHint}: " . var_export($e->getMessage(), true));
 
@@ -364,31 +318,31 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    */
   public function groupOptinApi() {
     //Set initial setting
-    $scope = [
-      'userId' => $this->userId
+    $arguments = [
+      'userId' => $this->userId,
+      'cfg' => $this->CoGrouperLiteWidget->getConfig()
     ];
 
     if (isset($this->request->query['search'])) {
       $searchCriteria = urldecode($this->request->query['search']);
       $this->set('searchcriteria', $searchCriteria);
-      //Add settings for search Optin's
-      $scope['method'] = 'getSearchedGroups';
-      $scope['searchcriteria'] = $searchCriteria;
-      $scope['searchpage'] = 'optinGroups';
-      $errorHint = 'Search';
 
+      //Add settings for search Optin's
+      $arguments['searchCriteria'] = $searchCriteria;
+      $arguments['searchPage'] = 'optinGroups';
+
+      $errorHint = 'Search';
+      $func = 'getSearchedGroups';
     } else {
-      $scope['method'] = 'optinGroups';
+      $func = 'optinGroups';
       $errorHint = '';
     }
     try {
-      $func = $scope['method'];
-      $groupoptins = $this->GrouperGroup->$func($scope,
-                                                $this->CoGrouperLiteWidget->getConfig());
+      $groupoptins = $this->GrouperGroup->$func(...$arguments);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . "::{$errorHint}: " . var_export($e->getMessage(), true));
       $this->restResponse(HttpStatusCodesEnum::HTTP_INTERNAL_SERVER_ERROR, ErrorsEnum::Exception);
-      $this->set('groupoptins', array());
+      $this->set('groupoptins', []);
 
       $this->Flash->set('An error occurred with the Optin Groups, please try again later.', array('key' => 'error'));
       return;
@@ -426,6 +380,72 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
       }
     }
     $this->set('title', _txt('pl.grouperlite.title.templatecreate'));
+  }
+
+  /**
+   * No true Index page, so sent to default page of My Membership
+   *
+   * @return CakeResponse Redirect to MyMembership page
+   */
+  public function index(): void
+  {}
+
+  /**
+   * NOTE: All permissions will be done on the Grouper side. All Authenticated users will be able to
+   * use this plugin for self-admin of groups.
+   *
+   * Authorization for this Controller, called by Auth component
+   * - precondition: Session.Auth holds data used for authz decisions
+   * - postcondition: $permissions set with calculated permissions
+   *
+   * @return array|bool Permissions
+   * @since  COmanage Registry v3.2.0
+   */
+  function isAuthorized(): array|bool
+  {
+    $roles = $this->Role->calculateCMRoles();
+    $cfg = $this->CoGrouperLiteWidget->getConfig();
+    // Find the identifier
+    $args = array();
+    $args['conditions']['Identifier.type'] = $cfg['CoGrouperLiteWidget']['identifier_type'];
+    $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
+    $args['conditions']['Identifier.co_person_id'] = $roles['copersonid'];
+    $args['contain'] = false;
+
+    $identifiers = $this->Identifier->find('first', $args);
+    if(!empty($identifiers)
+      && is_array($identifiers)
+      && isset($identifiers['Identifier']['identifier'])
+    ) {
+      $this->userId = $identifiers['Identifier']['identifier'];
+    }
+
+    // Determine what operations this user can perform
+    // Construct the permission set for this user, which will also be passed to the view.
+    //Note: Leaving in current format, in case need to restrict certain pages, can just remove true and add params.
+    $p = array();
+
+    $p['index'] = true;
+    $p['groupowner'] = true;
+    $p['groupownerapi'] = true;
+    $p['groupoptin'] = true;
+    $p['groupoptinapi'] = true;
+    $p['groupmember'] = true;
+    $p['groupmemberapi'] = true;
+    $p['getBaseConfig'] = true;
+    $p['groupSubscribers'] = true;
+    $p['addSubscriber'] = true;
+    $p['findSubscriber'] = true;
+    $p['removeSubscriber'] = true;
+
+    $p['groupCreate'] = true;
+    $p['joinGroup'] = true;
+    $p['leaveGroup'] = true;
+    $p['groupcreatetemplate'] = true;
+
+    $this->set('permissions', $p);
+
+    return ($p[$this->action]);
   }
 
 
@@ -488,103 +508,6 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
-   * NOTE: All permissions will be done on the Grouper side. All Authenticated users will be able to
-   * use this plugin for self-admin of groups.
-   *
-   * Authorization for this Controller, called by Auth component
-   * - precondition: Session.Auth holds data used for authz decisions
-   * - postcondition: $permissions set with calculated permissions
-   *
-   * @return array|bool Permissions
-   * @since  COmanage Registry v3.2.0
-   */
-  function isAuthorized(): array|bool
-  {
-    $roles = $this->Role->calculateCMRoles();
-    $cfg = $this->CoGrouperLiteWidget->getConfig();
-    // Find the identifier
-    $args = array();
-    $args['conditions']['Identifier.type'] = $cfg['CoGrouperLiteWidget']['identifier_type'];
-    $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
-    $args['conditions']['Identifier.co_person_id'] = $roles['copersonid'];
-    $args['contain'] = false;
-
-    $identifiers = $this->Identifier->find('first', $args);
-    if(!empty($identifiers)
-       && is_array($identifiers)
-       && isset($identifiers['Identifier']['identifier'])
-    ) {
-      $this->userId = $identifiers['Identifier']['identifier'];
-    }
-
-    // Determine what operations this user can perform
-    // Construct the permission set for this user, which will also be passed to the view.
-    //Note: Leaving in current format, in case need to restrict certain pages, can just remove true and add params.
-    $p = array();
-
-    $p['index'] = true;
-    $p['groupowner'] = true;
-    $p['groupownerapi'] = true;
-    $p['groupoptin'] = true;
-    $p['groupoptinapi'] = true;
-    $p['groupmember'] = true;
-    $p['groupmemberapi'] = true;
-    $p['getBaseConfig'] = true;
-    $p['groupSubscribers'] = true;
-    $p['addSubscriber'] = true;
-    $p['findSubscriber'] = true;
-    $p['removeSubscriber'] = true;
-    
-    $p['groupCreate'] = true;
-    $p['joinGroup'] = true;
-    $p['leaveGroup'] = true;
-    $p['groupcreatetemplate'] = true;
-
-    $this->set('permissions', $p);
-
-    return ($p[$this->action]);
-  }
-
-  /**
-   * Breakout Working Groups from AdHoc Groups for display purposes in UI.
-   *
-   * @param array $recordSet
-   * @return array[]
-   *
-   */
-  private function breakoutGroups(array $recordSet)
-  {
-    $wgData = array();
-    $notWGData = array();
-    //Parse out the Working Groups from the Ad-hoc groups
-    foreach ($recordSet as $record) {
-      if (isset($record['WGName'])) {
-        $wgData[] = $record;
-      } else {
-        $notWGData[] = $record;
-      }
-    }
-
-    return array(
-      'adhoc' => $notWGData,
-      'working' => $wgData
-    );
-  }
-
-  /**
-   * Override the default sanity check performed in AppController
-   *
-   * @since  COmanage Registry v4.3.0
-   * @return Boolean True if sanity check is successful
-   */
-
-  public function verifyRequestedId(): bool
-  {
-    return true;
-  }
-
-
-  /**
    * For Models that accept a CO ID, find the provided CO ID.
    * - precondition: A coid must be provided in $this->request (params or data)
    *
@@ -607,6 +530,40 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     }
 
     return -1;
+  }
+
+  /**
+   * Remove a member from a group
+   *
+   * @throws JsonException
+   */
+  public function removeSubscriber(): void
+  {
+    $this->layout     = null;
+    $this->autoRender = false;
+
+    $groupName = urldecode($this->request->query['group']);
+    $remUserId = urldecode($this->request->query['userId']);
+
+    //Need to see if coming from AdHoc or from a WG (Working Group)
+    $groupNameFormatted = (strpos($groupName, ':') === false) ? 'ref:incommon-collab:' . $groupName . ':users'
+                                                                     : $groupName;
+
+    try {
+      if(!$this->GrouperGroup->removeGroupMember($this->userId,
+                                                 $groupNameFormatted,
+                                                 $remUserId,
+                                                 $this->CoGrouperLiteWidget->getConfig())) {
+        // The Request returned unsuccessful, but we have not more infomration. In this case we will just return
+        // forbidden since we do not actually now what happened
+        $this->restResponse(HttpStatusCodesEnum::HTTP_FORBIDDEN);
+      }
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': ' . var_export($e->getMessage(), true));
+      throw $e;
+    }
+
+    $this->restResponse(HttpStatusCodesEnum::HTTP_OK);
   }
 
   /**
@@ -634,5 +591,17 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $this->response->statusCode($status);
     $this->response->body(json_encode($body, JSON_THROW_ON_ERROR));
     $this->response->send();
+  }
+
+  /**
+   * Override the default sanity check performed in AppController
+   *
+   * @since  COmanage Registry v4.3.0
+   * @return Boolean True if sanity check is successful
+   */
+
+  public function verifyRequestedId(): bool
+  {
+    return true;
   }
 }

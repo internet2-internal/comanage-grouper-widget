@@ -186,6 +186,7 @@ class GrouperHTTPWrapper extends HttpSocket
     $this->_request['body'] = $body;
 
     CakeLog::write('debug', __METHOD__ . '::connection url: ' . $uri);
+    CakeLog::write('debug', __METHOD__ . '::data: ' . $body);
     try {
       $apiResults = $this->request($this->_request);
     } catch (Exception $e) {
