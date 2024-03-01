@@ -371,6 +371,8 @@ class GrouperApiAccess
   /**
    * Returns all the groups the active user is a member of, that they are allowed to see.
    *
+   * THIS REQUEST TARGETS THE GROUPS ENDPOINT
+   *
    * Note: Params added at end make sure that the groups returned can only be viewed by the member logged into
    * Grouper Lite
    *
@@ -381,7 +383,7 @@ class GrouperApiAccess
    *
    * @throws GrouperLiteWidgetException
    */
-  public function getUserGroupMemberships(string $actorUserId, string $userId): array
+  public function getUserGroups(string $actorUserId, string $userId): array
   {
     if(empty($userId)) {
       return [];
@@ -403,6 +405,8 @@ class GrouperApiAccess
   /**
    * Returns either the groups the user is able to Opt into or can manage the memberships of.
    * Used for requests made to Membership endpoint in Grouper WS
+   *
+   * THIS REQUEST TARGETS THE MEMBERSHIP ENDPOINT
    *
    * @param   string  $userId
    * @param   string  $actAsUserId
@@ -439,7 +443,7 @@ class GrouperApiAccess
    *    }
    * }
    */
-  public function getGrouperUserMemberships(string $userId, string $actAsUserId, string $groupType): array
+  public function getUserMemberships(string $userId, string $actAsUserId, string $groupType): array
   {
     if(!in_array($groupType, [
       GrouperGroupTypeEnum::OPTINS,

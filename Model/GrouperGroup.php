@@ -79,8 +79,8 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     }
 
     try {
-      $resultsAdmin = $this->grouperAPI->getGrouperUserMemberships($userId, $userId, GrouperGroupTypeEnum::ADMIN);
-      $resultsUpdate = $this->grouperAPI->getGrouperUserMemberships($userId, $userId, GrouperGroupTypeEnum::UPDATE);
+      $resultsAdmin = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::ADMIN);
+      $resultsUpdate = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::UPDATE);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -144,7 +144,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     try {
       $memberOfGroups = $this->memberOfGroups($userId, $userId, $cfg);
       // Determine which groups can be left by user, if wanted.
-      $optOutGroups = $this->grouperAPI->getGrouperUserMemberships($userId, $userId, GrouperGroupTypeEnum::OPTOUTS);
+      $optOutGroups = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::OPTOUTS);
       $optOutGroupsNames = Hash::combine($optOutGroups, '{n}.name', '{n}.displayExtension');
 
       foreach ($memberOfGroups as &$memberOfGroup) {
@@ -282,7 +282,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     $this->initApi($cfg);
 
     try {
-      return $this->grouperAPI->getUserGroupMemberships($actorUserId, $userId);
+      return $this->grouperAPI->getUserGroups($actorUserId, $userId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -308,8 +308,8 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     $this->initApi($cfg);
 
     try {
-      $resultsAdmin = $this->grouperAPI->getGrouperUserMemberships($userId, $userId, GrouperGroupTypeEnum::ADMIN);
-      $resultsUpdate = $this->grouperAPI->getGrouperUserMemberships($userId, $userId, GrouperGroupTypeEnum::UPDATE);
+      $resultsAdmin = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::ADMIN);
+      $resultsUpdate = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::UPDATE);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -331,7 +331,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   public function getOwnedStems(string $userId): array
   {
     try {
-      return $this->grouperAPI->getGrouperUserMemberships($userId, $userId, GrouperGroupTypeEnum::ADMIN);
+      return $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::ADMIN);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -439,9 +439,9 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
 
     try {
       // Groups the user can join or leave
-      $joinOrLeave = $this->grouperAPI->getGrouperUserMemberships($userId,
-                                                                  $userId,
-                                                                  GrouperGroupTypeEnum::OPTINS);
+      $joinOrLeave = $this->grouperAPI->getUserMemberships($userId,
+                                                           $userId,
+                                                           GrouperGroupTypeEnum::OPTINS);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -449,7 +449,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
 
     try {
       // Groups the user is a member of
-      $userGroups = $this->grouperAPI->getUserGroupMemberships($userId, $userId);
+      $userGroups = $this->grouperAPI->getUserGroups($userId, $userId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
