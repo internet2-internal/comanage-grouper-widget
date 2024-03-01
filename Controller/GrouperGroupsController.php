@@ -106,18 +106,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                              HttpStatusCodesEnum::HTTP_BAD_REQUEST);
     }
 
-    $this->Security->unlockedActions = array(
-      'removeSubscriber',
-      'addSubscriber',
-      'joinGroup',
-      'leaveGroup',
-      'groupMember',
-      'groupOptin',
-      'groupOwner'
-    );
-
     if ($this->request->is('ajax')) {
-      $this->response->disableCache();
       $this->RequestHandler->addInputType('json', array('json_decode', true));
     }
 
