@@ -332,6 +332,9 @@ class GrouperApiAccess
    */
   public function getGroupInfo(string $groupName): array
   {
+    if(empty($groupName)) {
+      return [];
+    }
     $groupInfo = [];
 
     //Build request logic
@@ -362,7 +365,7 @@ class GrouperApiAccess
       $groupInfo = $results['WsGetAttributeAssignmentsResults']['wsGroups'];
     }
 
-    //Now get the Group Attributes and add them to group
+    // Now get the Group Attributes and add them to group
     $groupInfo[0]['attributes'] = $results['WsGetAttributeAssignmentsResults']['wsAttributeAssigns'] ?? [];
 
     return $groupInfo;
@@ -376,22 +379,22 @@ class GrouperApiAccess
    * Note: Params added at end make sure that the groups returned can only be viewed by the member logged into
    * Grouper Lite
    *
-   * @param   string  $actorUserId
+   * @param   string  $actAsUserId
    * @param   string  $userId
    *
    * @return array Membership records that User is a member of in Grouper
    *
    * @throws GrouperLiteWidgetException
    */
-  public function getUserGroups(string $actorUserId, string $userId): array
+  public function getUserGroups(string $actAsUserId, string $userId): array
   {
-    if(empty($userId)) {
+    if(empty($userId) || empty($actAsUserId)) {
       return [];
     }
 
     $actionEndpoint = "/subjects/{$userId}/groups?"
                      . 'wsLiteObjectType=WsRestGetGroupsLiteRequest'
-                     . "&actAsSubjectId={$actorUserId}";
+                     . "&actAsSubjectId={$actAsUserId}";
     try {
       $results = $this->http->sendRequest('GET', $actionEndpoint);
     } catch (Exception $e) {
@@ -445,6 +448,13 @@ class GrouperApiAccess
    */
   public function getUserMemberships(string $userId, string $actAsUserId, string $groupType): array
   {
+    if(empty($actAsUserId)
+      || empty($userId)
+      || empty($groupType)
+    ) {
+      return [];
+    }
+
     if(!in_array($groupType, [
       GrouperGroupTypeEnum::OPTINS,
       GrouperGroupTypeEnum::OPTOUTS,
@@ -496,11 +506,12 @@ class GrouperApiAccess
   /**
    * Get members associated to a specific Grouper Group
    *
-   * @param   string  $actorUserId
+   * @param   string  $actAsUserId
    * @param   string  $groupName
    *
    * @return array Listing of Members belonging to Grouper Group
-   * @throws GrouperLiteWidgetException|JsonException|NotFoundException
+   * @throws GrouperLiteWidgetException
+   * @throws JsonException
    * @example https://github.com/Internet2/grouper/blob/master/grouper-ws/grouper-ws/doc/samples/getGroups/WsSampleGetGroupsRest_json.txt
    *
    * $: > grouperClientAlias --debug=true --operation=getMembersWs --actAsSubjectId=john.b.doe@at.internet2.edu --subjectAttributeNames=name --groupNames=ref:incommon-collab:co:member
@@ -532,13 +543,19 @@ class GrouperApiAccess
    *    }
    * }
    */
-  public function getGroupMembers(string $actorUserId, string $groupName): array
+  public function getGroupMembers(string $actAsUserId, string $groupName): array
   {
+    if(empty($actAsUserId)
+      || empty($groupName)
+    ) {
+      return [];
+    }
+
     //Build request logic
     $usersToShow = [
       'WsRestGetMembersRequest' => [
         'actAsSubjectLookup' => [
-          'subjectId' => $actorUserId
+          'subjectId' => $actAsUserId
         ],
         'wsGroupLookups' => [
           ['groupName' => $groupName]
