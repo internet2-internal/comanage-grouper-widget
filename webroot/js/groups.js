@@ -42,7 +42,6 @@ export default {
             const resp = await fetch(`${apiPath}`, {
                 headers: {
                     "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 method: "GET"
             });

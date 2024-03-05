@@ -105,10 +105,18 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
       throw new InvalidArgumentException(_txt('er.grouperlite.glid'),
                                              HttpStatusCodesEnum::HTTP_BAD_REQUEST);
     }
+    $this->response->disableCache();
+    $this->RequestHandler->addInputType('json', array('json_decode', true));
 
-    if ($this->request->is('ajax')) {
-      $this->RequestHandler->addInputType('json', array('json_decode', true));
-    }
+    $this->Security->unlockedActions = [
+      'removeSubscriber',
+      'addSubscriber',
+      'joinGroup',
+      'leaveGroup',
+      'groupMember',
+      'groupOptin',
+      'groupOwner'
+    ];
 
     // Get the config
     $args = array();
