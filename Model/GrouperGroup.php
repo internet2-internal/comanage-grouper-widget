@@ -455,10 +455,20 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
       throw $e;
     }
 
+    // I am currently not a member to any Group. Return everything
+    if(empty($userGroups)) {
+      return $joinOrLeave;
+    }
+
     // Extract the names of the Groups the user is a member of
     $userGroupsNames = Hash::extract($userGroups, '{n}.name');
     // Return the groups the user can join and is not a member of
-    return array_filter($joinOrLeave, static fn($value) => !in_array($value['name'], $userGroupsNames));
+    return array_values( // Restart indexing from 0(zero) on the final array
+      array_filter(      // Return the groups I am currently not a member
+        $joinOrLeave,
+        static fn($value) => !in_array($value['name'], $userGroupsNames)
+      )
+    );
   }
 
   /**
