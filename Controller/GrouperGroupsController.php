@@ -174,6 +174,8 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
+   * GroupMember vue route for rendering groupmemberapi results
+   *
    * @return void
    */
   public function groupMember(): void
@@ -182,6 +184,8 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
+   * GroupOptin vue route for rendering groupoptinapi results
+   *
    * @return void
    */
   public function groupOptin(): void
@@ -190,6 +194,8 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
+   * GroupOwner vue route for rendering groupownerapi results
+   *
    * @return void
    */
   public function groupOwner(): void

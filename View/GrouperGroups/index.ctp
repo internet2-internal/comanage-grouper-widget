@@ -117,30 +117,9 @@
                 glid: <?= $vv_config['CoGrouperLiteWidget']['id'] ?>,
                 mode: "<?= PeoplePickerModeEnum::All ?>",
                 base: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups",
-                find: "<?= $this->Html->url(
-                  array(
-                    'controller' => 'grouper_groups',
-                    'action'     => 'findSubscriber',
-                    'co' => $vv_coid,
-                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
-                  )
-                ) ?>",
-                join: "<?= $this->Html->url(
-                  array(
-                    'controller' => 'grouper_groups',
-                    'action'     => 'joinGroup',
-                    'co' => $vv_coid,
-                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
-                  )
-                ) ?>",
-                leave: "<?= $this->Html->url(
-                  array(
-                    'controller' => 'grouper_groups',
-                    'action'     => 'leaveGroup',
-                    'co' => $vv_coid,
-                    'glid' => $vv_config['CoGrouperLiteWidget']['id'],
-                  )
-                ) ?>",
+                find: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/findSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+                join: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/joinGroup/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+                leave: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/leaveGroup/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
                 remove: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/removeSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
                 add: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/addSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
                 group: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupSubscribers/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
