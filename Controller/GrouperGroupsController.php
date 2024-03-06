@@ -597,6 +597,16 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
+   * UserManager vue route for rendering
+   *
+   * @return void
+   */
+  public function userManager(): void
+  {
+    $this->render('index');
+  }
+
+  /**
    * Override the default sanity check performed in AppController
    *
    * @since  COmanage Registry v4.3.0

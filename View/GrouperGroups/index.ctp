@@ -14,6 +14,7 @@
     import GroupMember from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupMember.js<?= $suffix ?>';
     import GroupOptin from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupOptin.js<?= $suffix ?>';
     import GroupOwner from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupOwner.js<?= $suffix ?>';
+    import UserManager from '<?= $this->webroot ?>grouper_lite_widget/js/page/UserManager.js<?= $suffix ?>';
 
     <?php
     $baseUrl = $vv_config['CoGrouperLiteWidget']['grouper_url'];
@@ -40,6 +41,10 @@
                 {
                     path: '/groupowner/co:co/glid:glid',
                     component: GroupOwner
+                },
+                {
+                    path: '/usermanager/co:co/glid:glid',
+                    component: UserManager
                 }
             ]
         },
@@ -102,6 +107,7 @@
                     memberships: "<?= _txt('pl.grouperlite.nav.memberships') ?>",
                     optin: "<?= _txt('pl.grouperlite.nav.groups-can-join') ?>",
                     owner: "<?= _txt('pl.grouperlite.nav.groups-presided') ?>",
+                    manager: "<?= _txt('pl.grouperlite.nav.users-presided') ?>",
                 },
                 columns: <?php print_r(json_encode(array(
                     'name' => _txt('pl.grouperlite.table.name'),
