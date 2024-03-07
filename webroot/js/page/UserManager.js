@@ -13,32 +13,31 @@ export default {
         Pagination,
         GroupsTable,
         Members,
-        Autocomplete
+        Autocomplete,
+        Loader
+    },
+    data() {
+      return {
+          loading: false,
+          result: [],
+      }
     },
     inject: ['api', 'txt'],
     methods: {
-        showSubscribers(group) {
-            this.$refs.members.show(group);
-        },
-        async findUserMemberships(user) {
+        async findManagedUsers(user) {
             const { identifier: id, label } = user;
             this.loading = true;
-            const { displayExtension, name } = this.group;
-            const formData = new FormData();
-            formData.append("userId", id);
-            formData.append("group", name);
-            const resp = await fetch(`${this.api.add}?group=${name}&userId=${id}`, {
-                method: "POST",
+            const resp = await fetch(`${this.api.managing}?memberid=${id}`, {
                 headers: {
                     "Accept": "application/json",
                 },
-                body: formData
+                method: "GET"
             });
             if (resp.ok) {
-                await this.loadGroupSubscribers(this.group);
-                generateFlash(`${label} ${this.txt.findUserMembershipsSuccess} ${(displayExtension)}`, 'success');
+                this.result = await resp.json();
+                console.log('result', this.result)
+                generateFlash(`${id} has ${this.result.length} ${this.txt.memberships}`, 'success');
             } else {
-                generateFlash(`${this.txt.findUserMembershipsError}`, 'error');
                 let errorResponse = await resp.json();
                 generateFlash(`${errorResponse.message}`, 'error');
             }
@@ -47,24 +46,11 @@ export default {
         }
     },
     template: /*html*/`
-        <autocomplete @searchUserMemberships="(item) => findUserMemberships(item)"
+        <autocomplete @findManagedUsers="(item) => findManagedUsers(item)"
                       icon="search"
-                      action="searchUserMemberships"
+                      action="findManagedUsers"
+                      :activeBtn="loading"
                       />
-<!--        <groups :api-path="api.owner">-->
-<!--            <template v-slot:searchResult="searchResult">-->
-<!--                <pagination :records="searchResult.groups">-->
-<!--                    <template v-slot:paginated="paginated">-->
-<!--                        <page-count :first="paginated.start" :last="paginated.end" :total="paginated.total"></page-count>-->
-<!--                        <groups-table-->
-<!--                            :groups="paginated.records"-->
-<!--                            :columns="['name', 'description', 'action']"-->
-<!--                            :members="true"-->
-<!--                            @show-subscribers="showSubscribers"></groups-table>-->
-<!--                    </template>-->
-<!--                </pagination>-->
-<!--            </template>         -->
-<!--        </groups>-->
-<!--        <members ref="members" :add="true" :remove="true"></members>-->
+        <loader :active="loading"></loader>
     `
 }

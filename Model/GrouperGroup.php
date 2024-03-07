@@ -319,6 +319,55 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   }
 
   /**
+   * Return all Grouper Groups that
+   *  - the User(me) has a role of owner/admin
+   *  - the User(member User) is a member
+   *
+   * @param   string  $userId
+   * @param   string  $memberId
+   * @param   array   $cfg
+   *
+   * @return array
+   * @throws GrouperLiteWidgetException
+   * @since  COmanage Registry v4.4.0
+   */
+  public function getManagedUsers(string $managerId, string $memberId, array $cfg): array {
+    if(empty($managerId) || empty($memberId)) {
+      return false;
+    }
+
+    $this->initApi($cfg);
+
+    try {
+      $resultsManagerAdmin = $this->grouperAPI->getUserMemberships($managerId, $managerId, GrouperGroupTypeEnum::ADMIN);
+      $resultsManagerUpdate = $this->grouperAPI->getUserMemberships($managerId, $managerId, GrouperGroupTypeEnum::UPDATE);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    $managerGroupSet = $this->removeDuplicates($resultsManagerAdmin, $resultsManagerUpdate);
+
+    try {
+      // Groups the user is a member of
+      $membersGroup = $this->grouperAPI->getUserGroups($memberId, $memberId);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    // Extract the names of the Groups the member-user is a member of
+    $memberGroupNames = Hash::extract($membersGroup, '{n}.name');
+    // Return the groups the user can join and is not a member of
+    return array_values( // Restart indexing from 0(zero) on the final array
+      array_filter(      // Return the groups the member-user is a member
+        $managerGroupSet,
+        static fn($value) => in_array($value['name'], $memberGroupNames)
+      )
+    );
+  }
+
+  /**
    * Potential use was for creating adhoc group by a user, not associated to WG.
    *
    * Gets all Stems/Folders where User is admin/owner

@@ -2,10 +2,6 @@
 
 export default {
     props: {
-        group: {
-            type: String,
-            default: ""
-        },
         action: {
             type: String,
             default: "addUser"
@@ -13,6 +9,10 @@ export default {
         icon: {
             type: String,
             default: 'add'
+        },
+        activeBtn: {
+            type: Boolean,
+            default: true
         }
     },
     inject: ['txt', 'api'],
@@ -86,7 +86,7 @@ export default {
                         class=" btn btn-grouper btn-primary px-4 border-0"
                         type="button"
                         @click="performAction()"
-                        :disabled="true">
+                        :disabled="activeBtn">
                     <em class="material-icons lg" aria-hidden="true">{{ this.icon }}</em>
                     <span class="ml-2">{{ btnTxt }}</span>
                 </button>
