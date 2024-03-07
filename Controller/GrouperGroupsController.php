@@ -439,6 +439,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $p['groupSubscribers'] = true;
     $p['addSubscriber'] = true;
     $p['findSubscriber'] = true;
+    $p['usermanager'] = true;
     $p['removeSubscriber'] = true;
 
     $p['groupCreate'] = true;

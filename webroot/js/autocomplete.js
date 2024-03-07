@@ -28,18 +28,16 @@ export default {
             this.$emit(this.action, this.item);
         },
         toKebabCase(str) {
-            console.log('to kebab')
-            console.log('str', str)
             return str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
         }
     },
     computed: {
         btnTxt() {
-            return eval(`this.txt.${this.action}`)
+            return eval(`this.txt.${this.action}`) ?? eval(`this.txt.${this.icon}`)
         }
     },
     mounted(el) {
-        const input = $(this.$el).find('#add-user-input');
+        const input = $(this.$el).find(`#${this.toKebabCase(this.action)}-input`);
         input.autocomplete({
             source: `${this.api.find}?co=${this.api.co}&mode=${this.api.mode}`,
             minLength: 3,

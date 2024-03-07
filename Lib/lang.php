@@ -163,7 +163,7 @@ $cm_grouper_lite_widget_texts['en_US'] = array(
   'pl.grouperlite.form.template.value.positive' => 'Yes',
   'pl.grouperlite.form.template.value.negative' => 'No',
 
-  'pl.grouperlite.search.tags.text' => 'Search',
+  'pl.grouperlite.title.search' => 'Search',
 
   'pl.grouperlite.pagination.counter' => 'Viewing {:start}-{:end} of {:count}',
   'pl.grouperlite.attributes.zero-state' => 'No Attributes Associated to this Group.',
