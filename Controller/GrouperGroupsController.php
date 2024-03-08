@@ -67,8 +67,8 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $this->layout     = null;
     $this->autoRender = false;
 
-    $groupName = urldecode($this->request->query['group']);
-    $addUserId = urldecode($this->request->query['userId']);
+    $groupName = $this->request->data['group'];
+    $addUserId = $this->request->data['userId'];
 
     // Need to see if coming from AdHoc or from a WG (Working Group)
     $groupNameFormatted = strpos($groupName, ':') === false ? 'ref:incommon-collab:' . $groupName . ':users'

@@ -21,6 +21,9 @@ export default {
             search: '',
             val: '',
             item: null,
+            limit: 15,
+            minLength: 3,
+            url: ''
         };
     },
     methods: {
@@ -43,26 +46,35 @@ export default {
     },
     mounted(el) {
         const input = $(this.$el).find(`#${this.toKebabCase(this.action)}-input`);
+        this.url = `${this.api.find}?co=${this.api.co}&mode=${this.api.mode}&page=${this.page}&limit=${this.limit}`
         input.autocomplete({
-            source: `${this.api.find}?co=${this.api.co}&mode=${this.api.mode}`,
-            minLength: 3,
-            maxShowItems: 15,
-            focus: ( event, ui ) => {
-                $("#grouper-search-container .co-loading-mini").hide();
-                return false;
-            },
-            open: function (event, ui) {
-                $("#grouper-search-container .co-loading-mini").hide();
-            },
-            create: (event, ui) => {
-                // debugger
-                $(`#${this.toKebabCase(this.action)}-input`).focus();
-            },
-            close: function (event, ui) {
-                $("#grouper-search-container .co-loading-mini").hide();
-            },
-            search: function (event, ui) {
+            source: ( request, response ) => {
                 $("#grouper-search-container .co-loading-mini").show();
+                $.ajax({
+                    url: this.url,
+                    type: 'GET',
+                    dataType: "json",
+                    data: {
+                        // XXX Change the term key to any other query key that fits your needs.
+                        term: request.term
+                    },
+                    success: function (data) {
+                        $("#grouper-search-container .co-loading-mini").hide();
+                        // If i have more data from before append at the end
+                        response( data );
+                    },
+                    error: function(data) {
+                        $("#grouper-search-container .co-loading-mini").hide();
+                        console.log('Autocomplete ajax error:', data)
+                        generateFlash('Find action failed', 'error');
+                    }
+                });
+            },
+            delay: 1000,
+            minLength: this.minLength,
+            maxShowItems: this.limit,
+            create: (event, ui) => {
+                $(`#${this.toKebabCase(this.action)}-input`).focus();
             },
             // XXX We need access to the parent data object.
             //     As a result we have to use arrow function syntax (ES6)
@@ -73,7 +85,7 @@ export default {
                 $(`#${this.toKebabCase(this.action)}-btn`).prop('disabled', false).focus();
                 return false;
             },
-        }).autocomplete( "instance" )._renderItem = formatCoPersonAutoselectItem;
+        })
     },
     template: /*html*/`
         <div id="grouper-search-container" class="input-group">

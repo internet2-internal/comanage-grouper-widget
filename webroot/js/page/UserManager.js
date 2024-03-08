@@ -1,4 +1,3 @@
-import Groups from '../groups.js';
 import PageCount from '../pagecount.js';
 import Pagination from '../pagination.js';
 import GroupsTable from '../groups-table.js';
@@ -8,7 +7,6 @@ import Loader from '../loader.js';
 
 export default {
     components: {
-        Groups,
         PageCount,
         Pagination,
         GroupsTable,
@@ -24,6 +22,9 @@ export default {
     },
     inject: ['api', 'txt'],
     methods: {
+        dummy() {
+          console.log('hi from dummy')
+        },
         async findManagedUsers(user) {
             const { identifier: id, label } = user;
             this.loading = true;
@@ -52,5 +53,14 @@ export default {
                       :activeBtn="loading"
                       />
         <loader :active="loading"></loader>
+        <pagination :records="results">
+            <template v-slot:paginated="paginated">
+                <page-count :first="paginated.start" :last="paginated.end" :total="paginated.total"></page-count>
+                <groups-table
+                    :groups="paginated.records"
+                    :columns="['name', 'description', 'action']"
+                    @remove-group="dummy()"></groups-table>
+            </template>
+        </pagination>
     `
 }

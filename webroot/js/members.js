@@ -116,7 +116,7 @@ export default {
             const formData = new FormData();
             formData.append("userId", id);
             formData.append("group", name);
-            const resp = await fetch(`${this.api.add}?group=${name}&userId=${id}`, {
+            const resp = await fetch(`${this.api.add}`, {
                 method: "POST",
                 headers: {
                     "Accept": "application/json",
