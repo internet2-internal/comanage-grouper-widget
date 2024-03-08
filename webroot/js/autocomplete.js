@@ -25,7 +25,7 @@ export default {
     },
     methods: {
         performAction() {
-            this.$emit(this.action, this.item);
+            this.$emit('callback', this.item);
         },
         toKebabCase(str) {
             return str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
@@ -34,6 +34,11 @@ export default {
     computed: {
         btnTxt() {
             return eval(`this.txt.${this.action}`) ?? eval(`this.txt.${this.icon}`)
+        },
+        isBtnDisabled() {
+            // The minimum length that i start search is 3. So we only enable the button when
+            // the input text value has at least three characters
+            return this.activeBtn || (this.search.length < 3)
         }
     },
     mounted(el) {
@@ -86,7 +91,7 @@ export default {
                         class=" btn btn-grouper btn-primary px-4 border-0"
                         type="button"
                         @click="performAction()"
-                        :disabled="activeBtn">
+                        :disabled="isBtnDisabled">
                     <em class="material-icons lg" aria-hidden="true">{{ this.icon }}</em>
                     <span class="ml-2">{{ btnTxt }}</span>
                 </button>

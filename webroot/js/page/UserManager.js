@@ -46,7 +46,7 @@ export default {
         }
     },
     template: /*html*/`
-        <autocomplete @findManagedUsers="(item) => findManagedUsers(item)"
+        <autocomplete @callback="(item) => findManagedUsers(item)"
                       icon="search"
                       action="findManagedUsers"
                       :activeBtn="loading"

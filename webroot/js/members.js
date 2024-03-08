@@ -163,7 +163,7 @@ export default {
                         <div class="d-flex mb-4">
                             <form id="add-user-form" class="add-user-form w-100">
                                 <label class="sr-only" for="addUser">{{ txt.search }}</label>
-                                <autocomplete @addUser="(item) => addSubscriber(item)" :activeBtn="loading"/>
+                                <autocomplete @callback="(item) => addSubscriber(item)" :activeBtn="loading"/>
                             </form>
                         </div>
                     </div>
