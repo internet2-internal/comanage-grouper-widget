@@ -331,7 +331,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *  - the User(me) has a role of owner/admin
    *  - the User(member User) is a member
    *
-   * @param   string  $userId
+   * @param   string  $managerId
    * @param   string  $memberId
    * @param   array   $cfg
    *
@@ -358,7 +358,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
 
     try {
       // Groups the user is a member of
-      $membersGroup = $this->grouperAPI->getUserGroups($memberId, $memberId);
+      $membersGroup = $this->grouperAPI->getUserGroups($managerId, $memberId);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
