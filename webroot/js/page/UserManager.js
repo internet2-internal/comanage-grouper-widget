@@ -24,6 +24,11 @@ export default {
       }
     },
     inject: ['api', 'txt'],
+    computed: {
+      preInfoTxt() {
+          return '<em class="material-icons lg" aria-hidden="true">search</em><span class="ml-1">' + this.txt.search + ':</span>'
+      }
+    },
     methods: {
         reset() {
             this.searched = false
@@ -55,6 +60,7 @@ export default {
                 let errorResponse = await resp.json();
                 generateFlash(`${errorResponse.message}`, 'error');
             }
+            this.rowLoading = false;
         },
         async findGroupsForManagedUser(user) {
             this.user = user
@@ -84,7 +90,8 @@ export default {
         <autocomplete @callback="(item) => findGroupsForManagedUser(item)"
                       icon="search"
                       action="findGroupsForManagedUser"
-                      :activeBtn="loading"
+                      :renderBtn="false"
+                      :preInfo="this.preInfoTxt"
                       />
         <loader :active="loading"></loader>
         <pagination :records="results">

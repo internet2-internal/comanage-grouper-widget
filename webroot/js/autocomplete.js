@@ -13,6 +13,14 @@ export default {
         activeBtn: {
             type: Boolean,
             default: true
+        },
+        renderBtn: {
+            type: Boolean,
+            default: true
+        },
+        preInfo: {
+            type: String,
+            default: ''
         }
     },
     inject: ['txt', 'api'],
@@ -82,13 +90,22 @@ export default {
                 this.val = ui.item.identifier;
                 this.item = ui.item;
                 this.search = `${ui.item.label} (${ui.item.value})`;
-                $(`#${this.toKebabCase(this.action)}-btn`).prop('disabled', false).focus();
-                return false;
+                if(this.renderBtn) {
+                    $(`#${this.toKebabCase(this.action)}-btn`).prop('disabled', false).focus();
+                } else {
+                    // Since we are not rendering any button we will trigger the search
+                    this.performAction()
+                }
             },
         })
     },
     template: /*html*/`
         <div id="grouper-search-container" class="input-group">
+            <div v-if="preInfo != ''" class="input-group-prepend">
+              <span class="input-group-text" id="basic-addon1">
+                <span v-html="preInfo"></span>
+              </span>
+            </div>
             <span class="co-loading-mini-input-container">
                 <input :id="toKebabCase(action) + '-input'"
                        type="text"
@@ -98,7 +115,7 @@ export default {
                        :placeholder="txt.peoplePickerPlaceHolder"/>
                 <span class="co-loading-mini"><span></span><span></span><span></span></span>
             </span>
-            <div class="input-group-append">
+            <div v-if="renderBtn" class="input-group-append">
                 <button :id="toKebabCase(action) + '-btn'"
                         class=" btn btn-grouper btn-primary px-4 border-0"
                         type="button"
