@@ -23,17 +23,13 @@ export default {
     },
     methods: {
         showSubscribers(group) {
+            // Create and show the modal
             this.$refs.members.show(group);
         },
     },
     watch: {
         view(newValue) {
             setQueryParam('view', newValue);
-        }
-    },
-    computed: {
-        routePath() {
-            return `/groupmember/co:${this.api.co}/glid:${this.api.glid}`;
         }
     },
     mounted() {

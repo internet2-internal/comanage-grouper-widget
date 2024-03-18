@@ -121,6 +121,7 @@ $cm_grouper_lite_widget_texts['en_US'] = array(
   'pl.grouperlite.action.view-members' => 'View members',
   'pl.grouperlite.action.grouper' => 'Grouper',
   'pl.grouperlite.action.members' => 'Members',
+  'pl.grouperlite.action.memberships' => 'Memberships',
   'pl.grouperlite.action.close' => 'Close',
   'pl.grouperlite.action.clear' => 'Clear',
   'pl.grouperlite.action.add-user' => 'Add',
@@ -163,7 +164,7 @@ $cm_grouper_lite_widget_texts['en_US'] = array(
   'pl.grouperlite.form.template.value.positive' => 'Yes',
   'pl.grouperlite.form.template.value.negative' => 'No',
 
-  'pl.grouperlite.search.tags.text' => 'Search',
+  'pl.grouperlite.title.search' => 'Search',
 
   'pl.grouperlite.pagination.counter' => 'Viewing {:start}-{:end} of {:count}',
   'pl.grouperlite.attributes.zero-state' => 'No Attributes Associated to this Group.',

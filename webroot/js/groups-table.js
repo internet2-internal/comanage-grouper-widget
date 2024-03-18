@@ -6,7 +6,10 @@ export default {
         Table
     ],
     data() {},
-    computed: {
+    methods: {
+        groupStatus(status) {
+            return status === 'T' ? 'Enabled' : 'Disabled'
+        }
     },
     created() {},
     template: /*html*/`
@@ -25,9 +28,10 @@ export default {
                     </td>
                     <td v-if="columns.indexOf('role') > -1">&mdash;</td>
                     <td v-if="columns.indexOf('description') > -1">{{ group.description || txt.descrZeroState }}</td>
-                    <td v-if="columns.indexOf('status') > -1">{{ group.enabled && group.enabled === 'T' ? 'Enabled' : 'Disabled' }}</td>
+                    <td v-if="columns.indexOf('status') > -1">{{ groupStatus(group?.enabled) }}</td>
                     <td>
                         <span class="d-flex flex-row justify-content-center align-items-center" v-if="!group.loading">
+                            <!-- My memberships view(Join or leave Group) -->
                             <template v-if="showOptAction(group)">
                                 <button
                                     v-if="$attrs.onJoinGroup"
@@ -43,11 +47,10 @@ export default {
                                     @click="$emit('leaveGroup', group)"
                                     class="btn btn-sm btn-block text-nowrap m-1 btn-danger" type="button"
                                     :disabled="group.loading">
-                                    {{ txt.leave }}
-                                    &nbsp;
-                                    <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person_off }}</em>
+                                    {{ txt.leave }}<em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person_off }}</em>
                                 </button>
                             </template>
+                            <!-- Show group members -->
                             <button 
                                 v-if="$attrs.onShowSubscribers"
                                 class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
@@ -55,7 +58,21 @@ export default {
                                 :data-id="encodeURIComponent(group.name)"
                                 :data-name="group.displayExtension">{{ txt.members }}<em class="material-icons mt-0 ml-1" aria-hidden="true">group</em>
                             </button>
-                            <a v-if="grouper && owner" :href="grouperUrl + group.uuid" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
+                            <!-- Remove from Group i manage -->
+                            <button 
+                                v-if="$attrs.onRemoveUser"
+                                class="btn btn-sm btn-block text-nowrap m-1 btn-danger" type="button"
+                                @click="$emit('removeUser', group)"
+                                :disabled="group.loading"
+                                :data-id="encodeURIComponent(group.name)"
+                                :data-name="group.displayExtension">
+                                    {{ txt.remove }}<em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person_off }}</em>
+                            </button>
+                            <!-- -->
+                            <a v-if="grouper && owner" :href="grouperUrl + group.uuid"
+                                                       target="_blank"
+                                                       class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap"
+                                                       role="button">
                                 {{ txt.grouper }} &nbsp;
                                 <em class="material-icons mt-0 ml-1" aria-hidden="true">link</em>
                             </a>

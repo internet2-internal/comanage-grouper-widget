@@ -11,12 +11,16 @@ export default {
         total: {
             type: Number,
             default: 100
+        },
+        searched: {
+            type: Boolean,
+            default: true
         }
     },
     inject: ['txt'],
     template: /*html*/`
         <div class="counter d-flex justify-content-start align-items-center rounded-0">
-            <div class="pagination-element pagination-counter muted">
+            <div v-if="searched" class="pagination-element pagination-counter muted">
                 <template  v-if="total > 0">
                 Viewing {{first}}-{{last}} of {{total}}
                 </template>

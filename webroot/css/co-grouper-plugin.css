@@ -328,3 +328,11 @@ a.list-group-item-action:hover .fa {
     bottom: 10px;
     margin-right: -26px;
 }
+
+.grouper_groups #co-loading span,
+.grouper_groups #co-loading-redirect span,
+.grouper_groups .co-loading-mini span {
+    animation: 1.2s linear infinite both loading;
+    background-color: var(--teal);
+    display: inline-block;
+}

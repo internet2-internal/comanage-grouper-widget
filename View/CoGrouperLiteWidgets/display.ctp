@@ -91,6 +91,18 @@ $idsuffix = rand();
                                 'glid' => $glid
                             )
                         ); ?>"
+                    },
+                    {
+                        label: "<?php echo _txt('pl.grouperlite.nav.users-presided'); ?>",
+                        url: "<?php print $this->Html->url(
+                            array(
+                                'plugin' => $pl,
+                                'controller' => 'grouper_groups',
+                                'action' => 'usermanager',
+                                'co' => $coid,
+                                'glid' => $glid
+                            )
+                        ); ?>"
                     }
                 ]
             }

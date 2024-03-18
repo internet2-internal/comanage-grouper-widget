@@ -116,7 +116,7 @@ export default {
             const formData = new FormData();
             formData.append("userId", id);
             formData.append("group", name);
-            const resp = await fetch(`${this.api.add}?group=${name}&userId=${id}`, {
+            const resp = await fetch(`${this.api.add}`, {
                 method: "POST",
                 headers: {
                     "Accept": "application/json",
@@ -163,7 +163,7 @@ export default {
                         <div class="d-flex mb-4">
                             <form id="add-user-form" class="add-user-form w-100">
                                 <label class="sr-only" for="addUser">{{ txt.search }}</label>
-                                <autocomplete @add="(item) => addSubscriber(item)" />
+                                <autocomplete @callback="(item) => addSubscriber(item)" :activeBtn="loading"/>
                             </form>
                         </div>
                     </div>

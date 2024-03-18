@@ -2,9 +2,17 @@
 
 export default {
     props: {
-        group: {
+        action: {
             type: String,
-            default: ""
+            default: "addUser"
+        },
+        icon: {
+            type: String,
+            default: 'add'
+        },
+        activeBtn: {
+            type: Boolean,
+            default: true
         }
     },
     inject: ['txt', 'api'],
@@ -13,34 +21,60 @@ export default {
             search: '',
             val: '',
             item: null,
+            limit: 15,
+            minLength: 3,
+            url: ''
         };
     },
     methods: {
-        addUser() {
-            this.$emit('add', this.item);
+        performAction() {
+            this.$emit('callback', this.item);
+        },
+        toKebabCase(str) {
+            return str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+        }
+    },
+    computed: {
+        btnTxt() {
+            return eval(`this.txt.${this.action}`) ?? eval(`this.txt.${this.icon}`)
+        },
+        isBtnDisabled() {
+            // The minimum length that i start search is 3. So we only enable the button when
+            // the input text value has at least three characters
+            return this.activeBtn || (this.search.length < 3)
         }
     },
     mounted(el) {
-        const input = $(this.$el).find('#add-user-input');
+        const input = $(this.$el).find(`#${this.toKebabCase(this.action)}-input`);
+        this.url = `${this.api.find}?co=${this.api.co}&mode=${this.api.mode}&page=${this.page}&limit=${this.limit}`
         input.autocomplete({
-            source: `${this.api.find}?co=${this.api.co}&mode=${this.api.mode}`,
-            minLength: 3,
-            maxShowItems: 15,
-            focus: ( event, ui ) => {
-                $("#grouper-add-member-search-container .co-loading-mini").hide();
-                return false;
+            source: ( request, response ) => {
+                $("#grouper-search-container .co-loading-mini").show();
+                $.ajax({
+                    url: this.url,
+                    type: 'GET',
+                    dataType: "json",
+                    data: {
+                        // XXX Change the term key to any other query key that fits your needs.
+                        term: request.term
+                    },
+                    success: function (data) {
+                        $("#grouper-search-container .co-loading-mini").hide();
+                        // If i have more data from before append at the end
+                        response( data );
+                    },
+                    error: function(data) {
+                        $("#grouper-search-container .co-loading-mini").hide();
+                        console.log('Autocomplete ajax error:', data)
+                        generateFlash('Find action failed', 'error');
+                    }
+                });
             },
-            open: function (event, ui) {
-                $("#grouper-add-member-search-container .co-loading-mini").hide();
-            },
-            create: function (event, ui) {
-                $("#add-user-input").focus();
-            },
-            close: function (event, ui) {
-                $("#grouper-add-member-search-container .co-loading-mini").hide();
-            },
-            search: function (event, ui) {
-                $("#grouper-add-member-search-container .co-loading-mini").show();
+            delay: 1000,
+            minLength: this.minLength,
+            maxShowItems: this.limit,
+            create: (event, ui) => {
+                $(`#${this.toKebabCase(this.action)}-input`).focus();
             },
             // XXX We need access to the parent data object.
             //     As a result we have to use arrow function syntax (ES6)
@@ -48,15 +82,15 @@ export default {
                 this.val = ui.item.identifier;
                 this.item = ui.item;
                 this.search = `${ui.item.label} (${ui.item.value})`;
-                $("#addUserbutton").prop('disabled', false).focus();
+                $(`#${this.toKebabCase(this.action)}-btn`).prop('disabled', false).focus();
                 return false;
             },
-        }).autocomplete( "instance" )._renderItem = formatCoPersonAutoselectItem;
+        })
     },
     template: /*html*/`
-        <div id="grouper-add-member-search-container" class="input-group">
+        <div id="grouper-search-container" class="input-group">
             <span class="co-loading-mini-input-container">
-                <input id="add-user-input"
+                <input :id="toKebabCase(action) + '-input'"
                        type="text"
                        name="display"
                        class="form-control"
@@ -65,13 +99,13 @@ export default {
                 <span class="co-loading-mini"><span></span><span></span><span></span></span>
             </span>
             <div class="input-group-append">
-                <button id="addUserbutton"
+                <button :id="toKebabCase(action) + '-btn'"
                         class=" btn btn-grouper btn-primary px-4 border-0"
                         type="button"
-                        @click="addUser()"
-                        :disabled="true">
-                    <em class="material-icons lg" aria-hidden="true">add</em>
-                    <span class="ml-2">{{ txt.addUser }}</span>
+                        @click="performAction()"
+                        :disabled="isBtnDisabled">
+                    <em class="material-icons lg" aria-hidden="true">{{ this.icon }}</em>
+                    <span class="ml-2">{{ btnTxt }}</span>
                 </button>
             </div>
         </div>
