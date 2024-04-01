@@ -33,17 +33,15 @@ $this->extend('/GrouperGroups/base');
 
 // Figure out the widget ID so we can overwrite the dashboard's widget div
 $divid = $vv_config['CoGrouperLiteWidget']['co_dashboard_widget_id'];
-$plugin = filter_var($vv_codw['CoDashboardWidget']['plugin'], FILTER_SANITIZE_SPECIAL_CHARS);
-$pl = Inflector::underscore($plugin);
-$plcmodel = Inflector::pluralize($pl);
+$pl = Inflector::underscore(filter_var($vv_codw['CoDashboardWidget']['plugin'], FILTER_SANITIZE_SPECIAL_CHARS));
 $idsuffix = rand();
 
 ?>
 <script type="module">
     <?php if(Configure::read('debug') > 0): ?>
-    import Dashboard from '<?php print $this->webroot ?>grouper_lite_widget/js/dashboard.js?time=<?php print time()?>';
+    import Dashboard from '<?= $this->webroot ?>grouper_lite_widget/js/dashboard.js?time=<?php print time()?>';
     <?php else: ?>
-    import Dashboard from '<?php print $this->webroot ?>grouper_lite_widget/js/dashboard.js';
+    import Dashboard from '<?= $this->webroot ?>grouper_lite_widget/js/dashboard.js';
     <?php endif; ?>
     
     const app = Vue.createApp({
@@ -53,52 +51,52 @@ $idsuffix = rand();
                 glid: "<?= $glid ?>",
                 pages: [
                     {
-                        label: "<?php echo _txt('pl.grouperlite.nav.memberships'); ?>",
-                        url: "<?php print $this->Html->url(
-                            array(
-                                'plugin' => $pl,
-                                'controller' => 'grouper_groups',
-                                'action' => 'groupmember',
-                                'co' => $coid,
-                                'glid' => $glid
-                            )
-                        ); ?>"
+                        label: "<?= _txt('pl.grouperlite.nav.memberships') ?>",
+                        url: "<?= $this->Html->url(
+                          [
+                            'plugin'     => $pl,
+                            'controller' => 'grouper_groups',
+                            'action'     => 'groupmember',
+                            'co'         => $coid,
+                            'glid'       => $glid
+                          ]
+                        ) ?>"
                     },
                     {
-                        label: "<?php echo _txt('pl.grouperlite.nav.groups-can-join'); ?>",
-                        url: "<?php print $this->Html->url(
-                            array(
-                                'plugin' => $pl,
-                                'controller' => 'grouper_groups',
-                                'action' => 'groupoptin',
-                                'co' => $coid,
-                                'glid' => $glid
-                            )
-                        ); ?>"
+                        label: "<?= _txt('pl.grouperlite.nav.groups-can-join') ?>",
+                        url: "<?= $this->Html->url(
+                          [
+                            'plugin'     => $pl,
+                            'controller' => 'grouper_groups',
+                            'action'     => 'groupoptin',
+                            'co'         => $coid,
+                            'glid'       => $glid
+                          ]
+                        ) ?>"
                     },
                     {
-                        label: "<?php echo _txt('pl.grouperlite.nav.groups-presided'); ?>",
-                        url: "<?php print $this->Html->url(
-                            array(
-                                'plugin' => $pl,
-                                'controller' => 'grouper_groups',
-                                'action' => 'groupowner',
-                                'co' => $coid,
-                                'glid' => $glid
-                            )
-                        ); ?>"
+                        label: "<?= _txt('pl.grouperlite.nav.groups-presided') ?>",
+                        url: "<?= $this->Html->url(
+                          [
+                            'plugin'     => $pl,
+                            'controller' => 'grouper_groups',
+                            'action'     => 'groupowner',
+                            'co'         => $coid,
+                            'glid'       => $glid
+                          ]
+                        ) ?>"
                     },
                     {
-                        label: "<?php echo _txt('pl.grouperlite.nav.users-presided'); ?>",
-                        url: "<?php print $this->Html->url(
-                            array(
-                                'plugin' => $pl,
-                                'controller' => 'grouper_groups',
-                                'action' => 'usermanager',
-                                'co' => $coid,
-                                'glid' => $glid
-                            )
-                        ); ?>"
+                        label: "<?= _txt('pl.grouperlite.nav.users-presided') ?>",
+                        url: "<?= $this->Html->url(
+                          [
+                            'plugin'     => $pl,
+                            'controller' => 'grouper_groups',
+                            'action'     => 'usermanager',
+                            'co'         => $coid,
+                            'glid'       => $glid
+                          ]
+                        ) ?>"
                     }
                 ]
             }
@@ -109,11 +107,11 @@ $idsuffix = rand();
     });
 
     $(document).ready(function () {
-        app.mount('#grouper-lite-widget-<?php echo $idsuffix; ?>');
+        app.mount('#grouper-lite-widget-<?= $idsuffix ?>');
     });
 </script>
 
-<div class="container-fluid p-0 grouper"  id="grouper-lite-widget-<?php echo $idsuffix; ?>">
+<div class="container-fluid p-0 grouper"  id="grouper-lite-widget-<?= $idsuffix ?>">
     <div class="row no-gutters">
         <div class="col-xl-6 col-lg-8 col-xs-12">
             <div class="border rounded container ml-0 mr-auto">
@@ -124,7 +122,9 @@ $idsuffix = rand();
                         </div>
                     </div>
                     <div class="col-xs-12 col-md-6">
-                        <h3 class="text-center mb-2 mt-2 h6"><em class="material-icons text-grouper" aria-hidden="true">group</em>&nbsp; <?php echo _txt('pl.grouperlite.dashboard.heading.groups'); ?></h3>
+                        <h3 class="text-center mb-2 mt-2 h6"><em class="material-icons text-grouper" aria-hidden="true">group</em>&nbsp; <?= _txt(
+                            'pl.grouperlite.dashboard.heading.groups'
+                          ) ?></h3>
                         <div>
                             <dashboard :pages="pages"></dashboard>
                         </div>

@@ -45,7 +45,7 @@ class CoGrouperLiteWidgetsController extends SDWController {
     $cfg = $this->CoGrouperLiteWidget->getConfig();
 
     $this->set('pl_grouperlite_index_url', Router::url([
-      'plugin' => "grouper_lite",
+      'plugin' => 'grouper_lite',
       'controller' => 'grouper_groups',
       'action' => 'index',
       'co' => $this->cur_co['Co']['id'],

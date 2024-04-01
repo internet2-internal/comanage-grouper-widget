@@ -20,13 +20,18 @@ print $this->Html->script('GrouperLiteWidget.autocomplete.grouperplugin') . PHP_
 print $this->Html->css('GrouperLiteWidget.co-grouper-base') . PHP_EOL;
 print $this->Html->css('GrouperLiteWidget.co-grouper-plugin') . PHP_EOL;
 
-$this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'),
-                      [
-                        'controller' => 'grouper_groups',
-                        'action' => 'groupmember'
-                      ],
-                      ['prepend' => true]
-);
+if(isset($this->viewVars['vv_coid'])) {
+  $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'),
+                        [
+                          'plugin'     => Inflector::underscore(filter_var($this->plugin, FILTER_SANITIZE_SPECIAL_CHARS)),
+                          'controller' => 'grouper_groups',
+                          'action' => 'groupmember',
+                          'co'         => $this->viewVars['vv_coid'],
+                          'glid'       => $this->viewVars['vv_config']['CoGrouperLiteWidget']['id']
+                        ],
+                        ['prepend' => true]
+  );
+}
 ?>
 
 <!-- Load JavaScript -->

@@ -1,10 +1,17 @@
 <!--nocache-->
-<?php $this->extend('/GrouperGroups/base'); ?>
-<?= $this->Html->script('GrouperLiteWidget.vue-router.js') ?>
-<?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
+<?php
+$this->extend('/GrouperGroups/base');
+
+// Add javascript
+print $this->Html->script('GrouperLiteWidget.vue-router.js');
+
+// Add Breadcrumb
+$this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships'));
+
+?>
 <!--/nocache-->
 <div class="d-flex align-items-center mb-4">
-    <?php print $this->Html->image('GrouperLiteWidget.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
+    <?= $this->Html->image('GrouperLiteWidget.Grouper.jpg', ['class' => 'img-fluid mr-2', 'style' => 'height: 50px']) ?>
     <h1 class="h2"><?= $title; ?></h1>
 </div>
 
@@ -109,13 +116,12 @@
                     owner: "<?= _txt('pl.grouperlite.nav.groups-presided') ?>",
                     manager: "<?= _txt('pl.grouperlite.nav.users-presided') ?>",
                 },
-                columns: <?php print_r(json_encode(array(
-                    'name' => _txt('pl.grouperlite.table.name'),
-                    'role' => _txt('pl.grouperlite.table.role'),
-                    'description' => _txt('pl.grouperlite.table.description'),
-                    'status' => _txt('pl.grouperlite.table.status'),
-                    'action' => _txt('pl.grouperlite.table.action'),
-                ))) ?>,
+                columns: <?= json_encode(['name'        => _txt('pl.grouperlite.table.name'),
+                                          'role'        => _txt('pl.grouperlite.table.role'),
+                                          'description' => _txt('pl.grouperlite.table.description'),
+                                          'status'      => _txt('pl.grouperlite.table.status'),
+                                          'action'      => _txt('pl.grouperlite.table.action')],
+                                         JSON_THROW_ON_ERROR) ?>,
             },
             
             api: {
@@ -145,15 +151,6 @@
 
     app.mount('#grouper-lite-widget');
 </script>
-
-<style>
-.ui-autocomplete {
-    max-height: 240px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 20px;
-}
-</style>
 
 <div class="grouper-table">
     <div id="grouper-lite-widget">
