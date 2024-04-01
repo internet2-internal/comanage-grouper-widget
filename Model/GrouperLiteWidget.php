@@ -27,25 +27,25 @@
 
 class GrouperLiteWidget extends AppModel {
   // Define class name for cake
-  public $name = "GrouperLiteWidget";
+  public $name = 'GrouperLiteWidget';
 
   // Required by COmanage Plugins
-  public $cmPluginType = "dashboardwidget";
+  public $cmPluginType = 'dashboardwidget';
 
   // Document foreign keys
-  public $cmPluginHasMany = array();
+  public $cmPluginHasMany = [];
 
   // Association rules from this model to other models
-  public $belongsTo = array();
+  public $belongsTo = [];
 
-  public $hasMany = array();
+  public $hasMany = [
+    'GrouperLiteActAsPerson' => ['dependent' => true]
+  ];
 
   // Validation rules for table elements
-  public $validate = array();
+  public $validate = [];
 
   public function cmPluginMenus() {
-    return array();
+    return [];
   }
-
-
 }

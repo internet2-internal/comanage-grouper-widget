@@ -63,7 +63,7 @@ export default {
                     type: 'GET',
                     dataType: "json",
                     data: {
-                        // XXX Change the term key to any other query key that fits your needs.
+                        // XXX Change the term key to any other query key that fit your needs.
                         term: request.term
                     },
                     success: function (data) {

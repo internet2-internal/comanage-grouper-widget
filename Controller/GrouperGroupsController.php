@@ -37,21 +37,27 @@ App::uses('Identifier', 'Model');
  */
 class GrouperGroupsController extends GrouperLiteWidgetAppController
 {
-  public $helpers = array('Html', 'Form', 'Flash');
+  public $helpers = ['Html', 'Form', 'Flash'];
 
   // Dynamic properties are deprecated, so we will define the property here
   private $userId = null;
 
-  public $uses = array(
+  public $uses = [
     'GrouperLiteWidget.GrouperGroup',
     'GrouperLiteWidget.CoGrouperLiteWidget',
     'Identifier',
-    'CoPerson');
+    'CoPerson'
+  ];
 
-  public $components = array('Flash', 'Paginator', 'RequestHandler', 'Security' => array(
-    'validatePost' => false,
-    'csrfUseOnce' => false
-  ));
+  public $components = [
+    'Flash',
+    'Paginator',
+    'RequestHandler',
+    'Security' => [
+      'validatePost' => false,
+      'csrfUseOnce' => false
+    ]
+  ];
 
   public $name = 'GrouperGroups';
 
@@ -94,8 +100,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   /**
    * Overrides parent beforeFilter to verify that Session contains the correct API settings.
    *
-   * @return CakeResponse|void|null
-   *
+   * @return void
    */
   public function beforeFilter()
   {
