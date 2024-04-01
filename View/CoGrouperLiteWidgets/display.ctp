@@ -30,11 +30,8 @@
  */
 
 $this->extend('/GrouperGroups/base');
-//echo $this->element('GrouperLiteWidget.base-styles');
-
 
 // Figure out the widget ID so we can overwrite the dashboard's widget div
-
 $divid = $vv_config['CoGrouperLiteWidget']['co_dashboard_widget_id'];
 $plugin = filter_var($vv_codw['CoDashboardWidget']['plugin'], FILTER_SANITIZE_SPECIAL_CHARS);
 $pl = Inflector::underscore($plugin);

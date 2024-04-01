@@ -17,7 +17,7 @@ print $this->Html->meta(
 );
 
 print $this->Html->script('GrouperLiteWidget.autocomplete.grouperplugin') . PHP_EOL;
-print $this->element('GrouperLiteWidget.base-styles');
+print $this->Html->css('GrouperLiteWidget.co-grouper-base') . PHP_EOL;
 print $this->Html->css('GrouperLiteWidget.co-grouper-plugin') . PHP_EOL;
 
 $this->Html->addCrumb(_txt('pl.grouperlite.crumb.root'),
