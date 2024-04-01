@@ -14,6 +14,12 @@
     --secondary: var(--darkteal)
 }
 
+.grouper_groups .grouper-table {
+    display: grid;
+    grid-template-columns: auto 20%;
+    grid-gap: 1em;
+}
+
 .text-grouper {
     color: var(--primary);
 }

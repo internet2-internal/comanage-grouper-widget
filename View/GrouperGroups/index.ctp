@@ -152,8 +152,25 @@ $this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
     app.mount('#grouper-lite-widget');
 </script>
 
+<!--https://materializecss.com/icons.html -->
 <div class="grouper-table">
     <div id="grouper-lite-widget">
         <router-view></router-view>
+    </div>
+    <div id="right-sidebar">
+      <div class="sidebar-content">
+        <div class="font-weight-bold d-inline-flex align-items-center w-100">
+          <em class="material-icons lg" aria-hidden="true">transfer_within_a_station</em>
+          <span class="ml-1">Act As</span>
+          <a href="/registry/history_records/index/copersonid:3054"
+             class="spin ignore-invalid ml-auto order-2">
+            <span class="ui-icon ui-icon-search"></span>Find
+          </a>
+        </div>
+        <p class="text-muted">
+          John Doe
+        </p>
+        <hr>
+      </div>
     </div>
 </div>
