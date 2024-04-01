@@ -6,13 +6,13 @@ $this->extend('/GrouperGroups/base');
 print $this->Html->script('GrouperLiteWidget.vue-router.js');
 
 // Add Breadcrumb
-$this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships'));
+$this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
 
 ?>
 <!--/nocache-->
 <div class="d-flex align-items-center mb-4">
     <?= $this->Html->image('GrouperLiteWidget.Grouper.jpg', ['class' => 'img-fluid mr-2', 'style' => 'height: 50px']) ?>
-    <h1 class="h2"><?= $title; ?></h1>
+    <h1 class="h2"><?= $vv_title ?></h1>
 </div>
 
 <script type="module">

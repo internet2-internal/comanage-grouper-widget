@@ -144,7 +144,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $cfg = $this->CoGrouperLiteWidget->getConfig();
     $this->set('vv_config', $cfg);
 
-    $this->set('title', _txt('pl.grouperlite.title.groupmember'));
+    $this->set('vv_title', _txt('pl.grouperlite.title.dashboard'));
     $this->set('vv_is_user_owner', $this->GrouperGroup->isUserGroupOwner($this->userId ?? '', $cfg) );
 //    $this->set('vv_is_template_user', $this->GrouperGroup->isTemplateUser($this->userId ?? '', $cfg) );
 //    $this->set('vv_is_grouper_visible', $this->GrouperGroup->isGrouperVisible($this->userId ?? '', $cfg));

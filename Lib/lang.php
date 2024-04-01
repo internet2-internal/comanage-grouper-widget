@@ -37,7 +37,7 @@ $cm_grouper_lite_widget_texts['en_US'] = array(
   'pl.grouperlite.dashboard.heading.groups' => 'Groups',
   'pl.grouperlite.dashboard.heading.email-lists' => 'Email lists',
 
-  'pl.grouperlite.title.root' => 'Grouper Collaborations:',
+  'pl.grouperlite.title.dashboard' => 'Grouper Lite Dashboard',
   'pl.grouperlite.title.groupinfo' => 'Group configuration and attributes',
   'pl.grouperlite.title.groupowner' => 'Groups I manage',
   'pl.grouperlite.title.groupmember' => 'My Memberships',
@@ -48,6 +48,7 @@ $cm_grouper_lite_widget_texts['en_US'] = array(
   'pl.grouperlite.title.emaillistsinfo' => 'Email list configuration and attributes',
   'pl.grouperlite.title.groupcreate' => 'Create a group',
   'pl.grouperlite.title.templatecreate' => 'Create a working group',
+  'pl.grouperlite.title.root' => 'Grouper Collaborations:',
 
   'pl.grouperlite.message.flash.join-group-success' => 'You have been added to the group:',
   'pl.grouperlite.message.flash.join-group-failed' => 'You are unable to join the group:',
