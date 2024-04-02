@@ -8,6 +8,14 @@ print $this->Html->script('GrouperLiteWidget.vue-router.js');
 // Add Breadcrumb
 $this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
 
+
+$baseUrl = $vv_config['CoGrouperLiteWidget']['grouper_url'];
+$path = '/grouper/grouperUi/app/UiV2Main.index';
+$groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
+$grouperUrlBase = $baseUrl . $path . $groupOperation;
+
+$htmlId = 'act-as-picker';
+$suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
 ?>
 <!--/nocache-->
 <div class="d-flex align-items-center mb-4">
@@ -16,19 +24,11 @@ $this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
 </div>
 
 <script type="module">
-    <?php $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '' ?>
     import GrouperGroupsView from '<?= $this->webroot ?>grouper_lite_widget/js/grouper-groups-view.js<?= $suffix ?>';
     import GroupMember from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupMember.js<?= $suffix ?>';
     import GroupOptin from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupOptin.js<?= $suffix ?>';
     import GroupOwner from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupOwner.js<?= $suffix ?>';
     import UserManager from '<?= $this->webroot ?>grouper_lite_widget/js/page/UserManager.js<?= $suffix ?>';
-
-    <?php
-    $baseUrl = $vv_config['CoGrouperLiteWidget']['grouper_url'];
-    $path = '/grouper/grouperUi/app/UiV2Main.index';
-    $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
-    $grouperUrlBase = $baseUrl . $path . $groupOperation;
-    ?>
 
     const { VueRouter } = window;
 
@@ -61,7 +61,6 @@ $this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
         history: VueRouter.createWebHistory("<?= $this->webroot ?>grouper_lite_widget/grouper_groups"),
         routes,
     })
-    
 
     const app = Vue.createApp({
         provide: {
@@ -70,7 +69,7 @@ $this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
             owner: <?= $vv_is_user_owner ? 'true' : 'false' ?>,
             url: "<?= $actionUrl ?? 'null' ?>",
             grouperUrl: "<?= $grouperUrlBase ?>",
-            view: "<?= $this->action; ?>",
+            view: "<?= $this->action ?>",
             txt: {
                 adhocHeading: "<?= $vv_config['CoGrouperLiteWidget']['adhoc_heading'] ?? 'Ad-hoc groups' ?>",
                 wgHeading: "<?= $vv_config['CoGrouperLiteWidget']['wg_heading'] ?? 'Working groups' ?>",
@@ -123,7 +122,6 @@ $this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
                                           'action'      => _txt('pl.grouperlite.table.action')],
                                          JSON_THROW_ON_ERROR) ?>,
             },
-            
             api: {
                 co: <?= $vv_coid ?>,
                 glid: <?= $vv_config['CoGrouperLiteWidget']['id'] ?>,
@@ -148,13 +146,12 @@ $this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
 
     app.config.unwrapInjectedRef = true;
     app.use(router);
-
     app.mount('#grouper-lite-widget');
 </script>
 
 <!--https://materializecss.com/icons.html -->
-<div class="grouper-table">
-    <div id="grouper-lite-widget">
+<div id="content" class="with-sidebar">
+    <div id="grouper-lite-widget" class="mb-2 mb-lg-0">
         <router-view></router-view>
     </div>
     <div id="right-sidebar">
@@ -162,14 +159,19 @@ $this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
         <div class="font-weight-bold d-inline-flex align-items-center w-100">
           <em class="material-icons lg" aria-hidden="true">transfer_within_a_station</em>
           <span class="ml-1">Act As</span>
-          <a href="/registry/history_records/index/copersonid:3054"
-             class="spin ignore-invalid ml-auto order-2">
+          <a data-toggle="collapse"
+             href="#people-picker-container"
+             role="button"
+             aria-expanded="false"
+             aria-controls="people-picker-container"
+             class="ignore-invalid ml-auto order-2">
             <span class="ui-icon ui-icon-search"></span>Find
           </a>
         </div>
-        <p class="text-muted">
-          John Doe
-        </p>
+        <div class="collapse" id="people-picker-container">
+          <div id="auto-complete-form">test</div>
+        </div>
+        <a href="<?= $this->webroot ?>co_people/canvas/3054"  class="spin ignore-invalid">John Doe</a>
         <hr>
       </div>
     </div>

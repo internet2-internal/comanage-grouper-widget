@@ -68,7 +68,6 @@ export default {
                     },
                     success: function (data) {
                         $("#grouper-search-container .co-loading-mini").hide();
-                        // If i have more data from before append at the end
                         response( data );
                     },
                     error: function(data) {
