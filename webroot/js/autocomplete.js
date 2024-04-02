@@ -120,7 +120,7 @@ export default {
                         type="button"
                         @click="performAction()"
                         :disabled="isBtnDisabled">
-                    <em class="material-icons lg" aria-hidden="true">{{ this.icon }}</em>
+                    <em v-if="icon != ''" class="material-icons lg" aria-hidden="true">{{ this.icon }}</em>
                     <span class="ml-2">{{ btnTxt }}</span>
                 </button>
             </div>

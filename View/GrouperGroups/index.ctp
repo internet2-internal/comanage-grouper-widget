@@ -62,6 +62,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
         routes,
     })
 
+    // TODO: Create the provides only once
     const app = Vue.createApp({
         provide: {
             collapsed: <?= $vv_config['CoGrouperLiteWidget']['default_collapse'] == 'collapsed' ? 'true' : 'false' ?>,
@@ -168,10 +169,44 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
             <span class="ui-icon ui-icon-search"></span>Find
           </a>
         </div>
-        <div class="collapse" id="people-picker-container">
-          <div id="auto-complete-form">test</div>
+        <div class="collapse mb-1 mt-2" id="people-picker-container">
+          <?= $this->element('actAsPeopleAutocomplete',
+                             compact('vv_config',
+                                     'vv_coid',
+                                     'vv_is_user_owner',
+                                     'htmlId')
+          )?>
+          <hr style="border-top: dotted 1px;" />
         </div>
-        <a href="<?= $this->webroot ?>co_people/canvas/3054"  class="spin ignore-invalid">John Doe</a>
+        <!--    Current choices we got from the database    -->
+        <!--   TODO: Move to element     -->
+        <div class="d-inline-flex w-100 justify-content-between align-items-center">
+          <div class="cm-ac-item-wrapper w-75">
+            <div class="cm-ac-name">
+              <a href="<?= $this->webroot ?>co_people/canvas/3054"  class="spin ignore-invalid">John Doe</a>
+            </div>
+            <div class="cm-ac-subitem cm-ac-email">
+              <span class="cm-ac-label">Email (official): </span>nmastoris@admin.grnet.gr
+            </div>
+            <div class="cm-ac-subitem cm-ac-id">
+              <span class="cm-ac-label">Identifier (I2CollabPN): </span>nickmastoris.mastoris@at.in...
+            </div>
+          </div>
+          <button class="btn
+                         btn-grouper
+                         w-25
+                         btn-fit
+                         btn-block
+                         btn-danger
+                         btn-sm
+                         m-1
+                         text-nowrap
+                         member-del-btn"
+                  data-personid="1"
+                  onclick="javascript:void"
+          >Disable</button>
+
+        </div>
         <hr>
       </div>
     </div>

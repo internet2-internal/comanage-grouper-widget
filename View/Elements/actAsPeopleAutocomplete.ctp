@@ -42,6 +42,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
       },
       members: "<?= _txt('pl.grouperlite.action.members') ?>",
       email: "<?= _txt('pl.grouperlite.value.email') ?>",
+      enableActAs: "<?= _txt('pl.grouperlite.action.enable-act-as') ?>",
       close: "<?= _txt('pl.grouperlite.action.close') ?>",
       remove: "<?= _txt('pl.grouperlite.action.remove-user') ?>",
       addUser: "<?= _txt('pl.grouperlite.action.add-user') ?>",
@@ -122,6 +123,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
 
 <div id="<?= $htmlId ?>-container" class="cm-autocomplete-container">
   <Autocomplete @callback="(item) => addUser(item)"
-                icon="add"/>
+                action="enableActAs"
+                icon=""/>
   <Loader :active="loading"/>
 </div>
