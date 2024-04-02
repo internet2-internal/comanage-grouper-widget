@@ -111,7 +111,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                              HttpStatusCodesEnum::HTTP_BAD_REQUEST);
     }
     $this->response->disableCache();
-    $this->RequestHandler->addInputType('json', array('json_decode', true));
+    $this->RequestHandler->addInputType('json', ['json_decode', true]);
 
     $this->Security->unlockedActions = [
       'removeSubscriber',
@@ -125,7 +125,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 
     // Get the config
     $args = array();
-    $args['conditions']['CoGrouperLiteWidget.id'] = $this->request->params["named"]["glid"];
+    $args['conditions']['CoGrouperLiteWidget.id'] = $this->request->params['named']['glid'];
     $args['contain'] = false;
     $cfg = $this->CoGrouperLiteWidget->find('first', $args);
     // Set the config so that everybody can access it
@@ -436,6 +436,14 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
       $this->setUserId($identifiers['Identifier']['identifier']);
     }
 
+    // Find if the user belongs to Group
+    $eligibleGroup = $cfg['CoGrouperLiteWidget']['act_as_grp_name'];
+    $isActAsEligibilityGroupmember = false;
+
+    if(!empty($eligibleGroup)) {
+      $isActAsEligibilityGroupmember = $this->GrouperGroup->isGroupMember($this->getUserId(), $eligibleGroup, $cfg);
+    }
+
     // Determine what operations this user can perform
     // Construct the permission set for this user, which will also be passed to the view.
     $p = [];
@@ -459,6 +467,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $p['joinGroup'] = ($roles['cmadmin'] || $roles['coadmin'] || $roles['comember']);
     $p['leaveGroup'] = ($roles['cmadmin'] || $roles['coadmin'] || $roles['comember']);
     $p['groupcreatetemplate'] = ($roles['cmadmin'] || $roles['coadmin'] || $roles['comember']);
+    $p['actAsAction'] = $isActAsEligibilityGroupmember;
 
     $this->set('permissions', $p);
 

@@ -29,6 +29,21 @@ class GrouperLiteActAsPerson extends AppModel
 {
   public $name = 'GrouperLiteActAsPerson';
 
+  public $cmPluginHasMany = [
+    "CoGrouperLiteWidget" => ["GrouperLiteActAsPerson"],
+    'CoPerson' => [
+      'GrouperLiteActAsPerson' => [
+        'className'  => 'GrouperLiteActAsPerson',
+        'foreignKey' => 'actor_co_person_id'
+      ]
+    ],
+    'CoPerson' => [
+      'GrouperLiteActAsPerson' => [
+        'className'  => 'GrouperLiteActAsPerson',
+        'foreignKey' => 'act_as_co_person_id'
+      ]
+    ]
+  ];
 
   // Association rules from this model to other models
   public $belongsTo = [
@@ -40,7 +55,8 @@ class GrouperLiteActAsPerson extends AppModel
     'ActorCoPerson' => [
       'className' => 'CoPerson',
       'foreignKey' => 'actor_co_person_id'
-    ]
+    ],
+    'CoGrouperLiteWidget'
   ];
 
   // Validation rules for table elements

@@ -124,6 +124,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
                                          JSON_THROW_ON_ERROR) ?>,
             },
             api: {
+                permissions: <?= json_encode($permissions, JSON_THROW_ON_ERROR) ?>,
                 co: <?= $vv_coid ?>,
                 glid: <?= $vv_config['CoGrouperLiteWidget']['id'] ?>,
                 mode: "<?= PeoplePickerModeEnum::All ?>",
@@ -151,10 +152,12 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
 </script>
 
 <!--https://materializecss.com/icons.html -->
-<div id="content" class="with-sidebar">
+<div id="content"
+     class="<?= isset($permissions['actAsAction']) && $permissions['actAsAction'] ? 'with-sidebar' : '' ?>">
     <div id="grouper-lite-widget" class="mb-2 mb-lg-0">
         <router-view></router-view>
     </div>
+    <?php if(isset($permissions['actAsAction']) && $permissions['actAsAction']): ?>
     <div id="right-sidebar">
       <div class="sidebar-content">
         <div class="font-weight-bold d-inline-flex align-items-center w-100">
@@ -210,4 +213,5 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
         <hr>
       </div>
     </div>
+    <?php endif; ?>
 </div>

@@ -529,6 +529,31 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   }
 
   /**
+   * Determine if a User can use the Grouper Template to create a Working Group.
+   *
+   * @param   string  $userId      User ID
+   * @param   string  $groupName   Group Name
+   * @param   array   $cfg
+   *
+   * @return bool T for True and F for False
+   * @throws GrouperLiteWidgetException
+   * @since  COmanage Registry v4.4.0
+   */
+  public function isGroupMember(string $userId, string $groupName, array $cfg): bool
+  {
+    $this->initApi($cfg);
+
+    try {
+      $isMember = $this->grouperAPI->isMemberOfGroup($groupName, $userId);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    return (bool)$isMember;
+  }
+
+  /**
    * Determine if User can use the Grouper Template to create a Working Group.
    *
    * @param string $userId Id of User
