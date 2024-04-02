@@ -554,9 +554,9 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   }
 
   /**
-   * Determine if User can use the Grouper Template to create a Working Group.
+   * Determine if a User can use the Grouper Template to create a Working Group.
    *
-   * @param string $userId Id of User
+   * @param string $userId User ID
    * @return string T for True and F for False
    * @throws GrouperLiteWidgetException
    *

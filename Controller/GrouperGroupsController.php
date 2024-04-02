@@ -149,6 +149,9 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 //    $this->set('vv_is_template_user', $this->GrouperGroup->isTemplateUser($this->userId ?? '', $cfg) );
 //    $this->set('vv_is_grouper_visible', $this->GrouperGroup->isGrouperVisible($this->userId ?? '', $cfg));
     $this->set('vv_coid', $this->cur_co['Co']['id']);
+
+    $roles = $this->Role->calculateCMRoles();
+    $this->set('vv_copersonid', $roles['copersonid'] ?? null);
   }
 
   /**

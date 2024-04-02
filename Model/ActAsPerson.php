@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Grouper Lite GrouperLiteActAsPerson Model
+ * COmanage Registry Grouper Lite ActAsPerson Model
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -25,21 +25,21 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-class GrouperLiteActAsPerson extends AppModel
+class ActAsPerson extends AppModel
 {
-  public $name = 'GrouperLiteActAsPerson';
+  public $name = 'ActAsPerson';
 
   public $cmPluginHasMany = [
-    "CoGrouperLiteWidget" => ["GrouperLiteActAsPerson"],
-    'CoPerson' => [
-      'GrouperLiteActAsPerson' => [
-        'className'  => 'GrouperLiteActAsPerson',
-        'foreignKey' => 'actor_co_person_id'
+    'CoGrouperLiteWidget' => ['ActAsPerson'],
+    'CoPerson'            => [
+      'ActAsPerson' => [
+        'className'  => 'ActAsPerson',
+        'foreignKey' => 'co_person_id'
       ]
     ],
-    'CoPerson' => [
-      'GrouperLiteActAsPerson' => [
-        'className'  => 'GrouperLiteActAsPerson',
+    'CoPerson'            => [
+      'ActAsPerson' => [
+        'className'  => 'ActAsPerson',
         'foreignKey' => 'act_as_co_person_id'
       ]
     ]
@@ -47,15 +47,11 @@ class GrouperLiteActAsPerson extends AppModel
 
   // Association rules from this model to other models
   public $belongsTo = [
-    'GrouperLiteWidget',
     'ActAsCoPerson' => [
       'className' => 'CoPerson',
       'foreignKey' => 'act_as_co_person_id'
     ],
-    'ActorCoPerson' => [
-      'className' => 'CoPerson',
-      'foreignKey' => 'actor_co_person_id'
-    ],
+    'CoPerson',
     'CoGrouperLiteWidget'
   ];
 
@@ -71,7 +67,7 @@ class GrouperLiteActAsPerson extends AppModel
       'required' => true,
       'allowEmpty' => false
     ],
-    'actor_co_person_id' => [
+    'co_person_id' => [
       'rule' => 'numeric',
       'required' => true,
       'allowEmpty' => false

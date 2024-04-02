@@ -52,7 +52,7 @@
     </index>
   </table>
 
-  <table name="grouper_lite_act_as_people">
+  <table name="act_as_people">
     <field name="id" type="I">
       <key />
       <autoincrement />
@@ -63,7 +63,7 @@
     <field name="act_as_co_person_id" type="I">
       <constraint>REFERENCES cm_co_people(id)</constraint>
     </field>
-    <field name="actor_co_person_id" type="I">
+    <field name="co_person_id" type="I">
       <constraint>REFERENCES cm_co_people(id)</constraint>
     </field>
     <field name="created" type="T" />

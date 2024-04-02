@@ -39,7 +39,7 @@ class GrouperLiteWidget extends AppModel {
   public $belongsTo = [];
 
   public $hasMany = [
-    'GrouperLiteActAsPerson' => ['dependent' => true]
+    'ActAsPerson' => ['dependent' => true]
   ];
 
   // Validation rules for table elements

@@ -14,7 +14,6 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
   import Autocomplete from '<?= $this->webroot ?>grouper_lite_widget/js/autocomplete.js<?= $suffix ?>';
   import Loader from '<?= $this->webroot ?>grouper_lite_widget/js/loader.js<?= $suffix ?>';
 
-  // XXX Probably move this to comanage.js
   const provided = {
     collapsed: <?= $vv_config['CoGrouperLiteWidget']['default_collapse'] == 'collapsed' ? 'true' : 'false' ?>,
     optAction: "<?= $optAction ?? 'none' ?>",
@@ -78,6 +77,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
     api: {
       co: <?= $vv_coid ?>,
       glid: <?= $vv_config['CoGrouperLiteWidget']['id'] ?>,
+      coPersonId: <?= $vv_copersonid ?>,
       mode: "<?= PeoplePickerModeEnum::All ?>",
       base: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups",
       find: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/findSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
@@ -85,6 +85,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
       leave: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/leaveGroup/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       remove: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/removeSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       add: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/addSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+      addActAs: "<?= $this->webroot ?>grouper_lite_widget/act_as_people/add/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       group: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupSubscribers/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       memberships: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupmemberapi/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       managing: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/usermanagerapi/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
@@ -94,13 +95,10 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
   }
 
   const app = Vue.createApp({
-    provide: provided,
     data() {
       return {
         loading: false,
-        search: '',
-        subscribers: [],
-        disabled: [],
+        rawData: []
         }
     },
     components: {
@@ -109,14 +107,54 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
     },
     inject: ['txt', 'api'],
     methods: {
-      addUser({ name }) {
-        console.log('test add user')
+      async addUser(user) {
+        const { identifier: ident, label, value: id } = user;
+        this.loading = true;
+
+        // Create form
+        const formData = new FormData();
+        formData.append("act_as_co_person_id", id);
+        formData.append("co_person_id", this.api.coPersonId);
+        formData.append("co_grouper_lite_widget_id", this.api.glid);
+
+        // Request URL
+        const urlString = window.location.protocol + "//" + window.location.host + this.api.addActAs;
+        const url = new URL(urlString);
+
+        // AJAX Request
+        const request = new Request(url, {
+          headers: new Headers({
+            'X-Requested-With': 'XMLHttpRequest',
+            "Accept": "application/json",
+          }),
+          method: "POST",
+          body: formData
+        });
+
+        // Fire request
+        const resp = await (fetch(request).catch(error => generateFlash('Network Error', 'error')));
+
+        if (!resp.ok) {
+          generateFlash('Enabling ActAs User failed', 'error');
+          let errorResponse = await resp.json();
+          generateFlash(`${errorResponse.message}`, 'error');
+          this.loading = false;
+          return
+        }
+        generateFlash('Act As User Enabled', 'success');
+        this.rawData = await resp.json();
+        this.loading = false;
+        // Force reload here
       },
     }
   });
 
 
   app.config.unwrapInjectedRef = true;
+  // For core configurations and texts globally
+  for (const [key, value] of Object.entries(provided)) {
+    app.provide( key, value);
+  }
   // Mount the component and provide a global reference for this app instance.
   app.mount("#<?= $htmlId ?>-container");
 </script>
