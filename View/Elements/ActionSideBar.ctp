@@ -1,3 +1,11 @@
+<script type="text/javascript">
+  $(document).ready(function() {
+    $('#people-picker-container').on('shown.bs.collapse', function () {
+      $(this).find('input').focus();
+    })
+  })
+</script>
+
 <div id="right-sidebar">
   <div class="sidebar-content">
     <div class="font-weight-bold d-inline-flex align-items-center w-100">

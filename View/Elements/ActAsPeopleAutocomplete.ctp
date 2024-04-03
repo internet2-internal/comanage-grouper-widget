@@ -44,7 +44,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
       },
       members: "<?= _txt('pl.grouperlite.action.members') ?>",
       email: "<?= _txt('pl.grouperlite.value.email') ?>",
-      enableActAs: "<?= _txt('pl.grouperlite.action.enable-act-as') ?>",
+      enableActAs: "<?= _txt('pl.grouperlite.action.enable') ?>",
       close: "<?= _txt('pl.grouperlite.action.close') ?>",
       remove: "<?= _txt('pl.grouperlite.action.remove-user') ?>",
       addUser: "<?= _txt('pl.grouperlite.action.add-user') ?>",
