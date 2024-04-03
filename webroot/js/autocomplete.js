@@ -10,9 +10,9 @@ export default {
             type: String,
             default: 'add'
         },
-        activeBtn: {
+        forceDisableBtn: {
             type: Boolean,
-            default: true
+            default: false
         },
         renderBtn: {
             type: Boolean,
@@ -27,6 +27,7 @@ export default {
     data() {
         return {
             search: '',
+            enableBtn: false,
             val: '',
             item: null,
             limit: 15,
@@ -40,18 +41,16 @@ export default {
         },
         toKebabCase(str) {
             return str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
-        }
+        },
+        enableBtnFunc() {
+            // The minimum length that i start search is 3. So we only enable the button when
+            // the input text value has at least three characters
+            return this.enableBtn && !this.forceDisableBtn
+        },
     },
     computed: {
         btnTxt() {
             return eval(`this.txt.${this.action}`) ?? eval(`this.txt.${this.icon}`)
-        },
-        isBtnDisabled() {
-            // The minimum length that i start search is 3. So we only enable the button when
-            // the input text value has at least three characters
-            // debugger
-            console.log('is disabled', (this.activeBtn && (this.search.length < 3)).toString())
-            return this.activeBtn && (this.search.length < 3)
         },
         autcompleteId() {
             return `autocomplete-search-container-${this.action}`
@@ -96,9 +95,10 @@ export default {
                 this.item = ui.item;
                 this.search = `${ui.item.label} (${ui.item.value})`;
                 if(this.renderBtn) {
-                    $(`#${this.toKebabCase(this.action)}-btn`).prop('disabled', false).focus();
+                    this.enableBtn = true;
+                    $(`#${this.toKebabCase(this.action)}-btn`).focus();
                 } else {
-                    // Since we are not rendering any button we will trigger the search
+                    // Since we are not rendering any button, we will trigger the search
                     this.performAction()
                 }
             },
@@ -125,7 +125,7 @@ export default {
                         class=" btn btn-grouper btn-primary px-4 border-0"
                         type="button"
                         @click="performAction()"
-                        :disabled="isBtnDisabled">
+                        :disabled="!enableBtnFunc()">
                     <em v-if="icon != ''" class="material-icons lg" aria-hidden="true">{{ this.icon }}</em>
                     <span class="ml-2">{{ btnTxt }}</span>
                 </button>

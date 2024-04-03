@@ -101,7 +101,8 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
     data() {
       return {
         loading: false,
-        rawData: []
+        rawData: [],
+        action: "enableActAs"
         }
     },
     components: {
@@ -112,7 +113,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
     methods: {
       async addUser(user) {
         const { identifier: ident, label, value: id } = user;
-        this.loading = true;
+        this.loading = true
 
         // Create form
         const formData = new FormData();
@@ -141,17 +142,25 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
         if (!resp.ok) {
           generateFlash('Enabling ActAs User failed', 'error');
           let errorResponse = await resp.json();
+          this.loading = false
           generateFlash(`${errorResponse.message}`, 'error');
-          this.loading = false;
           return
         }
         this.rawData = await resp.json();
-        console.log(this.rawData)
         this.loading = false
+        
         // Force reload here
         window.location.reload();
       },
-    }
+    },
+    template: `
+      <Loader :active="loading"/>
+      <Autocomplete v-if="!loading"
+                    @callback="(item) => addUser(item)"
+                    :action="action"
+                    :forceDisableBtn="loading"
+                    icon=""/>
+    `
   });
 
 
@@ -164,10 +173,5 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
   app.mount("#<?= $htmlId ?>-container");
 </script>
 
-<div id="<?= $htmlId ?>-container" class="cm-autocomplete-container">
-  <Autocomplete @callback="(item) => addUser(item)"
-                action="enableActAs"
-                :activeBtn="loading"
-                icon=""/>
-  <Loader :active="loading"/>
-</div>
+<!-- Element to host the app -->
+<div id="<?= $htmlId ?>-container" class="cm-autocomplete-container"></div>

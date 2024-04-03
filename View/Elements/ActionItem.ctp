@@ -4,7 +4,7 @@ $vv_act_as_people = $vv_act_as_people ?? [];
 ?>
 
 <script type="text/javascript">
-  function handleDisable(event) {
+  function handleActionRedirect(event) {
     event.preventDefault();
     const input = event.target
     input.setAttribute('disabled', '')
@@ -53,7 +53,7 @@ $vv_act_as_people = $vv_act_as_people ?? [];
   ]);
   $options = [
     'label' => 'Disable',
-    'onclick' => 'javascript:handleDisable(event)',
+    'onclick' => 'javascript:handleActionRedirect(event)',
     'class' => 'btn btn-grouper btn-fit btn-block btn-danger btn-sm m-1 text-nowrap member-del-btn',
   ];
   echo $this->Form->end($options);
