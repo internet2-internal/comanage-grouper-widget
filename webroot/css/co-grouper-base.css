@@ -123,6 +123,10 @@
     animation: fadeInHalf 0.9s -0.3s infinite reverse;
 }
 
+.grouper_groups .person-item {
+    overflow-wrap: anywhere;
+}
+
 .popover {
     max-width: 400px;
 }

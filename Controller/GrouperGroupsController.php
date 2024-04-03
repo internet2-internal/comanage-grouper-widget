@@ -28,6 +28,7 @@
 App::uses('Validator', 'Vendor/cakephp/Validation');
 App::uses('CoGrouperLite', 'GrouperLiteWidget.Model/');
 App::uses('GrouperGroup', 'GrouperLiteWidget.Model/');
+App::uses('ActAsPerson', 'GrouperLiteWidget.Model/');
 App::uses('Identifier', 'Model');
 
 /**
@@ -45,6 +46,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   public $uses = [
     'GrouperLiteWidget.GrouperGroup',
     'GrouperLiteWidget.CoGrouperLiteWidget',
+    'GrouperLiteWidget.ActAsPerson',
     'Identifier',
     'CoPerson'
   ];
@@ -152,6 +154,22 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 
     $roles = $this->Role->calculateCMRoles();
     $this->set('vv_copersonid', $roles['copersonid'] ?? null);
+    $this->set('vv_picker_mode', PeoplePickerModeEnum::All);
+
+    // Get the ActAs User Data
+    $co_person_id = $this->viewVars['roles']['copersonid'];
+    // Get the act as data from the database
+    $args = [];
+    $args['conditions']['ActAsPerson.co_person_id'] = $co_person_id;
+    $args['contain'] = false;
+    $act_as_record = $this->ActAsPerson->find('first', $args);
+    $this->set('vv_act_as_people', []);
+    if(!empty($act_as_record)) {
+      $act_as_person = $this->GrouperGroup->dataConstructForPicker($this->cur_co['Co']['id'],
+                                                                   PeoplePickerModeEnum::All,
+                                                                   [$act_as_record['ActAsPerson']['act_as_co_person_id']]);
+      $this->set('vv_act_as_people', $act_as_person);
+    }
   }
 
   /**
@@ -423,12 +441,15 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   public function isAuthorized(): array|bool
   {
     $roles = $this->Role->calculateCMRoles();
+    $this->set('roles', $roles);
+    $pids = $this->parsePersonID($this->request->data);
+
     $cfg = $this->CoGrouperLiteWidget->getConfig();
     // Find the identifier
     $args = array();
     $args['conditions']['Identifier.type'] = $cfg['CoGrouperLiteWidget']['identifier_type'];
     $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
-    $args['conditions']['Identifier.co_person_id'] = $roles['copersonid'];
+    $args['conditions']['Identifier.co_person_id'] = !empty($roles['copersonid']) ? $roles['copersonid'] : $pids['copersonid'];
     $args['contain'] = false;
 
     $identifiers = $this->Identifier->find('first', $args);

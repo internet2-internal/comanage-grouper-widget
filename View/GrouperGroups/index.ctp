@@ -173,43 +173,20 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
           </a>
         </div>
         <div class="collapse mb-1 mt-2" id="people-picker-container">
-          <?= $this->element('actAsPeopleAutocomplete',
+          <?= $this->element('ActAsPeopleAutocomplete',
                              compact('vv_config',
                                      'vv_coid',
                                      'vv_is_user_owner',
                                      'htmlId')
           )?>
-          <hr style="border-top: dotted 1px;" />
         </div>
         <!--    Current choices we got from the database    -->
-        <!--   TODO: Move to element     -->
-        <div class="d-inline-flex w-100 justify-content-between align-items-center">
-          <div class="cm-ac-item-wrapper w-75">
-            <div class="cm-ac-name">
-              <a href="<?= $this->webroot ?>co_people/canvas/3054"  class="spin ignore-invalid">John Doe</a>
-            </div>
-            <div class="cm-ac-subitem cm-ac-email">
-              <span class="cm-ac-label">Email (official): </span>nmastoris@admin.grnet.gr
-            </div>
-            <div class="cm-ac-subitem cm-ac-id">
-              <span class="cm-ac-label">Identifier (I2CollabPN): </span>nickmastoris.mastoris@at.in...
-            </div>
-          </div>
-          <button class="btn
-                         btn-grouper
-                         w-25
-                         btn-fit
-                         btn-block
-                         btn-danger
-                         btn-sm
-                         m-1
-                         text-nowrap
-                         member-del-btn"
-                  data-personid="1"
-                  onclick="javascript:void"
-          >Disable</button>
-
-        </div>
+        <?php if(!empty($vv_act_as_people)):?>
+          <hr style="border-top: dotted 1px;" />
+          <?php foreach($vv_act_as_people as $person): ?>
+             <?= $this->element('ActionItem', compact('person')) ?>
+          <?php endforeach; ?>
+        <?php endif; ?>
         <hr>
       </div>
     </div>

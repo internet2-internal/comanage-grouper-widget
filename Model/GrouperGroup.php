@@ -169,19 +169,15 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
    *
    * @return array          Array of CO Person records
    * @since  COmanage Registry v4.4.0
-   *
-   * XXX Remove this as soon as the change is present in COmanage core
-   *
    */
   public function findForPicker(int $coId, string $mode, ?string $term): array
   {
     $coPersonIds = [];
     $this->CoPerson = ClassRegistry::init('CoPerson');
-    $this->Co = ClassRegistry::init('Co');
 
     // jquery Autocomplete sends the search as url?term=foo
     if(!empty($term)) {
-      // Leverage model specific keyword search
+      // Leverage-model-specific keyword search
 
       // Note EmailAddress and Identifier don't support substring search
       foreach(array('Name', 'EmailAddress', 'Identifier') as $m) {
@@ -197,7 +193,29 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     // We only do this when there are relatively small numbers of results to
     // avoid making a bunch of database queries early in the search.
 
-    $matches = array();
+    return $this->dataConstructForPicker($coId, $term,$coPersonIds);
+  }
+
+  /**
+   * Construct picker(like) response data based on mode and term
+   *
+   * @param   integer       $coId  CO ID
+   * @param   string        $mode  Search mode to apply filters for
+   * @param   array         $coPersonIds  List of PersonIds
+   *
+   * @return array          Array of CO Person records
+   * @since  COmanage Registry v4.4.0
+   */
+  public function dataConstructForPicker(int $coId, string $mode, array $coPersonIds): array
+  {
+    if(empty($coPersonIds)) {
+      return [];
+    }
+
+    $this->CoPerson = ClassRegistry::init('CoPerson');
+    $this->Co = ClassRegistry::init('Co');
+
+    $matches = [];
 
     if(count($coPersonIds) > 100) {
       // We don't return large sets to avoid slow performance

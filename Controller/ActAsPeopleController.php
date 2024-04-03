@@ -76,8 +76,8 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
 
   public function add(): void
   {
-    $this->layout     = null;
-    $this->autoRender = false;
+    $this->request->allowMethod('ajax');
+    $this->layout = 'ajax';
 
     if(!$this->request->is('restful')
        && !$this->request->is('ajax')) {
@@ -86,40 +86,110 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
 
     $data = $this->request->data;
 
+    $fullName = $data['fullname'];
+    unset($data['fullname']);
+
     try {
       $ret = $this->ActAsPerson->saveAll($data);
     }
     catch(Exception $e) {
       $err = filter_var($e->getMessage(),FILTER_SANITIZE_SPECIAL_CHARS);
+      $this->Flash->set($err, ['key' => 'error']);
     }
 
     if($ret) {
-      // Reread the data so we account for any normalizations
+      $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_CREATED, 'Added');
+      // I am registering a flash message. It will render after the frontend triggers a reload
+      $this->Flash->set("Act As {$fullName}" , ['key' => 'success']);
+
       $args = [];
       $args['conditions']['ActAsPerson.id'] = $this->ActAsPerson->id;
       $args['contain'] = false;
       $data = $this->ActAsPerson->find('first', $args);
-      $this->Api->restResultHeader(201, "Added");
-      $this->set('ActAsPerson', $this->ActAsPerson->id);
-      $this->response->body(json_encode($data['ActAsPerson'], JSON_THROW_ON_ERROR));
+
+      $resp = [
+        'ActAsPerson' => $data['ActAsPerson']
+      ];
+      $this->set(compact('resp'));
+      $this->set('_serialize', 'resp');
     } else {
       $fs = $this->ActAsPerson->invalidFields();
 
       if(!empty($fs)) {
-        $this->Api->restResultHeader(400, 'Invalid Fields');
-        $this->set('invalid_fields', $fs);
+        $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_BAD_REQUEST, 'Invalid Fields');
+        $this->Flash->set('Invalid Fields', ['key' => 'error']);
+        $this->set(compact('fs'));
+        $this->set('_serialize', 'fs');
       } elseif ($e
         && isset(_txt('en.http.status.codes')[$e->getCode()]) )  {
         $this->Api->restResultHeader($e->getCode(), _txt('en.http.status.codes')[$e->getCode()]);
         if(!empty($e->getMessage())) {
-          $this->set('vv_error', $e->getMessage());
+          $vv_error = $e->getMessage();
+          $this->set(compact('vv_error'));
+          $this->set('_serialize', 'vv_error');
+          $this->Flash->set($e->getMessage(), ['key' => 'error']);
         }
       } else {
-        $this->Api->restResultHeader(500, "Other Error");
+        $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_INTERNAL_SERVER_ERROR, 'Other Error');
+        $error = ErrorsEnum::Error;
+        $this->set(compact('error'));
+        $this->set('_serialize', 'error');
       }
     }
+  }
 
-    $this->response->send();
+  /**
+   * Handle an Act As Person Delete request.
+   *
+   * @since  COmanage Registry v4.4.0
+   */
+
+  public function delete():void
+  {
+    $this->layout     = null;
+    $this->autoRender = false;
+
+    if(!$this->request->is('delete')
+        || $this->request->is('ajax')
+        || $this->request->is('restful')) {
+      throw new RuntimeException('HTTP Method Not Allowed', HttpStatusCodesEnum::HTTP_METHOD_NOT_ALLOWED);
+    }
+
+    if(empty($this->request->named['copersonid'])
+       || empty($this->request->named['act_as_copersonid'])) {
+      $this->log(__METHOD__ . '::message: Named Parameter missing', LOG_ERROR);
+      throw new BadRequestException('Named Parameter missing');
+    }
+
+    $redirect = [
+      'plugin' => 'grouper_lite_widget',
+      'controller' => 'grouper_groups',
+      'action' => $this->request->named['redirect_act'] ?? 'groupmember',
+      'co' => $this->request->named['co'],
+      'glid' => $this->request->named['glid']
+    ];
+
+    try {
+      $conditions = [
+        'ActAsPerson.co_person_id' => $this->request->named['copersonid'],
+        'ActAsPerson.act_as_co_person_id' => $this->request->named['act_as_copersonid']
+      ];
+
+      $ret = $this->ActAsPerson->deleteAll($conditions, true, true);
+    } catch(Exception $e) {
+      $err = filter_var($e->getMessage(),FILTER_SANITIZE_SPECIAL_CHARS);
+      $this->Flash->set($err, ['key' => 'error']);
+    }
+
+    // Set flash message
+    if($ret) {
+      $this->Flash->set(_txt('er.deleted-a', ['Person']) , ['key' => 'success']);
+    } else {
+      $this->Flash->set(_txt('er.delete'), ['key' => 'error']);
+    }
+
+    // Redirect back to the plugin
+    $this->redirect($redirect);
   }
 
 
@@ -137,6 +207,8 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
   public function isAuthorized(): array|bool
   {
     $roles = $this->Role->calculateCMRoles();
+    $this->set('roles', $roles);
+
     $pids = $this->parsePersonID($this->request->data);
 
     $cfg = $this->CoGrouperLiteWidget->getConfig();

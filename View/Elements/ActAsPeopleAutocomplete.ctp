@@ -78,7 +78,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
       co: <?= $vv_coid ?>,
       glid: <?= $vv_config['CoGrouperLiteWidget']['id'] ?>,
       coPersonId: <?= $vv_copersonid ?>,
-      mode: "<?= PeoplePickerModeEnum::All ?>",
+      mode: "<?= $vv_picker_mode ?>",
       base: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups",
       find: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/findSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       join: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/joinGroup/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
@@ -116,6 +116,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
         formData.append("act_as_co_person_id", id);
         formData.append("co_person_id", this.api.coPersonId);
         formData.append("co_grouper_lite_widget_id", this.api.glid);
+        formData.append("fullname", label);
 
         // Request URL
         const urlString = window.location.protocol + "//" + window.location.host + this.api.addActAs;
@@ -141,9 +142,11 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
           this.loading = false;
           return
         }
-        generateFlash('Act As User Enabled', 'success');
+        // generateFlash('Act As User Enabled', 'success');
         this.rawData = await resp.json();
-        this.loading = false;
+        console.log(this.rawData)
+        this.loading = false
+        window.location.reload();
         // Force reload here
       },
     }
