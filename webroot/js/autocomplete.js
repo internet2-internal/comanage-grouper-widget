@@ -50,6 +50,9 @@ export default {
             // The minimum length that i start search is 3. So we only enable the button when
             // the input text value has at least three characters
             return this.activeBtn || (this.search.length < 3)
+        },
+        autcompleteId() {
+            return `autocomplete-search-container-${this.action}`
         }
     },
     mounted(el) {
@@ -57,7 +60,7 @@ export default {
         this.url = `${this.api.find}?co=${this.api.co}&mode=${this.api.mode}&page=${this.page}&limit=${this.limit}`
         input.autocomplete({
             source: ( request, response ) => {
-                $("#grouper-search-container .co-loading-mini").show();
+                $(`#autocomplete-search-container-${this.action} .co-loading-mini`).show();
                 $.ajax({
                     url: this.url,
                     type: 'GET',
@@ -67,11 +70,11 @@ export default {
                         term: request.term
                     },
                     success: function (data) {
-                        $("#grouper-search-container .co-loading-mini").hide();
+                        $(`#autocomplete-search-container-${this.action} .co-loading-mini`).hide();
                         response( data );
                     },
                     error: function(data) {
-                        $("#grouper-search-container .co-loading-mini").hide();
+                        $(`#autocomplete-search-container-${this.action} .co-loading-mini`).hide();
                         console.log('Autocomplete ajax error:', data)
                         generateFlash('Find action failed', 'error');
                     }
@@ -99,7 +102,7 @@ export default {
         })
     },
     template: /*html*/`
-        <div id="grouper-search-container" class="input-group">
+        <div :id="autcompleteId" class="input-group">
             <div v-if="preInfo != ''" class="input-group-prepend">
               <span class="input-group-text" id="basic-addon1">
                 <span v-html="preInfo"></span>

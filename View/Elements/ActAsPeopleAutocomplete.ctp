@@ -142,12 +142,11 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
           this.loading = false;
           return
         }
-        // generateFlash('Act As User Enabled', 'success');
         this.rawData = await resp.json();
         console.log(this.rawData)
         this.loading = false
-        window.location.reload();
         // Force reload here
+        window.location.reload();
       },
     }
   });
