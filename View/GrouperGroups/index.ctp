@@ -160,6 +160,8 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
         <router-view></router-view>
     </div>
     <?php if(isset($permissions['actAsAction']) && $permissions['actAsAction']): ?>
+      <!--  XXX Currently the action sidebar has hardcoded staff since we only have one user case
+                As soon as we have more we need to refactor and generalize the implementation -->
       <?= $this->element('ActionSideBar',
                          compact('vv_config',
                                  'vv_act_as_people',

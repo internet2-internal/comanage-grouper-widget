@@ -49,7 +49,9 @@ export default {
         isBtnDisabled() {
             // The minimum length that i start search is 3. So we only enable the button when
             // the input text value has at least three characters
-            return this.activeBtn || (this.search.length < 3)
+            // debugger
+            console.log('is disabled', (this.activeBtn && (this.search.length < 3)).toString())
+            return this.activeBtn && (this.search.length < 3)
         },
         autcompleteId() {
             return `autocomplete-search-container-${this.action}`

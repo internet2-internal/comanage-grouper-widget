@@ -167,6 +167,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
 <div id="<?= $htmlId ?>-container" class="cm-autocomplete-container">
   <Autocomplete @callback="(item) => addUser(item)"
                 action="enableActAs"
+                :activeBtn="loading"
                 icon=""/>
   <Loader :active="loading"/>
 </div>
