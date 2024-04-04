@@ -21,9 +21,12 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
     url: "<?= $actionUrl ?? 'null' ?>",
     grouperUrl: "<?= $grouperUrlBase ?>",
     view: "<?= $this->action ?>",
-    hasActAs: <?= (int)!empty($vv_act_as_people) ?>,
-    actAsPerson: <?= json_encode($vv_act_as_people ?? []) ?>,
-    permissions: <?= json_encode($permissions, JSON_THROW_ON_ERROR) ?>,
+    other: {
+      hasActAs: <?= (int)!empty($vv_act_as_people) ?>,
+      actAsRecordId: <?= $vv_act_as_record_id ?? -1 ?>,
+      actAsPerson: <?= json_encode($vv_act_as_people ?? []) ?>,
+      permissions: <?= json_encode($permissions, JSON_THROW_ON_ERROR) ?>,
+    },
     txt: {
       adhocHeading: "<?= $vv_config['CoGrouperLiteWidget']['adhoc_heading'] ?? 'Ad-hoc groups' ?>",
       wgHeading: "<?= $vv_config['CoGrouperLiteWidget']['wg_heading'] ?? 'Working groups' ?>",
@@ -88,7 +91,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
       leave: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/leaveGroup/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       remove: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/removeSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       add: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/addSubscriber/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
-      addActAs: "<?= $this->webroot ?>grouper_lite_widget/act_as_people/add/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
+      addActAs: "<?= $this->webroot ?>grouper_lite_widget/act_as_people/upsert/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       group: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupSubscribers/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       memberships: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/groupmemberapi/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
       managing: "<?= $this->webroot ?>grouper_lite_widget/grouper_groups/usermanagerapi/co:<?= $vv_coid ?>/glid:<?= $vv_config['CoGrouperLiteWidget']['id'] ?>",
@@ -109,7 +112,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
       Autocomplete,
       Loader
     },
-    inject: ['txt', 'api'],
+    inject: ['txt', 'api', 'other'],
     methods: {
       async addUser(user) {
         const { identifier: ident, label, value: id } = user;
@@ -123,7 +126,10 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
         formData.append("fullname", label);
 
         // Request URL
-        const urlString = window.location.protocol + "//" + window.location.host + this.api.addActAs;
+        let urlString = window.location.protocol + "//" + window.location.host + this.api.addActAs;
+        if(!!this.other.hasActAs) {
+          urlString += `/actrecordId:${this.other.actAsRecordId}`
+        }
         const url = new URL(urlString);
 
         // AJAX Request
@@ -140,9 +146,9 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
         const resp = await (fetch(request).catch(error => generateFlash('Network Error', 'error')));
 
         if (!resp.ok) {
-          generateFlash('Enabling ActAs User failed', 'error');
-          let errorResponse = await resp.json();
+          generateFlash(`Enabling ActAs ${label} failed`, 'error');
           this.loading = false
+          let errorResponse = await resp.json();
           generateFlash(`${errorResponse.message}`, 'error');
           return
         }

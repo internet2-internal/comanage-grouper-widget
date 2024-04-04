@@ -169,6 +169,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                                                    PeoplePickerModeEnum::All,
                                                                    [$act_as_record['ActAsPerson']['act_as_co_person_id']]);
       $this->set('vv_act_as_people', $act_as_person);
+      $this->set('vv_act_as_record_id', $act_as_record['ActAsPerson']['id']);
     }
   }
 

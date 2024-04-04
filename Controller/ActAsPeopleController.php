@@ -54,9 +54,8 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
     $this->RequestHandler->addInputType('json', ['json_decode', true]);
 
     $this->Security->unlockedActions = [
-      'add',
-      'edit',
-      'delete'
+      'delete',
+      'upsert',
     ];
 
     // Get the config
@@ -69,12 +68,12 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
   }
 
   /**
-   * Add an ActAs user
+   * Update or Insert an ActAs user
    *
    * @since  COmanage Registry v4.4.0
    */
 
-  public function add(): void
+  public function upsert(): void
   {
     $this->request->allowMethod('ajax');
     $this->layout = 'ajax';
@@ -91,6 +90,9 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
 
     $args = [];
     $args['conditions']['ActAsPerson.co_person_id'] = $data['co_person_id'];
+    if(!empty($this->request->named['actrecordId'])) {
+      $args['conditions']['ActAsPerson.id'] = $this->request->named['actrecordId'];
+    }
     $args['conditions']['ActAsPerson.act_as_co_person_id'] = $data['act_as_co_person_id'];
     $args['contain'] = false;
     if(!empty($this->ActAsPerson->find('first', $args))) {
@@ -101,9 +103,13 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
       return;
     }
 
+    // We will update
+    if(!empty($this->request->named['actrecordId'])) {
+      $this->ActAsPerson->id = $this->request->named['actrecordId'];
+    }
 
     try {
-      $ret = $this->ActAsPerson->saveAll($data);
+      $ret = $this->ActAsPerson->save($data);
     }
     catch(Exception $e) {
       $err = filter_var($e->getMessage(),FILTER_SANITIZE_SPECIAL_CHARS);
@@ -173,14 +179,6 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
       $this->log(__METHOD__ . '::message: Named Parameter missing', LOG_ERROR);
       throw new BadRequestException('Named Parameter missing');
     }
-
-    $redirect = [
-      'plugin' => 'grouper_lite_widget',
-      'controller' => 'grouper_groups',
-      'action' => $this->request->named['redirect_act'] ?? 'groupmember',
-      'co' => $this->request->named['co'],
-      'glid' => $this->request->named['glid']
-    ];
 
     try {
       $conditions = [
@@ -267,12 +265,8 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
     // Construct the permission set for this user, which will also be passed to the view.
     $p = [];
 
-    $p['add'] = $isActAsEligibilityGroupmember;
     $p['delete'] = $isActAsEligibilityGroupmember;
-    $p['edit'] = $isActAsEligibilityGroupmember;
-    $p['index'] = $isActAsEligibilityGroupmember;
-    $p['view'] = $isActAsEligibilityGroupmember;
-    $p['patch'] = $isActAsEligibilityGroupmember;
+    $p['upsert'] = $isActAsEligibilityGroupmember;
 
     $this->set('permissions', $p);
 
