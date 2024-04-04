@@ -472,11 +472,12 @@ class GrouperApiAccess
                                   true);
 
     // Build request logic
+    // XXX This is not working very well?
     $data = [
       'WsRestGetMembershipsRequest' => [
         'fieldName'             => $groupType,
         'actAsSubjectLookup'    => [
-          'subjectId' => true ? '': $actAsUserId
+          'subjectId' => ($userId !== $actAsUserId) ? $actAsUserId : ''
         ],
         'wsSubjectLookups'      => [
           ['subjectId' => $isOptinsOrOptouts ? GrouperConfigEnums::ALL : $userId]

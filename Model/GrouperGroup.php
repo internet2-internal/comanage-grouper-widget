@@ -61,26 +61,28 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
 
 
   /**
-   * Verifies if user is an owner/admin of a group.
+   * Verifies if a user is an owner/admin of a group.
    * Session variable is reset on Group Creation and Group Deletion
    *
-   * @param string $userId Id of User
-   * @return String T or F
-   * @throws GrouperLiteWidgetException
+   * @param   string  $userId  Id of User
+   * @param   string  $actorUserId
+   * @param   array   $cfg
    *
+   * @return bool T or F
+   * @throws GrouperLiteWidgetException
    * @since  COmanage Registry v4.4.0
    */
-  public function isUserGroupOwner(string $userId, array $cfg): bool
+  public function isUserGroupOwner(string $userId, string $actorUserId, array $cfg): bool
   {
     $this->initApi($cfg);
 
-    if(empty($userId)) {
+    if(empty($userId) || empty($actorUserId)) {
       return false;
     }
 
     try {
-      $resultsAdmin = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::ADMIN);
-      $resultsUpdate = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::UPDATE);
+      $resultsAdmin = $this->grouperAPI->getUserMemberships($userId, $actorUserId, GrouperGroupTypeEnum::ADMIN);
+      $resultsUpdate = $this->grouperAPI->getUserMemberships($userId, $actorUserId, GrouperGroupTypeEnum::UPDATE);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -127,73 +129,86 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   }
 
   /**
-   * Return all Groups that a User belongs to in Grouper.
-   * Will also add OptOut Groups and flag them as joined so can display Optout option in UI.
+   * Add a member to a specific Grouper Group
    *
-   * @param   string  $userId
+   * @param   string  $actorUserId  Id of User
+   * @param   string  $groupName
+   * @param   string  $addUserId
    * @param   array   $cfg
    *
-   * @return array Records of Groups from Grouper that the User belongs to
-   * @throws GrouperLiteWidgetException
+   * @return string success of Request
+   * @throws GrouperLiteWidgetException Captured in Controller
+   * @throws JsonException
    * @since  COmanage Registry v4.4.0
    */
-  public function filteredMemberOfGroups(string $userId, array $cfg): array
+  public function addGroupMember(string $actorUserId, string $groupName, string $addUserId, array $cfg)
   {
     $this->initApi($cfg);
 
-    try {
-      $memberOfGroups = $this->memberOfGroups($userId, $userId, $cfg);
-      // Determine which groups can be left by user, if wanted.
-      $optOutGroups = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::OPTOUTS);
-      $optOutGroupsNames = Hash::combine($optOutGroups, '{n}.name', '{n}.displayExtension');
+    return $this->grouperAPI->addGroupMember($actorUserId, $groupName, $addUserId);
+  }
 
-      foreach ($memberOfGroups as &$memberOfGroup) {
-        $memberOfGroup['optOut'] = isset($optOutGroupsNames[$memberOfGroup['name']]);
+  /**
+   * Breakout Working Groups from AdHoc Groups.
+   *
+   * @param array $recordSet
+   * @return array[]
+   *
+   */
+  public function breakoutWrkFromAdHocGroups(array $recordSet): array
+  {
+    $wgData = [];
+    $notWGData = [];
+    //Parse out the Working Groups from the Ad-hoc groups
+    foreach ($recordSet as $record) {
+      if (isset($record['WGName'])) {
+        $wgData[] = $record;
+      } else {
+        $notWGData[] = $record;
       }
+    }
 
-      return $this->getFriendlyWorkingGroupName($memberOfGroups, 'member');
+    return [
+      'adhoc' => $notWGData,
+      'working' => $wgData
+    ];
+  }
 
+  /**
+   * Create a new Grouper Group using the Template methodology in Grouper
+   *
+   * @param string $userId Id of User
+   * @param array $groupData Data needed to create new Grouper Group via Template
+   * @return array status and error message, if applicable
+   * @throws GrouperLiteWidgetException
+   *
+   * @since  COmanage Registry v4.4.0
+   */
+  public function createGroupWithTemplate(string $userId, array $groupData, array $cfg)
+  {
+    $this->initApi($cfg);
+    //Need to massage incoming data to meet Grouper Template requirements
+    $fields = array(
+      'gsh_input_isSympa',
+      'gsh_input_isSympaModerated',
+      'gsh_input_isOptin',
+      'gsh_input_isConfluence',
+      'gsh_input_isJira'
+    );
+    // Template does not except true/false, so convert to string and send that way
+    foreach ($fields as $field) {
+      ($groupData[$field] == '0') ? $groupData[$field] = 'false' : $groupData[$field] = 'true';
+    }
+
+    $args = array();
+    $args['userId'] = $userId;
+    $args['data'] = $groupData;
+    try {
+      return $this->grouperAPI->createGroupWithTemplate($args);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
     }
-  }
-
-
-  /**
-   * Find People based on mode and term
-   *
-   * @param   integer       $coId  CO ID
-   * @param   string        $mode  Search mode to apply filters for
-   * @param   string|null   $term  Search block
-   *
-   * @return array          Array of CO Person records
-   * @since  COmanage Registry v4.4.0
-   */
-  public function findForPicker(int $coId, string $mode, ?string $term): array
-  {
-    $coPersonIds = [];
-    $this->CoPerson = ClassRegistry::init('CoPerson');
-
-    // jquery Autocomplete sends the search as url?term=foo
-    if(!empty($term)) {
-      // Leverage-model-specific keyword search
-
-      // Note EmailAddress and Identifier don't support substring search
-      foreach(array('Name', 'EmailAddress', 'Identifier') as $m) {
-        $hits = $this->CoPerson->$m->search($coId, $term, 25);
-
-        $coPersonIds = array_merge($coPersonIds, Hash::extract($hits, '{n}.CoPerson.id'));
-      }
-    }
-
-    $coPersonIds = array_unique($coPersonIds);
-
-    // Look up additional information to provide hints as to which person is which.
-    // We only do this when there are relatively small numbers of results to
-    // avoid making a bunch of database queries early in the search.
-
-    return $this->dataConstructForPicker($coId, $term,$coPersonIds);
   }
 
   /**
@@ -293,338 +308,33 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   }
 
   /**
-   * Internal process used by other functions to fetch Groups the User is a member of
+   * Return all Groups that a User belongs to in Grouper.
+   * Will also add OptOut Groups and flag them as joined so can display an Optout option in the UI.
    *
-   * @param   string  $actorUserId
    * @param   string  $userId
+   * @param   string  $actorUserId
    * @param   array   $cfg
    *
    * @return array Records of Groups from Grouper that the User belongs to
    * @throws GrouperLiteWidgetException
    * @since  COmanage Registry v4.4.0
    */
-  private function memberOfGroups(string $actorUserId, string $userId, array $cfg)
+  public function filteredMemberOfGroups(string $userId, string $actorUserId, array $cfg): array
   {
     $this->initApi($cfg);
 
     try {
-      return $this->grouperAPI->getUserGroups($actorUserId, $userId);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-  }
+      $memberOfGroups = $this->memberOfGroups($actorUserId, $userId, $cfg);
+      // Determine which groups can be left by user, if wanted.
+      $optOutGroups = $this->grouperAPI->getUserMemberships($userId, $actorUserId, GrouperGroupTypeEnum::OPTOUTS);
+      $optOutGroupsNames = Hash::combine($optOutGroups, '{n}.name', '{n}.displayExtension');
 
-  /**
-   * Return all Grouper Groups that the User has a role of owner/admin
-   *
-   * @param   string  $userId
-   * @param   array   $cfg
-   *
-   * @return array
-   * @throws GrouperLiteWidgetException
-   * @since  COmanage Registry v4.4.0
-   */
-  public function getOwnedGroups(string $userId, array $cfg): array
-  {
-    if(empty($userId)) {
-      return false;
-    }
-
-    $this->initApi($cfg);
-
-    try {
-      $resultsAdmin = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::ADMIN);
-      $resultsUpdate = $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::UPDATE);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return $this->removeDuplicates($resultsAdmin, $resultsUpdate);
-  }
-
-  /**
-   * Return all Grouper Groups that
-   *  - the User(me) has a role of owner/admin
-   *  - the User(member User) is a member
-   *
-   * @param   string  $managerId
-   * @param   string  $memberId
-   * @param   array   $cfg
-   *
-   * @return array
-   * @throws GrouperLiteWidgetException
-   * @since  COmanage Registry v4.4.0
-   */
-  public function getManagedUsers(string $managerId, string $memberId, array $cfg): array {
-    if(empty($managerId) || empty($memberId)) {
-      return false;
-    }
-
-    $this->initApi($cfg);
-
-    try {
-      $resultsManagerAdmin = $this->grouperAPI->getUserMemberships($managerId, $managerId, GrouperGroupTypeEnum::ADMIN);
-      $resultsManagerUpdate = $this->grouperAPI->getUserMemberships($managerId, $managerId, GrouperGroupTypeEnum::UPDATE);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    $managerGroupSet = $this->removeDuplicates($resultsManagerAdmin, $resultsManagerUpdate);
-
-    try {
-      // Groups the user is a member of
-      $membersGroup = $this->grouperAPI->getUserGroups($managerId, $memberId);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    // Extract the names of the Groups the member-user is a member of
-    $memberGroupNames = Hash::extract($membersGroup, '{n}.name');
-    // Return the groups the user can join and is not a member of
-    return array_values( // Restart indexing from 0(zero) on the final array
-      array_filter(      // Return the groups the member-user is a member
-        $managerGroupSet,
-        static fn($value) => in_array($value['name'], $memberGroupNames)
-      )
-    );
-  }
-
-  /**
-   * Potential use was for creating adhoc group by a user, not associated to WG.
-   *
-   * Gets all Stems/Folders where User is admin/owner
-   *
-   * @param   string  $userId
-   *
-   * @return array Array of Stems/Folders from Grouper
-   * @throws GrouperLiteWidgetException
-   */
-  public function getOwnedStems(string $userId): array
-  {
-    try {
-      return $this->grouperAPI->getUserMemberships($userId, $userId, GrouperGroupTypeEnum::ADMIN);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-  }
-
-  /**
-   * Get members associated to a specific Grouper Group
-   * NOTE: This list only shows members, it does not pull in other groups that may be attached in Grouper as
-   * members
-   *
-   * @param   string  $actorUserId  Id of User
-   * @param   string  $groupName
-   * @param   array   $cfg
-   *
-   * @return array Listing of members in requested Grouper Group
-   * @throws GrouperLiteWidgetException Captured in Controller
-   * @throws JsonException
-   * @since  COmanage Registry v4.4.0
-   */
-  public function getGroupMembers(string $actorUserId, string $groupName, array $cfg): array
-  {
-    $this->initApi($cfg);
-
-    try {
-      $groupMembers = $this->grouperAPI->getGroupMembers($actorUserId, $groupName);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    if (count($groupMembers) < 1) {
-      return $groupMembers;
-    }
-
-    $finalMembers = [];
-    foreach ($groupMembers as $member) {
-      if ($member['sourceId'] !== 'g:gsa') {
-        $finalMembers[] = $member;
+      foreach ($memberOfGroups as &$memberOfGroup) {
+        $memberOfGroup['optOut'] = isset($optOutGroupsNames[$memberOfGroup['name']]);
       }
 
-    }
-    return $finalMembers;
-  }
+      return $this->getFriendlyWorkingGroupName($memberOfGroups, 'member');
 
-  /**
-   * Add a member to a specific Grouper Group
-   *
-   * @param   string  $actAsUserId  Id of User
-   * @param   string  $groupName
-   * @param   string  $addUserId
-   * @param   array   $cfg
-   *
-   * @return string success of Request
-   * @throws GrouperLiteWidgetException Captured in Controller
-   * @throws JsonException
-   * @since  COmanage Registry v4.4.0
-   */
-  public function addGroupMember(string $actAsUserId, string $groupName, string $addUserId, array $cfg)
-  {
-    $this->initApi($cfg);
-
-    return $this->grouperAPI->addGroupMember($actAsUserId, $groupName, $addUserId);
-  }
-
-  /**
-   * Remove a member from a specific Grouper Group
-   *
-   * @param   string  $userId               Id of User
-   * @param   string  $groupName
-   * @param   string  $removeUserId
-   * @param   array   $cfg
-   *
-   * @return bool success of Request
-   * @throws GrouperLiteWidgetException Captured in Controller
-   * @throws JsonException Captured in Controller
-   * @since  COmanage Registry v4.4.0
-   */
-  public function removeGroupMember(string $userId,
-                                    string $groupName,
-                                    string $removeUserId,
-                                    array $cfg): bool
-  {
-    $this->initApi($cfg);
-
-    return $this->grouperAPI->removeGroupMember($userId, $groupName, $removeUserId);
-  }
-
-
-  /**
-   * Return all Groups the User can JOIN
-   * Get all Groups with Optin attribute set and display ones User can join.
-   * Will Match up with Groups User is already a member of to determine which Optin groups to not display
-   *
-   * @param   string  $userId
-   * @param   array   $cfg
-   *
-   * @return array Listing of Optin groups available in Grouper
-   * @throws GrouperLiteWidgetException Captured in Controller
-   * @since  COmanage Registry v4.4.0
-   */
-  public function optinGroups(string $userId, array $cfg): array
-  {
-    $this->initApi($cfg);
-
-    try {
-      // Groups the user can join or leave
-      $joinOrLeave = $this->grouperAPI->getUserMemberships($userId,
-                                                           $userId,
-                                                           GrouperGroupTypeEnum::OPTINS);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    try {
-      // Groups the user is a member of
-      $userGroups = $this->grouperAPI->getUserGroups($userId, $userId);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    // I am currently not a member to any Group. Return everything
-    if(empty($userGroups)) {
-      return $joinOrLeave;
-    }
-
-    // Extract the names of the Groups the user is a member of
-    $userGroupsNames = Hash::extract($userGroups, '{n}.name');
-    // Return the groups the user can join and is not a member of
-    return array_values( // Restart indexing from 0(zero) on the final array
-      array_filter(      // Return the groups I am currently not a member
-        $joinOrLeave,
-        static fn($value) => !in_array($value['name'], $userGroupsNames)
-      )
-    );
-  }
-
-  /**
-   * Determine if a User can use the Grouper Template to create a Working Group.
-   *
-   * @param   string  $userId      User ID
-   * @param   string  $groupName   Group Name
-   * @param   array   $cfg
-   *
-   * @return bool T for True and F for False
-   * @throws GrouperLiteWidgetException
-   * @since  COmanage Registry v4.4.0
-   */
-  public function isGroupMember(string $userId, string $groupName, array $cfg): bool
-  {
-    $this->initApi($cfg);
-
-    try {
-      $isMember = $this->grouperAPI->isMemberOfGroup($groupName, $userId);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return (bool)$isMember;
-  }
-
-  /**
-   * Determine if a User can use the Grouper Template to create a Working Group.
-   *
-   * @param string $userId User ID
-   * @return string T for True and F for False
-   * @throws GrouperLiteWidgetException
-   *
-   * @since  COmanage Registry v4.4.0
-   */
-  public function isTemplateUser(string $userId, array $cfg)
-  {
-    $this->initApi($cfg);
-
-    try {
-      $isMember = $this->grouperAPI->isMemberOfGroup(GrouperSpecialGroups::TEMPLATE_CREATION_GROUP, $userId);
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
-    }
-
-    return $isMember ? 'T' : 'F';
-  }
-
-  /**
-   * Create a new Grouper Group using the Template methodology in Grouper
-   *
-   * @param string $userId Id of User
-   * @param array $groupData Data needed to create new Grouper Group via Template
-   * @return array status and error message, if applicable
-   * @throws GrouperLiteWidgetException
-   *
-   * @since  COmanage Registry v4.4.0
-   */
-  public function createGroupWithTemplate(string $userId, array $groupData, array $cfg)
-  {
-    $this->initApi($cfg);
-    //Need to massage incoming data to meet Grouper Template requirements
-    $fields = array(
-      'gsh_input_isSympa',
-      'gsh_input_isSympaModerated',
-      'gsh_input_isOptin',
-      'gsh_input_isConfluence',
-      'gsh_input_isJira'
-    );
-    // Template does not except true/false, so convert to string and send that way
-    foreach ($fields as $field) {
-      ($groupData[$field] == '0') ? $groupData[$field] = 'false' : $groupData[$field] = 'true';
-    }
-
-    $args = array();
-    $args['userId'] = $userId;
-    $args['data'] = $groupData;
-    try {
-      return $this->grouperAPI->createGroupWithTemplate($args);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ . ': An error occurred');
       throw $e;
@@ -632,48 +342,39 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
   }
 
   /**
-   * Search for Groups/Lists related to Search term.
+   * Find People based on mode and term
    *
-   * Will import all records the user can see and then do search in this code rather than call Grouper WS Search
-   * functionality.  This is due to the fact that the grouperName is autogenerated and this app needs to search
-   * attributes which the Grouper WS does not do.
+   * @param   integer       $coId  CO ID
+   * @param   string        $mode  Search mode to apply filters for
+   * @param   string|null   $term  Search block
    *
-   * @param array $conditions Listing of conditions for display of records, including UserId
-   * @return array Records that meet search criteria
-   * @throws Exception Captured in Controller
-
+   * @return array          Array of CO Person records
    * @since  COmanage Registry v4.4.0
    */
-  public function getSearchedGroups(string $userId, string $searchCriteria, string $searchPage, array $cfg)
+  public function findForPicker(int $coId, string $mode, ?string $term): array
   {
-    $this->initApi($cfg);
+    $coPersonIds = [];
+    $this->CoPerson = ClassRegistry::init('CoPerson');
 
-    try {
-      // Breakout page where search was called and forward to appropriate method for processing
-      $pageResults = isset($searchPage) ? $this->$searchPage($userId, $cfg) : [];
+    // jquery Autocomplete sends the search as url?term=foo
+    if(!empty($term)) {
+      // Leverage-model-specific keyword search
 
-      $returnResults = [];
+      // Note EmailAddress and Identifier don't support substring search
+      foreach(array('Name', 'EmailAddress', 'Identifier') as $m) {
+        $hits = $this->CoPerson->$m->search($coId, $term, 25);
 
-      foreach ($pageResults as $result) {
-        $compare = $result;
-        unset($compare['extension']);
-        unset($compare['uuid']);
-        unset($compare['enabled']);
-        unset($compare['typeOfGroup']);
-        unset($compare['idIndex']);
-        $match = preg_grep("/$searchCriteria/i", $compare);
-        if (!empty($match)) {
-          $returnResults[] = $result;
-        }
+        $coPersonIds = array_merge($coPersonIds, Hash::extract($hits, '{n}.CoPerson.id'));
       }
-
-      return $searchCriteria == 'getSearchedGroups' ? $this->getFriendlyWorkingGroupName($returnResults, 'member')
-                                                    : $returnResults;
-
-    } catch (Exception $e) {
-      CakeLog::write('error', __METHOD__ . ': An error occurred');
-      throw $e;
     }
+
+    $coPersonIds = array_unique($coPersonIds);
+
+    // Look up additional information to provide hints as to which person is which.
+    // We only do this when there are relatively small numbers of results to
+    // avoid making a bunch of database queries early in the search.
+
+    return $this->dataConstructForPicker($coId, $term,$coPersonIds);
   }
 
   /**
@@ -700,7 +401,7 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
         $len = strlen($stem);
         if (substr(strtolower($group['name']), 0, $len) === $stem) {
           $stemSections = explode(':', $group['name']);
-          //Get third section, since will always by after ref:something:here
+          //Get a third section, since will always by after ref:something:here
           if (in_array($stemSections[2], $topLevelWG) === false) {
             $topLevelWG[] = $stemSections[2];
           }
@@ -813,6 +514,379 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     return $finalWorkingGroups;
   }
 
+  /**
+   * Retrieve the identifier for a CO Person
+   *
+   * @param   int     $co_person_id
+   * @param   string  $ident_type
+   *
+   * @return string|null
+   */
+  public function getIdentifierFromPersonId(int $co_person_id, string $ident_type): ?string
+  {
+    if(empty($co_person_id) || empty($ident_type)) {
+      return null;
+    }
+
+    // Find the identifier
+    $args = array();
+    $args['conditions']['Identifier.type'] = $ident_type;
+    $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
+    $args['conditions']['Identifier.co_person_id'] = $co_person_id;
+    $args['contain'] = false;
+
+    $this->Identifier = ClassRegistry::init('Identifier');
+
+    $identifier = $this->Identifier->find('first', $args);
+    if (!empty($identifier)) {
+      return $identifier['Identifier']['identifier'];
+    }
+
+    return null;
+  }
+
+  /**
+   * Get members associated to a specific Grouper Group
+   * NOTE: This list only shows members, it does not pull in other groups that may be attached in Grouper as
+   * members
+   *
+   * @param   string  $actorUserId  Id of User
+   * @param   string  $groupName
+   * @param   array   $cfg
+   *
+   * @return array Listing of members in requested Grouper Group
+   * @throws GrouperLiteWidgetException Captured in Controller
+   * @throws JsonException
+   * @since  COmanage Registry v4.4.0
+   */
+  public function getGroupMembers(string $actorUserId, string $groupName, array $cfg): array
+  {
+    $this->initApi($cfg);
+
+    try {
+      $groupMembers = $this->grouperAPI->getGroupMembers($actorUserId, $groupName);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    if (count($groupMembers) < 1) {
+      return $groupMembers;
+    }
+
+    $finalMembers = [];
+    foreach ($groupMembers as $member) {
+      if ($member['sourceId'] !== 'g:gsa') {
+        $finalMembers[] = $member;
+      }
+
+    }
+    return $finalMembers;
+  }
+
+  /**
+   * Return all Grouper Groups that
+   *  - the User(me) has a role of owner/admin
+   *  - the User (member User) is a member
+   *
+   * @param   string  $actorUserId
+   * @param   string  $userId
+   * @param   array   $cfg
+   *
+   * @return array
+   * @throws GrouperLiteWidgetException
+   * @since  COmanage Registry v4.4.0
+   */
+  public function getManagedUsers(string $actorUserId, string $userId, array $cfg): array {
+    if(empty($userId) || empty($actorUserId)) {
+      return false;
+    }
+
+    $this->initApi($cfg);
+
+    try {
+      $resultsManagerAdmin = $this->grouperAPI->getUserMemberships($userId,
+                                                                   $actorUserId,
+                                                                   GrouperGroupTypeEnum::ADMIN);
+      $resultsManagerUpdate = $this->grouperAPI->getUserMemberships($userId,
+                                                                    $actorUserId,
+                                                                    GrouperGroupTypeEnum::UPDATE);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    $managerGroupSet = $this->removeDuplicates($resultsManagerAdmin, $resultsManagerUpdate);
+
+    try {
+      // Groups the user is a member of
+      $membersGroup = $this->grouperAPI->getUserGroups($actorUserId, $userId);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    // Extract the names of the Groups the member-user is a member of
+    $memberGroupNames = Hash::extract($membersGroup, '{n}.name');
+    // Return the groups the user can join and is not a member of
+    return array_values( // Restart indexing from 0(zero) on the final array
+      array_filter(      // Return the groups the member-user is a member
+        $managerGroupSet,
+        static fn($value) => in_array($value['name'], $memberGroupNames)
+      )
+    );
+  }
+
+  /**
+   * Return all Grouper Groups that the User has a role of owner/admin
+   *
+   * @param   string  $userId
+   * @param   string  $actorUserId
+   * @param   array   $cfg
+   *
+   * @return array
+   * @throws GrouperLiteWidgetException
+   * @since  COmanage Registry v4.4.0
+   */
+  public function getOwnedGroups(string $userId, string $actorUserId, array $cfg): array
+  {
+    if(empty($userId) || empty($actorUserId)) {
+      return false;
+    }
+
+    $this->initApi($cfg);
+
+    try {
+      $resultsAdmin = $this->grouperAPI->getUserMemberships($userId,
+                                                            $actorUserId,
+                                                            GrouperGroupTypeEnum::ADMIN);
+      $resultsUpdate = $this->grouperAPI->getUserMemberships($userId,
+                                                             $actorUserId,
+                                                             GrouperGroupTypeEnum::UPDATE);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    return $this->removeDuplicates($resultsAdmin, $resultsUpdate);
+  }
+
+  /**
+   * Potential use was for creating an adhoc group by a user, not associated to WG.
+   *
+   * Gets all Stems/Folders where User is admin/owner
+   *
+   * @param   string  $userId
+   * @param   string  $actorUserId
+   *
+   * @return array Array of Stems/Folders from Grouper
+   * @throws GrouperLiteWidgetException
+   */
+  public function getOwnedStems(string $userId, string $actorUserId): array
+  {
+    try {
+      return $this->grouperAPI->getUserMemberships($userId,
+                                                   $actorUserId,
+                                                   GrouperGroupTypeEnum::ADMIN);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+  }
+
+  /**
+   * Search for Groups/Lists related to Search term.
+   *
+   * Will import all records the user can see and then do search in this code rather than call Grouper WS Search
+   * functionality. This is because the grouperName is autogenerated and this app needs to search
+   * attributes which the Grouper WS does not do.
+   *
+   * @param   string  $userId
+   * @param   string  $searchCriteria
+   * @param   string  $searchPage
+   * @param   array   $cfg
+   *
+   * @return array Records that meet search criteria
+   * @throws GrouperLiteWidgetException
+   * @since  COmanage Registry v4.4.0
+   */
+  public function getSearchedGroups(string $userId, string $actorUserId, string $searchCriteria, string $searchPage, array $cfg): array
+  {
+    $this->initApi($cfg);
+
+    try {
+      // Breakout page where search was called and forward to appropriate method for processing
+      $pageResults = isset($searchPage) ? $this->$searchPage(userId: $userId,
+                                                             actorUserId: $actorUserId,
+                                                             cfg: $cfg) : [];
+
+      $returnResults = [];
+
+      foreach ($pageResults as $result) {
+        $compare = $result;
+        unset($compare['extension']);
+        unset($compare['uuid']);
+        unset($compare['enabled']);
+        unset($compare['typeOfGroup']);
+        unset($compare['idIndex']);
+        $match = preg_grep("/$searchCriteria/i", $compare);
+        if (!empty($match)) {
+          $returnResults[] = $result;
+        }
+      }
+
+      return $searchCriteria == 'getSearchedGroups' ? $this->getFriendlyWorkingGroupName($returnResults, 'member')
+        : $returnResults;
+
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+  }
+
+  /**
+   * Determine if a User can use the Grouper Template to create a Working Group.
+   *
+   * @param   string  $userId      User ID
+   * @param   string  $groupName   Group Name
+   * @param   array   $cfg
+   *
+   * @return bool T for True and F for False
+   * @throws GrouperLiteWidgetException
+   * @since  COmanage Registry v4.4.0
+   */
+  public function isGroupMember(string $userId, string $groupName, array $cfg): bool
+  {
+    $this->initApi($cfg);
+
+    try {
+      $isMember = $this->grouperAPI->isMemberOfGroup($groupName, $userId);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    return (bool)$isMember;
+  }
+
+  /**
+   * Determine if a User can use the Grouper Template to create a Working Group.
+   *
+   * @param   string  $userId  User ID
+   * @param   array   $cfg
+   *
+   * @return bool
+   * @throws GrouperLiteWidgetException
+   * @since  COmanage Registry v4.4.0
+   */
+  public function isTemplateUser(string $userId, array $cfg): bool
+  {
+    $this->initApi($cfg);
+
+    try {
+      return $this->grouperAPI->isMemberOfGroup(GrouperSpecialGroups::TEMPLATE_CREATION_GROUP, $userId);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+  }
+
+  /**
+   * Internal process used by other functions to fetch Groups the User is a member of
+   *
+   * @param   string  $actorUserId
+   * @param   string  $userId
+   * @param   array   $cfg
+   *
+   * @return array Records of Groups from Grouper that the User belongs to
+   * @throws GrouperLiteWidgetException
+   * @since  COmanage Registry v4.4.0
+   */
+  private function memberOfGroups(string $actorUserId, string $userId, array $cfg)
+  {
+    $this->initApi($cfg);
+
+    try {
+      return $this->grouperAPI->getUserGroups($actorUserId, $userId);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+  }
+
+  /**
+   * Return all Groups the User can JOIN
+   * Get all Groups with Optin attribute set and display ones User can join.
+   * Will Match up with Groups User is already a member of to determine which Optin groups to not display
+   *
+   * @param   string  $userId
+   * @param   string  $actorUserId
+   * @param   array   $cfg
+   *
+   * @return array Listing of Optin groups available in Grouper
+   * @throws GrouperLiteWidgetException Captured in Controller
+   * @since  COmanage Registry v4.4.0
+   */
+  public function optinGroups(string $userId, string $actorUserId, array $cfg): array
+  {
+    $this->initApi($cfg);
+
+    try {
+      // Groups the user can join or leave
+      $joinOrLeave = $this->grouperAPI->getUserMemberships($userId,
+                                                           $actorUserId,
+                                                           GrouperGroupTypeEnum::OPTINS);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    try {
+      // Groups the user is a member of
+      $userGroups = $this->grouperAPI->getUserGroups($actorUserId, $userId);
+    } catch (Exception $e) {
+      CakeLog::write('error', __METHOD__ . ': An error occurred');
+      throw $e;
+    }
+
+    // I am currently not a member to any Group. Return everything
+    if(empty($userGroups)) {
+      return $joinOrLeave;
+    }
+
+    // Extract the names of the Groups the user is a member of
+    $userGroupsNames = Hash::extract($userGroups, '{n}.name');
+    // Return the groups the user can join and is not a member of
+    return array_values( // Restart indexing from 0(zero) on the final array
+      array_filter(      // Return the groups I am currently not a member
+        $joinOrLeave,
+        static fn($value) => !in_array($value['name'], $userGroupsNames)
+      )
+    );
+  }
+
+  /**
+   * Remove a member from a specific Grouper Group
+   *
+   * @param   string  $actorUserId
+   * @param   string  $groupName
+   * @param   string  $removeUserId
+   * @param   array   $cfg
+   *
+   * @return bool success of Request
+   * @throws GrouperLiteWidgetException Captured in Controller
+   * @throws JsonException Captured in Controller
+   * @since  COmanage Registry v4.4.0
+   */
+  public function removeGroupMember(string $actorUserId,
+                                    string $groupName,
+                                    string $removeUserId,
+                                    array $cfg): bool
+  {
+    $this->initApi($cfg);
+
+    return $this->grouperAPI->removeGroupMember($actorUserId, $groupName, $removeUserId);
+  }
 
   /**
    * Removes duplicates where the user is the owner and the updater of the group. Just one line instead of two.
@@ -840,32 +914,5 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
     }
 
     return $uniqueArr;
-  }
-
-
-  /**
-   * Breakout Working Groups from AdHoc Groups.
-   *
-   * @param array $recordSet
-   * @return array[]
-   *
-   */
-  public function breakoutWrkFromAdHocGroups(array $recordSet): array
-  {
-    $wgData = [];
-    $notWGData = [];
-    //Parse out the Working Groups from the Ad-hoc groups
-    foreach ($recordSet as $record) {
-      if (isset($record['WGName'])) {
-        $wgData[] = $record;
-      } else {
-        $notWGData[] = $record;
-      }
-    }
-
-    return [
-      'adhoc' => $notWGData,
-      'working' => $wgData
-    ];
   }
 }
