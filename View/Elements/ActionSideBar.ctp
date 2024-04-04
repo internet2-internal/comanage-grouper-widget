@@ -6,7 +6,7 @@
   })
 </script>
 
-<div id="right-sidebar">
+<aside id="right-sidebar">
   <div class="sidebar-content">
     <div class="font-weight-bold d-inline-flex align-items-center w-100">
       <em class="material-icons lg" aria-hidden="true">transfer_within_a_station</em>
@@ -36,6 +36,6 @@
     <?php endif; ?>
     <hr>
   </div>
-</div>
+</aside>
 
 

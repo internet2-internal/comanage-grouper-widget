@@ -113,7 +113,7 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
     if($ret) {
       $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_CREATED, 'Added');
       // I am registering a flash message. It will render after the frontend triggers a reload
-      $this->Flash->set("Act As {$fullName}" , ['key' => 'success']);
+      $this->Flash->set("Act As {$fullName} Enabled" , ['key' => 'success']);
 
       $args = [];
       $args['conditions']['ActAsPerson.id'] = $this->ActAsPerson->id;
@@ -159,12 +159,12 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
 
   public function delete():void
   {
-    $this->layout     = null;
-    $this->autoRender = false;
+    $this->request->allowMethod('ajax');
+    $this->layout = 'ajax';
 
     if(!$this->request->is('delete')
-        || $this->request->is('ajax')
-        || $this->request->is('restful')) {
+       && !$this->request->is('ajax')
+    ) {
       throw new RuntimeException('HTTP Method Not Allowed', HttpStatusCodesEnum::HTTP_METHOD_NOT_ALLOWED);
     }
 
@@ -190,19 +190,33 @@ class ActAsPeopleController extends GrouperLiteWidgetAppController
 
       $ret = $this->ActAsPerson->deleteAll($conditions, true, true);
     } catch(Exception $e) {
-      $err = filter_var($e->getMessage(),FILTER_SANITIZE_SPECIAL_CHARS);
-      $this->Flash->set($err, ['key' => 'error']);
+      $error = filter_var($e->getMessage(),FILTER_SANITIZE_SPECIAL_CHARS);
+      $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_INTERNAL_SERVER_ERROR, 'Other Error');
+      $this->set(compact('error'));
+      $this->set('_serialize', 'error');
+      return;
     }
 
     // Set flash message
-    if($ret) {
-      $this->Flash->set(_txt('er.deleted-a', ['Person']) , ['key' => 'success']);
-    } else {
-      $this->Flash->set(_txt('er.delete'), ['key' => 'error']);
+    if(!$ret) {
+      $error = ErrorsEnum::NotDeleted;
+      $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_BAD_REQUEST, 'Bad Request');
+      $this->set(compact('error'));
+      $this->set('_serialize', 'error');
+      return;
     }
 
-    // Redirect back to the plugin
-    $this->redirect($redirect);
+    // We will register a Flash message here. The frontend will reload and it will be rendered
+    $this->Flash->set('Act As Disabled', ['key' => 'success']);
+
+    // We do not redirect but we pass data back to the frontend because we
+    // want to keep the view structure as simple as possible. If we redirect we will
+    // have to add more JSON view infrastructure. We will let the frontend
+    // handle the redirect
+    $this->Api->restResultHeader(HttpStatusCodesEnum::HTTP_OK, 'Success');
+    $success = ['status' => 'Success', 'message' => 'Succeeded'];
+    $this->set(compact('success'));
+    $this->set('_serialize', 'success');
   }
 
 

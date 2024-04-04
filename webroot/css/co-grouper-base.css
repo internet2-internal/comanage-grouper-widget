@@ -66,6 +66,10 @@
     color: var(--link-hover);
 }
 
+.btn-grouper {
+    min-width: fit-content;
+}
+
 #subscribers.loading .loader {
     display: block;
 }

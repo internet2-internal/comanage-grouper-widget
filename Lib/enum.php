@@ -1,11 +1,11 @@
 <?php
 
 class ErrorsEnum {
+  const Conflict = ['status' => 'ERROR', 'message' => 'Already Exists'];
   const Error = ['status' => 'ERROR', 'message' => 'Error'];
   const Exception  = ['status' => 'ERROR', 'message' => 'Exception'];
   const NoAccess = ['status' => 'ERROR', 'message' => 'No Access'];
   const NotAdded = ['status' => 'ERROR', 'message' => 'Not Added'];
-  const Conflict = ['status' => 'ERROR', 'message' => 'Already Exists'];
   const NotDeleted = ['status' => 'ERROR', 'message' => 'Not Deleted'];
 }
 

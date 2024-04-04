@@ -147,8 +147,9 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
           return
         }
         this.rawData = await resp.json();
-        this.loading = false
-        
+        // Since we are reloading, we do not want to stop the spinner
+        // this.loading = false
+
         // Force reload here
         window.location.reload();
       },
