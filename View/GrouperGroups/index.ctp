@@ -1,27 +1,34 @@
 <!--nocache-->
-<?php $this->extend('/GrouperGroups/base'); ?>
-<?= $this->Html->script('GrouperLiteWidget.vue-router.js') ?>
-<?php $this->Html->addCrumb(_txt('pl.grouperlite.nav.memberships')); ?>
+<?php
+$this->extend('/GrouperGroups/base');
+
+// Add javascript
+print $this->Html->script('GrouperLiteWidget.vue-router.js');
+
+// Add Breadcrumb
+$this->Html->addCrumb(_txt('pl.grouperlite.title.dashboard'));
+
+
+$baseUrl = $vv_config['CoGrouperLiteWidget']['grouper_url'];
+$path = '/grouper/grouperUi/app/UiV2Main.index';
+$groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
+$grouperUrlBase = $baseUrl . $path . $groupOperation;
+
+$htmlId = 'act-as-picker';
+$suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
+?>
 <!--/nocache-->
 <div class="d-flex align-items-center mb-4">
-    <?php print $this->Html->image('GrouperLiteWidget.Grouper.jpg', array('class' => 'img-fluid mr-2', 'style' => 'height: 50px')); ?>
-    <h1 class="h2"><?= $title; ?></h1>
+    <?= $this->Html->image('GrouperLiteWidget.Grouper.jpg', ['class' => 'img-fluid mr-2', 'style' => 'height: 50px']) ?>
+    <h1 class="h2"><?= $vv_title ?></h1>
 </div>
 
 <script type="module">
-    <?php $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '' ?>
     import GrouperGroupsView from '<?= $this->webroot ?>grouper_lite_widget/js/grouper-groups-view.js<?= $suffix ?>';
     import GroupMember from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupMember.js<?= $suffix ?>';
     import GroupOptin from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupOptin.js<?= $suffix ?>';
     import GroupOwner from '<?= $this->webroot ?>grouper_lite_widget/js/page/GroupOwner.js<?= $suffix ?>';
     import UserManager from '<?= $this->webroot ?>grouper_lite_widget/js/page/UserManager.js<?= $suffix ?>';
-
-    <?php
-    $baseUrl = $vv_config['CoGrouperLiteWidget']['grouper_url'];
-    $path = '/grouper/grouperUi/app/UiV2Main.index';
-    $groupOperation = '?operation=UiV2Group.viewGroup&groupId=';
-    $grouperUrlBase = $baseUrl . $path . $groupOperation;
-    ?>
 
     const { VueRouter } = window;
 
@@ -54,8 +61,8 @@
         history: VueRouter.createWebHistory("<?= $this->webroot ?>grouper_lite_widget/grouper_groups"),
         routes,
     })
-    
 
+    // TODO: Create the provides only once
     const app = Vue.createApp({
         provide: {
             collapsed: <?= $vv_config['CoGrouperLiteWidget']['default_collapse'] == 'collapsed' ? 'true' : 'false' ?>,
@@ -63,7 +70,14 @@
             owner: <?= $vv_is_user_owner ? 'true' : 'false' ?>,
             url: "<?= $actionUrl ?? 'null' ?>",
             grouperUrl: "<?= $grouperUrlBase ?>",
-            view: "<?= $this->action; ?>",
+            view: "<?= $this->action ?>",
+            other: {
+              hasActAs: <?= (int)!empty($vv_act_as_people) ?>,
+              actAsRecordId: <?= $vv_act_as_record_id ?? -1 ?>,
+              actAsPerson: <?= json_encode($vv_act_as_people ?? []) ?>,
+              permissions: <?= json_encode($permissions, JSON_THROW_ON_ERROR) ?>
+            },
+            all: <?= json_encode($vv_cm_texts) ?>,
             txt: {
                 adhocHeading: "<?= $vv_config['CoGrouperLiteWidget']['adhoc_heading'] ?? 'Ad-hoc groups' ?>",
                 wgHeading: "<?= $vv_config['CoGrouperLiteWidget']['wg_heading'] ?? 'Working groups' ?>",
@@ -109,15 +123,13 @@
                     owner: "<?= _txt('pl.grouperlite.nav.groups-presided') ?>",
                     manager: "<?= _txt('pl.grouperlite.nav.users-presided') ?>",
                 },
-                columns: <?php print_r(json_encode(array(
-                    'name' => _txt('pl.grouperlite.table.name'),
-                    'role' => _txt('pl.grouperlite.table.role'),
-                    'description' => _txt('pl.grouperlite.table.description'),
-                    'status' => _txt('pl.grouperlite.table.status'),
-                    'action' => _txt('pl.grouperlite.table.action'),
-                ))) ?>,
+                columns: <?= json_encode(['name'        => _txt('pl.grouperlite.table.name'),
+                                          'role'        => _txt('pl.grouperlite.table.role'),
+                                          'description' => _txt('pl.grouperlite.table.description'),
+                                          'status'      => _txt('pl.grouperlite.table.status'),
+                                          'action'      => _txt('pl.grouperlite.table.action')],
+                                         JSON_THROW_ON_ERROR) ?>,
             },
-            
             api: {
                 co: <?= $vv_coid ?>,
                 glid: <?= $vv_config['CoGrouperLiteWidget']['id'] ?>,
@@ -142,21 +154,24 @@
 
     app.config.unwrapInjectedRef = true;
     app.use(router);
-
     app.mount('#grouper-lite-widget');
 </script>
 
-<style>
-.ui-autocomplete {
-    max-height: 240px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 20px;
-}
-</style>
-
-<div class="grouper-table">
-    <div id="grouper-lite-widget">
+<!--https://materializecss.com/icons.html -->
+<div id="content"
+     class="<?= isset($permissions['actAsAction']) && $permissions['actAsAction'] ? 'with-sidebar' : '' ?>">
+    <div id="grouper-lite-widget" class="mb-2 mb-lg-0">
         <router-view></router-view>
     </div>
+    <?php if(isset($permissions['actAsAction']) && $permissions['actAsAction']): ?>
+      <!--  XXX Currently the action sidebar has hardcoded staff since we only have one user case
+                As soon as we have more we need to refactor and generalize the implementation -->
+      <?= $this->element('ActionSideBar',
+                         compact('vv_config',
+                                 'vv_act_as_people',
+                                 'vv_coid',
+                                 'vv_is_user_owner',
+                                 'htmlId')
+      ) ?>
+    <?php endif; ?>
 </div>

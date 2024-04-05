@@ -28,6 +28,7 @@
 App::uses('Validator', 'Vendor/cakephp/Validation');
 App::uses('CoGrouperLite', 'GrouperLiteWidget.Model/');
 App::uses('GrouperGroup', 'GrouperLiteWidget.Model/');
+App::uses('ActAsPerson', 'GrouperLiteWidget.Model/');
 App::uses('Identifier', 'Model');
 
 /**
@@ -37,21 +38,29 @@ App::uses('Identifier', 'Model');
  */
 class GrouperGroupsController extends GrouperLiteWidgetAppController
 {
-  public $helpers = array('Html', 'Form', 'Flash');
+  public $helpers = ['Html', 'Form', 'Flash'];
 
   // Dynamic properties are deprecated, so we will define the property here
   private $userId = null;
+  private $actAsIdentifier = null;
 
-  public $uses = array(
+  public $uses = [
     'GrouperLiteWidget.GrouperGroup',
     'GrouperLiteWidget.CoGrouperLiteWidget',
+    'GrouperLiteWidget.ActAsPerson',
     'Identifier',
-    'CoPerson');
+    'CoPerson'
+  ];
 
-  public $components = array('Flash', 'Paginator', 'RequestHandler', 'Security' => array(
-    'validatePost' => false,
-    'csrfUseOnce' => false
-  ));
+  public $components = [
+    'Flash',
+    'Paginator',
+    'RequestHandler',
+    'Security' => [
+      'validatePost' => false,
+      'csrfUseOnce' => false
+    ]
+  ];
 
   public $name = 'GrouperGroups';
 
@@ -75,7 +84,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                                                    : $groupName;
 
     try {
-      if(!$this->GrouperGroup->addGroupMember($this->userId,
+      if(!$this->GrouperGroup->addGroupMember($this->getActAsIdentifier(),
                                               $groupNameFormatted,
                                               $addUserId,
                                               $this->CoGrouperLiteWidget->getConfig())) {
@@ -94,8 +103,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   /**
    * Overrides parent beforeFilter to verify that Session contains the correct API settings.
    *
-   * @return CakeResponse|void|null
-   *
+   * @return void
    */
   public function beforeFilter()
   {
@@ -106,7 +114,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                              HttpStatusCodesEnum::HTTP_BAD_REQUEST);
     }
     $this->response->disableCache();
-    $this->RequestHandler->addInputType('json', array('json_decode', true));
+    $this->RequestHandler->addInputType('json', ['json_decode', true]);
 
     $this->Security->unlockedActions = [
       'removeSubscriber',
@@ -120,16 +128,61 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 
     // Get the config
     $args = array();
-    $args['conditions']['CoGrouperLiteWidget.id'] = $this->request->params["named"]["glid"];
+    $args['conditions']['CoGrouperLiteWidget.id'] = $this->request->params['named']['glid'];
     $args['contain'] = false;
     $cfg = $this->CoGrouperLiteWidget->find('first', $args);
     // Set the config so that everybody can access it
     $this->CoGrouperLiteWidget->setConfig($cfg);
+
+    // XXX We will make the ActAs calculations here the beforeRender callback does not always fire
+    //     This is happening because we have a mixed schema with API calls as well as MVC structure.
+    // Get the ActAs User Data
+    $roles = $this->Role->calculateCMRoles();
+    $co_person_id = $roles['copersonid'];
+    // Get the act as data from the database
+    if(!empty($co_person_id)) {
+      $args = [];
+      $args['conditions']['ActAsPerson.co_person_id'] = $co_person_id;
+      $args['contain'] = false;
+      $act_as_record = $this->ActAsPerson->find('first', $args);
+    }
+    $this->set('vv_act_as_people', []);
+
+    // Get ActAs configuration
+    if(!empty($act_as_record)) {
+      $act_as_person = $this->GrouperGroup->dataConstructForPicker($this->cur_co['Co']['id'],
+                                                                   PeoplePickerModeEnum::All,
+                                                                   [$act_as_record['ActAsPerson']['act_as_co_person_id']]);
+      $this->set('vv_act_as_people', $act_as_person);
+      $this->set('vv_act_as_record_id', $act_as_record['ActAsPerson']['id']);
+      $act_as_identifier = $this->GrouperGroup->getIdentifierFromPersonId($act_as_record['ActAsPerson']['act_as_co_person_id'],
+                                                                          $cfg['CoGrouperLiteWidget']['identifier_type']);
+      $this->setActAsIdentifier($act_as_identifier);
+    }
+
+    // XXX Localizations
+    // Get all the localizations in an array
+    global $cm_texts;
+    global $cm_lang;
+
+    $texts = [];
+
+    foreach(array_keys($cm_texts[$cm_lang]) as $k) {
+      if(!is_array($cm_texts[$cm_lang][$k])
+        // Also skip strings that can already be dynamically changed
+        && !preg_match('/^em\./', $k)) {
+        $texts[$k] = $cm_texts[$cm_lang][$k];
+      }
+    }
+
+    ksort($texts);
+
+    $this->set('vv_cm_texts', Hash::expand($texts));
   }
 
   /**
    * Callback after controller methods are invoked but before views are rendered.
-   * - precondition: Request Handler component has set $this->request
+   * - Precondition: A request Handler component has set $this->request
    *
    * @since  COmanage Registry v4.4.0
    */
@@ -139,19 +192,30 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $cfg = $this->CoGrouperLiteWidget->getConfig();
     $this->set('vv_config', $cfg);
 
-    $this->set('title', _txt('pl.grouperlite.title.groupmember'));
-    $this->set('vv_is_user_owner', $this->GrouperGroup->isUserGroupOwner($this->userId ?? '', $cfg) );
+    $this->set('vv_title', _txt('pl.grouperlite.title.dashboard'));
+    $this->set('vv_coid', $this->cur_co['Co']['id']);
+
+    $roles = $this->Role->calculateCMRoles();
+    $this->set('vv_copersonid', $roles['copersonid'] ?? null);
+    $this->set('vv_picker_mode', PeoplePickerModeEnum::All);
+
+    $this->set('vv_act_as_identifier', $this->getActAsIdentifier());
+    $this->set('vv_is_user_owner',
+               $this->GrouperGroup->isUserGroupOwner($this->getUserId(),
+                                                     $this->getActAsIdentifier(),
+                                                     $cfg)
+    );
 //    $this->set('vv_is_template_user', $this->GrouperGroup->isTemplateUser($this->userId ?? '', $cfg) );
 //    $this->set('vv_is_grouper_visible', $this->GrouperGroup->isGrouperVisible($this->userId ?? '', $cfg));
-    $this->set('vv_coid', $this->cur_co['Co']['id']);
   }
 
   /**
-   * @return null
+   * @return null|string
    */
-  public function getUserId()
+  public function getActAsIdentifier(): ?string
   {
-    return $this->userId;
+    //If the actor Identifier is not set we will return the current user
+    return $this->actAsIdentifier ?? $this->getUserId();
   }
 
   /**
@@ -179,6 +243,14 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 
     $this->set(compact('matches'));
     $this->set('_serialize', 'matches');
+  }
+
+  /**
+   * @return null|string
+   */
+  public function getUserId(): null|string
+  {
+    return $this->userId;
   }
 
   /**
@@ -227,7 +299,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                                                    : $groupName;
 
     try {
-      $subscribers = $this->GrouperGroup->getGroupMembers($this->userId,
+      $subscribers = $this->GrouperGroup->getGroupMembers($this->getActAsIdentifier(),
                                                           $groupNameFormatted,
                                                           $this->CoGrouperLiteWidget->getConfig());
     } catch (Exception $e) {
@@ -246,6 +318,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     //Set initial setting
     $arguments = [
       'userId' => $this->userId,
+      'actorUserId' => $this->getActAsIdentifier(),
       'cfg' => $this->CoGrouperLiteWidget->getConfig()
     ];
 
@@ -255,7 +328,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 
       //Add settings for search Owned Groups
       $arguments['searchCriteria'] = $searchCriteria;
-      $arguments['searchPage'] = 'ownerGroups';
+      $arguments['searchPage'] = 'getOwnedGroups';
 
       $func = 'getSearchedGroups';
       $errorHint = 'Search';
@@ -287,6 +360,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     //Set initial setting
     $arguments = [
       'userId' => $this->userId,
+      'actorUserId' => $this->getActAsIdentifier(),
       'cfg' => $this->CoGrouperLiteWidget->getConfig()
     ];
 
@@ -331,6 +405,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     //Set initial setting
     $arguments = [
       'userId' => $this->userId,
+      'actorUserId' => $this->getActAsIdentifier(),
       'cfg' => $this->CoGrouperLiteWidget->getConfig()
     ];
 
@@ -374,7 +449,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   {
     if ($this->request->is('post')) {
       try {
-        $status = $this->GrouperGroup->createGroupWithTemplate($this->userId,
+        $status = $this->GrouperGroup->createGroupWithTemplate($this->getActAsIdentifier(),
                                                                $this->request->data,
                                                                $this->CoGrouperLiteWidget->getConfig());
 
@@ -415,20 +490,21 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   public function isAuthorized(): array|bool
   {
     $roles = $this->Role->calculateCMRoles();
+    $this->set('roles', $roles);
+    $pids = $this->parsePersonID($this->request->data);
+
     $cfg = $this->CoGrouperLiteWidget->getConfig();
     // Find the identifier
-    $args = array();
-    $args['conditions']['Identifier.type'] = $cfg['CoGrouperLiteWidget']['identifier_type'];
-    $args['conditions']['Identifier.status'] = SuspendableStatusEnum::Active;
-    $args['conditions']['Identifier.co_person_id'] = $roles['copersonid'];
-    $args['contain'] = false;
+    $copersonid = !empty($roles['copersonid']) ? $roles['copersonid'] : $pids['copersonid'];
+    $this->setUserId($this->GrouperGroup->getIdentifierFromPersonId($copersonid,
+                                                                    $cfg['CoGrouperLiteWidget']['identifier_type']));
 
-    $identifiers = $this->Identifier->find('first', $args);
-    if(!empty($identifiers)
-      && is_array($identifiers)
-      && isset($identifiers['Identifier']['identifier'])
-    ) {
-      $this->setUserId($identifiers['Identifier']['identifier']);
+    // Find if the user belongs to Group
+    $eligibleGroup = $cfg['CoGrouperLiteWidget']['act_as_grp_name'];
+    $isActAsEligibilityGroupmember = false;
+
+    if(!empty($eligibleGroup)) {
+      $isActAsEligibilityGroupmember = $this->GrouperGroup->isGroupMember($this->getUserId(), $eligibleGroup, $cfg);
     }
 
     // Determine what operations this user can perform
@@ -454,6 +530,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $p['joinGroup'] = ($roles['cmadmin'] || $roles['coadmin'] || $roles['comember']);
     $p['leaveGroup'] = ($roles['cmadmin'] || $roles['coadmin'] || $roles['comember']);
     $p['groupcreatetemplate'] = ($roles['cmadmin'] || $roles['coadmin'] || $roles['comember']);
+    $p['actAsAction'] = $isActAsEligibilityGroupmember;
 
     $this->set('permissions', $p);
 
@@ -476,7 +553,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
 
     try {
       // Add myself
-      if(!$this->GrouperGroup->addGroupMember($this->userId,
+      if(!$this->GrouperGroup->addGroupMember($this->getActAsIdentifier(),
                                               $groupName,
                                               $this->userId,
                                               $this->CoGrouperLiteWidget->getConfig())) {
@@ -503,7 +580,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $groupName    = urldecode($this->request->query['GroupName']);
 
     try {
-      if(!$this->GrouperGroup->removeGroupMember($this->userId,
+      if(!$this->GrouperGroup->removeGroupMember($this->getActAsIdentifier(),
                                                  $groupName,
                                                  $this->userId,
                                                  $this->CoGrouperLiteWidget->getConfig())) {
@@ -562,7 +639,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                                                      : $groupName;
 
     try {
-      if(!$this->GrouperGroup->removeGroupMember($this->userId,
+      if(!$this->GrouperGroup->removeGroupMember($this->getActAsIdentifier(),
                                                  $groupNameFormatted,
                                                  $remUserId,
                                                  $this->CoGrouperLiteWidget->getConfig())) {
@@ -606,9 +683,17 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
-   * @param   null  $userId
+   * @param   null|string  $actAsIdentifier
    */
-  private function setUserId($userId): void
+  public function setActAsIdentifier(?string $actAsIdentifier): void
+  {
+    $this->actAsIdentifier = $actAsIdentifier;
+  }
+
+  /**
+   * @param   null|string  $userId
+   */
+  private function setUserId(?string $userId): void
   {
     $this->userId = $userId;
   }
@@ -638,7 +723,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $memberId = urldecode($this->request->query['memberid']);
 
     try {
-      $groupsimanage = $this->GrouperGroup->getManagedUsers($this->userId,
+      $groupsimanage = $this->GrouperGroup->getManagedUsers($this->getActAsIdentifier(),
                                                             $memberId,
                                                             $cfg);
     } catch (Exception $e) {
@@ -655,10 +740,10 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
-   * Override the default sanity check performed in AppController
+   * Override the default check performed in AppController
    *
    * @since  COmanage Registry v4.3.0
-   * @return Boolean True if sanity check is successful
+   * @return Boolean True if check is successful
    */
 
   public function verifyRequestedId(): bool

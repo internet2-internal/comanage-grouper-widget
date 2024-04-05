@@ -30,7 +30,8 @@ export default {
                     <td v-if="columns.indexOf('description') > -1">{{ group.description || txt.descrZeroState }}</td>
                     <td v-if="columns.indexOf('status') > -1">{{ groupStatus(group?.enabled) }}</td>
                     <td>
-                        <span class="d-flex flex-row justify-content-center align-items-center" v-if="!group.loading">
+                        <span v-if="!group.loading"
+                              class="d-flex flex-row justify-content-center align-items-center">
                             <!-- My memberships view(Join or leave Group) -->
                             <template v-if="showOptAction(group)">
                                 <button
