@@ -159,6 +159,25 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
                                                                           $cfg['CoGrouperLiteWidget']['identifier_type']);
       $this->setActAsIdentifier($act_as_identifier);
     }
+
+    // XXX Localizations
+    // Get all the localizations in an array
+    global $cm_texts;
+    global $cm_lang;
+
+    $texts = [];
+
+    foreach(array_keys($cm_texts[$cm_lang]) as $k) {
+      if(!is_array($cm_texts[$cm_lang][$k])
+        // Also skip strings that can already be dynamically changed
+        && !preg_match('/^em\./', $k)) {
+        $texts[$k] = $cm_texts[$cm_lang][$k];
+      }
+    }
+
+    ksort($texts);
+
+    $this->set('vv_cm_texts', Hash::expand($texts));
   }
 
   /**

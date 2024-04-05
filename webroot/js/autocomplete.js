@@ -23,7 +23,7 @@ export default {
             default: ''
         }
     },
-    inject: ['txt', 'api'],
+    inject: ['txt', 'api', 'all'],
     data() {
         return {
             search: '',

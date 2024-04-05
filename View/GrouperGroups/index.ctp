@@ -75,8 +75,9 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
               hasActAs: <?= (int)!empty($vv_act_as_people) ?>,
               actAsRecordId: <?= $vv_act_as_record_id ?? -1 ?>,
               actAsPerson: <?= json_encode($vv_act_as_people ?? []) ?>,
-              permissions: <?= json_encode($permissions, JSON_THROW_ON_ERROR) ?>,
+              permissions: <?= json_encode($permissions, JSON_THROW_ON_ERROR) ?>
             },
+            all: <?= json_encode($vv_cm_texts) ?>,
             txt: {
                 adhocHeading: "<?= $vv_config['CoGrouperLiteWidget']['adhoc_heading'] ?? 'Ad-hoc groups' ?>",
                 wgHeading: "<?= $vv_config['CoGrouperLiteWidget']['wg_heading'] ?? 'Working groups' ?>",

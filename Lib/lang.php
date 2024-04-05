@@ -1,6 +1,6 @@
 <?php
 
-$cm_grouper_lite_widget_texts['en_US'] = array(
+$cm_grouper_lite_widget_texts['en_US'] = [
   'pl.grouperlite.config.display.title' => 'Grouper Configuration Settings',
   'pl.grouperlite.config.edit.title' => 'Edit Grouper Configuration Settings',
   'pl.grouperlite.config.grouper-url' => 'Grouper Site URL',
@@ -179,4 +179,4 @@ $cm_grouper_lite_widget_texts['en_US'] = array(
   'pl.grouperlite.members.empty' => 'This group has no member OR you are not authorized to see the members of this group.',
 
   'er.grouperlite.glid'    => 'Named parameter glid was not found',
-);
+];
