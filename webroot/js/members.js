@@ -34,7 +34,7 @@ export default {
         remove: Boolean,
         default: false
     },
-    inject: ['txt', 'api'],
+    inject: ['txt', 'api', 'other'],
     components: {
         Loader,
         Autocomplete
@@ -163,7 +163,8 @@ export default {
                         <div class="d-flex mb-4">
                             <form id="add-user-form" class="add-user-form w-100">
                                 <label class="sr-only" for="addUser">{{ txt.search }}</label>
-                                <autocomplete @callback="(item) => addSubscriber(item)" :forceDisableBtn="loading"/>
+                                <autocomplete @callback="(item) => addSubscriber(item)"
+                                             :forceDisable="loading || this.other.hasActAs"/>
                             </form>
                         </div>
                     </div>
@@ -182,7 +183,9 @@ export default {
                                         {{ subscriber.id }}
                                     </td>
                                     <td v-if="remove">
-                                        <button :disabled="disabled.indexOf(subscriber.id) > -1" @click="removeSubscriber(group, subscriber)" class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap member-del-btn">
+                                        <button :disabled="disabled.indexOf(subscriber.id) > -1 || this.other.hasActAs"
+                                                @click="removeSubscriber(group, subscriber)"
+                                                class="btn btn-grouper btn-block btn-danger btn-sm m-1 text-nowrap member-del-btn">
                                             {{ txt.remove }}
                                         </button>
                                     </td>

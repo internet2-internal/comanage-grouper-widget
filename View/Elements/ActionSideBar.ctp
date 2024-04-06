@@ -24,6 +24,7 @@
       <?= $this->element('ActAsPeopleAutocomplete',
                          compact('vv_config',
                                  'vv_coid',
+                                 'vv_act_as_people',
                                  'vv_is_user_owner',
                                  'htmlId')
       )?>

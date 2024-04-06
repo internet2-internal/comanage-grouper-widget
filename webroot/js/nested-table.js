@@ -39,7 +39,10 @@ export default {
                     <collapse :default="collapsed" v-slot="{toggle, show}">
                         <tr class="table-light collapse-wg-working-group-parent">
                             <td :colspan="columns.length - 2">
-                                <button @click="toggle" type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" role="button" :aria-expanded="show ? 'false' : 'true'">  
+                                <button @click="toggle"
+                                        type="button"
+                                        class="btn btn-link btn-text collapse-btn fw-bold m-0"
+                                        role="button" :aria-expanded="show ? 'false' : 'true'">  
                                     <span class="grpr-popover-toggle">
                                         {{ wggroup.WGShowName || "No Name" }}
                                         <em class="material-icons mt-0 ml-1 ml-1" aria-hidden="true">{{ show ? 'arrow_drop_down' : 'arrow_right' }}</em>

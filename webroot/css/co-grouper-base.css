@@ -22,6 +22,16 @@
     font-size: 0.8rem;
 }
 
+button:disabled,
+input[type=button]:disabled,
+input[type=button][disabled],
+button[disabled]{
+    background:#999 !important;
+    color:#ffffff !important;
+    border: none !important;
+    cursor: not-allowed;
+}
+
 #content .material-icons.lg {
     font-size: 1.2rem;
 }

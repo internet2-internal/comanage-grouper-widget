@@ -10,7 +10,7 @@ export default {
             type: String,
             default: 'add'
         },
-        forceDisableBtn: {
+        forceDisable: {
             type: Boolean,
             default: false
         },
@@ -23,7 +23,7 @@ export default {
             default: ''
         }
     },
-    inject: ['txt', 'api', 'all'],
+    inject: ['txt', 'api', 'other'],
     data() {
         return {
             search: '',
@@ -45,7 +45,7 @@ export default {
         enableBtnFunc() {
             // The minimum length that i start search is 3. So we only enable the button when
             // the input text value has at least three characters
-            return this.enableBtn && !this.forceDisableBtn
+            return this.enableBtn && !this.forceDisable
         },
     },
     computed: {
@@ -62,6 +62,9 @@ export default {
         this.url = `${this.api.find}?co=${this.api.co}&mode=${this.api.mode}&page=${this.page}&limit=${this.limit}`
         input.autocomplete({
             source: ( request, response ) => {
+                if(this.forceDisable) {
+                    return ["Not allowed"]
+                }
                 $(`#autocomplete-search-container-${this.action} .co-loading-mini`).show();
                 $.ajax({
                     url: this.url,
@@ -117,6 +120,7 @@ export default {
                        name="display"
                        class="form-control"
                        v-model="search"
+                       :disabled="this.forceDisable"
                        :placeholder="txt.peoplePickerPlaceHolder"/>
                 <span class="co-loading-mini"><span></span><span></span><span></span></span>
             </span>
