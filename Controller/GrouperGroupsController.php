@@ -248,10 +248,15 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
+   * @param   bool  $self   By passes the actAsIdentifier condition
+   *
    * @return null|string
    */
-  public function getUserId(): ?string
+  public function getUserId(bool $self = false): ?string
   {
+    if($self) {
+      return $this->userId;
+    }
     // XXX We are anot acting as but we are impersonating an other user. As a result
     //     both the actor and the user need to have the same identifier
     return $this->actAsIdentifier ?? $this->userId;
@@ -508,7 +513,8 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $isActAsEligibilityGroupmember = false;
 
     if(!empty($eligibleGroup)) {
-      $isActAsEligibilityGroupmember = $this->GrouperGroup->isGroupMember($this->getUserId(), $eligibleGroup, $cfg);
+      $isActAsEligibilityGroupmember = $this->GrouperGroup->isGroupMember($this->getUserId(self: true),
+                                                                          $eligibleGroup, $cfg);
     }
 
     // Determine what operations this user can perform
