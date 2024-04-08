@@ -11,6 +11,7 @@ export default {
             return status === 'T' ? 'Enabled' : 'Disabled'
         }
     },
+    inject: ['txt', 'api', 'other'],
     created() {},
     template: /*html*/`
         <table class="table w-100 mb-0" v-if="groups.length > 0">
@@ -38,7 +39,7 @@ export default {
                                     v-if="$attrs.onJoinGroup"
                                     @click="$emit('joinGroup', group)"
                                     class="btn btn-sm btn-block text-nowrap m-1 btn-success" type="button"
-                                    :disabled="group.loading">
+                                    :disabled="group.loading || this.other.hasActAs">
                                     {{ txt.join }}
                                     &nbsp;
                                     <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person }}</em>
@@ -47,7 +48,7 @@ export default {
                                     v-if="$attrs.onLeaveGroup"
                                     @click="$emit('leaveGroup', group)"
                                     class="btn btn-sm btn-block text-nowrap m-1 btn-danger" type="button"
-                                    :disabled="group.loading">
+                                    :disabled="group.loading || this.other.hasActAs">
                                     {{ txt.leave }}<em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person_off }}</em>
                                 </button>
                             </template>
@@ -57,6 +58,7 @@ export default {
                                 class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
                                 @click="$emit('showSubscribers', group)"
                                 :data-id="encodeURIComponent(group.name)"
+                                :disabled="this.other.hasActAs"
                                 :data-name="group.displayExtension">{{ txt.members }}<em class="material-icons mt-0 ml-1" aria-hidden="true">group</em>
                             </button>
                             <!-- Remove from Group i manage -->
@@ -64,7 +66,7 @@ export default {
                                 v-if="$attrs.onRemoveUser"
                                 class="btn btn-sm btn-block text-nowrap m-1 btn-danger" type="button"
                                 @click="$emit('removeUser', group)"
-                                :disabled="group.loading"
+                                :disabled="group.loading || this.other.hasActAs"
                                 :data-id="encodeURIComponent(group.name)"
                                 :data-name="group.displayExtension">
                                     {{ txt.remove }}<em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person_off }}</em>

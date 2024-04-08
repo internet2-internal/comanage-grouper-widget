@@ -165,7 +165,6 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
       <Autocomplete v-if="!loading"
                     @callback="(item) => addUser(item)"
                     :action="action"
-                    :forceDisableBtn="loading"
                     icon=""/>
     `
   });
