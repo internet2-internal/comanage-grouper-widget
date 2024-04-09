@@ -913,6 +913,6 @@ class GrouperGroup extends GrouperLiteWidgetAppModel
       }
     }
 
-    return $uniqueArr;
+    return array_values($uniqueArr);
   }
 }
