@@ -6,8 +6,12 @@ export default {
         Table
     ],
     data() {},
-    computed: {
+    methods: {
+        groupStatus(status) {
+            return status === 'T' ? 'Enabled' : 'Disabled'
+        }
     },
+    inject: ['txt', 'api', 'other'],
     created() {},
     template: /*html*/`
         <table class="table w-100 mb-0" v-if="groups.length > 0">
@@ -20,44 +24,60 @@ export default {
                 <tr v-for="group in groups" class="collapse-adhoc-group-parent">
                     <td class="pl-3" v-if="columns.indexOf('name') > -1">
                         <span v-popover="group.name" class="grpr-popover-toggle">
-                            {{ group.friendlyName || 'No Name' }}
+                            {{ group.displayExtension || 'No Name' }}
                         </span>
                     </td>
                     <td v-if="columns.indexOf('role') > -1">&mdash;</td>
                     <td v-if="columns.indexOf('description') > -1">{{ group.description || txt.descrZeroState }}</td>
-                    <td v-if="columns.indexOf('status') > -1">{{ group.enabled && group.enabled === 'T' ? 'Enabled' : 'Disabled' }}</td>
+                    <td v-if="columns.indexOf('status') > -1">{{ groupStatus(group?.enabled) }}</td>
                     <td>
-                        <span class="d-flex flex-row justify-content-center align-items-center" v-if="!group.loading">
+                        <span v-if="!group.loading"
+                              class="d-flex flex-row justify-content-center align-items-center">
+                            <!-- My memberships view(Join or leave Group) -->
                             <template v-if="showOptAction(group)">
                                 <button
                                     v-if="$attrs.onJoinGroup"
                                     @click="$emit('joinGroup', group)"
                                     class="btn btn-sm btn-block text-nowrap m-1 btn-success" type="button"
-                                    :disabled="group.loading">
+                                    :disabled="group.loading || this.other.hasActAs">
                                     {{ txt.join }}
                                     &nbsp;
-                                    <em class="material-icons mt-0" aria-hidden="true">{{ person }}</em>
+                                    <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person }}</em>
                                 </button>
                                 <button
                                     v-if="$attrs.onLeaveGroup"
                                     @click="$emit('leaveGroup', group)"
                                     class="btn btn-sm btn-block text-nowrap m-1 btn-danger" type="button"
-                                    :disabled="group.loading">
-                                    {{ txt.leave }}
-                                    &nbsp;
-                                    <em class="material-icons mt-0" aria-hidden="true">{{ person_off }}</em>
+                                    :disabled="group.loading || this.other.hasActAs">
+                                    {{ txt.leave }}<em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person_off }}</em>
                                 </button>
                             </template>
+                            <!-- Show group members -->
                             <button 
                                 v-if="$attrs.onShowSubscribers"
                                 class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap members-btn"
                                 @click="$emit('showSubscribers', group)"
                                 :data-id="encodeURIComponent(group.name)"
-                                :data-name="group.friendlyName">{{ txt.members }}<em class="material-icons mt-0" aria-hidden="true">group</em>
+                                :disabled="this.other.hasActAs"
+                                :data-name="group.displayExtension">{{ txt.members }}<em class="material-icons mt-0 ml-1" aria-hidden="true">group</em>
                             </button>
-                            <a v-if="grouper && owner" :href="grouperUrl + group.uuid" class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap" target="_blank" role="button">
+                            <!-- Remove from Group i manage -->
+                            <button 
+                                v-if="$attrs.onRemoveUser"
+                                class="btn btn-sm btn-block text-nowrap m-1 btn-danger" type="button"
+                                @click="$emit('removeUser', group)"
+                                :disabled="group.loading || this.other.hasActAs"
+                                :data-id="encodeURIComponent(group.name)"
+                                :data-name="group.displayExtension">
+                                    {{ txt.remove }}<em class="material-icons mt-0 ml-1" aria-hidden="true">{{ person_off }}</em>
+                            </button>
+                            <!-- -->
+                            <a v-if="grouper && owner" :href="grouperUrl + group.uuid"
+                                                       target="_blank"
+                                                       class="btn btn-grouper btn-block btn-sm btn-success mt-0 text-nowrap"
+                                                       role="button">
                                 {{ txt.grouper }} &nbsp;
-                                <em class="material-icons mt-0" aria-hidden="true">link</em>
+                                <em class="material-icons mt-0 ml-1" aria-hidden="true">link</em>
                             </a>
                         </span>
                         <span v-else>
@@ -75,7 +95,7 @@ export default {
                             role="button"
                             :aria-expanded="!show ? 'false' : 'true'">
                             {{ config.wgHeading || 'Working groups' }}
-                            <em class="material-icons mt-0" aria-hidden="true">{{ !show ? 'arrow_right' : 'arrow_drop_down'}}</em>
+                            <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ !show ? 'arrow_right' : 'arrow_drop_down'}}</em>
                         </button>
                     </td>
                 </tr>
@@ -89,7 +109,7 @@ export default {
                                 <button @click="toggle" type="button" class="btn btn-link btn-text collapse-btn fw-bold m-0" role="button" :aria-expanded="show ? 'false' : 'true'">  
                                     <span class="grpr-popover-toggle">
                                         {{ wggroup.WGShowName || "No Name" }}
-                                        <em class="material-icons mt-0" aria-hidden="true">{{ show ? 'arrow_drop_down' : 'arrow_right' }}</em>
+                                        <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ show ? 'arrow_drop_down' : 'arrow_right' }}</em>
                                     </span>
                                 </button>
                             </td>
@@ -119,7 +139,7 @@ export default {
 /*<template v-if="showOptAction(group)">
                                 <slot name="actionform"
                                     :groupname="group.name"
-                                    :groupdisplayname="group.friendlyName"
+                                    :groupdisplayname="group.displayExtension"
                                     :txt="txt"
                                     :actionlabel="action === 'leavegroup' ? txt.leave : txt.join"
                                     :actionicon="action === 'leavegroup' ? 'person_off' : 'person'"
@@ -136,7 +156,7 @@ export default {
                             role="button"
                             :aria-expanded="[!show ? 'false' : 'true']">
                             {{ txt.adhocHeading }}
-                            <em class="material-icons mt-0" aria-hidden="true">{{ !show ? 'arrow_right' : 'arrow_drop_down' }}</em>
+                            <em class="material-icons mt-0 ml-1" aria-hidden="true">{{ !show ? 'arrow_right' : 'arrow_drop_down' }}</em>
                         </button>
                     </td>
                 </tr>

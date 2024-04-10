@@ -42,7 +42,6 @@ export default {
             const resp = await fetch(`${apiPath}`, {
                 headers: {
                     "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 method: "GET"
             });
@@ -58,17 +57,16 @@ export default {
             group.loading = true;
             const resp = await fetch(`${this.api.leave}?GroupName=${group.name}&GroupDisplayName=${group.displayName}`, {
                 headers: {
-                    "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                    "Accept": "application/json"
                 },
                 method: "DELETE"
             });
             if (resp.ok) {
                 this.loadGroups(this.apiPath, this.query, false);
-                generateFlash(`${this.txt.leaveSuccess} ${group.friendlyName}`, 'success');
+                generateFlash(`${this.txt.leaveSuccess} ${group.displayExtension}`, 'success');
             } else {
                 this.error = resp;
-                generateFlash(`${this.txt.leaveError} ${group.friendlyName}`, 'error');
+                generateFlash(`${this.txt.leaveError} ${group.displayExtension}`, 'error');
             }
         },
         async joinGroup(group) {
@@ -76,17 +74,15 @@ export default {
             group.loading = true;
             const resp = await fetch(`${this.api.join}?GroupName=${group.name}&GroupDisplayName=${group.displayName}`, {
                 headers: {
-                    "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                method: "DELETE"
+                    "Accept": "application/json"
+                }
             });
             if (resp.ok) {
                 this.loadGroups(this.apiPath, this.query, false);
-                generateFlash(`${this.txt.joinSuccess} ${group.friendlyName}`, 'success');
+                generateFlash(`${this.txt.joinSuccess} ${group.displayExtension}`, 'success');
             } else {
                 this.error = resp;
-                generateFlash(`${this.txt.joinError} ${group.friendlyName}`, 'error');
+                generateFlash(`${this.txt.joinError} ${group.displayExtension}`, 'error');
             }
         }
     },

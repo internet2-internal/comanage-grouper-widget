@@ -25,14 +25,14 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-App::uses('GrouperApiAccess', 'GrouperLite.Lib/');
+App::uses('GrouperApiAccess', 'GrouperLiteWidget.Lib/');
 
 /**
  * Class GrouperAttribute
  *
  * Model class to get attributes from Grouper
  */
-class GrouperAttribute extends GrouperLiteAppModel
+class GrouperAttribute extends GrouperLiteWidgetAppModel
 {
 
   /** @var string $name used by CakePHP for locating model */
@@ -44,9 +44,9 @@ class GrouperAttribute extends GrouperLiteAppModel
   /**
    * Used to instantiate API class
    */
-  private function initApi() {
+  private function initApi(array $cfg) {
     if ($this->grouperAPI == null) {
-      $this->grouperAPI = new GrouperApiAccess();
+      $this->grouperAPI = new GrouperApiAccess($cfg);
     }
   }
 
@@ -55,10 +55,10 @@ class GrouperAttribute extends GrouperLiteAppModel
    *
    * @param string $groupName Name of Group
    * @return array Attributes in Grouper for this Group
-   * @throws GrouperLiteException
+   * @throws GrouperLiteWidgetException
    */
   public function getGroupAttributes(string $groupName) {
-    $this->initApi();
+    $this->initApi($cfg);
 
     try {
       $args = array();

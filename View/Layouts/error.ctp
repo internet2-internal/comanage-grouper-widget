@@ -29,9 +29,9 @@ $cakeDescription = __d('cake_dev', 'CakePHP: the rapid development php framework
 
 		echo $this->Html->css('cake.generic');
 
-		echo $this->fetch('GrouperLite.meta');
-		echo $this->fetch('GrouperLite.css');
-		echo $this->fetch('GrouperLite.script');
+		echo $this->fetch('GrouperLiteWidget.meta');
+		echo $this->fetch('GrouperLiteWidget.css');
+		echo $this->fetch('GrouperLiteWidget.script');
 	?>
 </head>
 <body>

@@ -25,6 +25,10 @@ export default {
                 {
                     path: `/groupowner/co:${this.api.co}/glid:${this.api.glid}`,
                     label: this.txt.tabs.owner
+                },
+                {
+                    path: `/usermanager/co:${this.api.co}/glid:${this.api.glid}`,
+                    label: this.txt.tabs.manager
                 }
             ]
         }

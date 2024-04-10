@@ -14,6 +14,10 @@
     border-radius: .2rem;
 }
 
+.btn-fit {
+    height: fit-content;
+}
+
 a {
     color: var(--primary);
 }
@@ -315,4 +319,24 @@ a.list-group-item-action:hover .fa {
     background-color: #ececec;
     border-bottom: 1px solid #FFF !important;
     margin-bottom: 1px;
+}
+
+.grouper_groups .co-loading-mini-input-container {
+    flex-grow: 1;
+}
+
+.grouper_groups .co-loading-mini-input-container .co-loading-mini {
+    display: none;
+    position: absolute;
+    right: 38px;
+    bottom: 10px;
+    margin-right: -26px;
+}
+
+.grouper_groups #co-loading span,
+.grouper_groups #co-loading-redirect span,
+.grouper_groups .co-loading-mini span {
+    animation: 1.2s linear infinite both loading;
+    background-color: var(--teal);
+    display: inline-block;
 }

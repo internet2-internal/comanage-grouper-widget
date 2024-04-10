@@ -25,6 +25,8 @@
  */
 
 import Autocomplete from './autocomplete.js';
+import Loader from './loader.js';
+
 
 export default {
     props: {
@@ -32,8 +34,9 @@ export default {
         remove: Boolean,
         default: false
     },
-    inject: ['txt', 'api'],
+    inject: ['txt', 'api', 'other'],
     components: {
+        Loader,
         Autocomplete
     },
     data () {
@@ -67,36 +70,41 @@ export default {
             const resp = await fetch(`${this.api.group}?groupname=${encodeURIComponent(name)}`, {
                 headers: {
                     "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 method: "GET"
             });
             if (resp.ok) {
                 this.subscribers = await resp.json();
             } else {
+                generateFlash(
+                  `${this.txt.getSubscriberError.replace('this', `"${name}"`)}`,
+                  'error');
+                let errorResponse = await resp.json();
+                generateFlash(`${errorResponse.message}`, 'error');
                 this.error = resp;
             }
             this.loading = false;
 
         },
         async removeSubscriber(group, subscriber) {
-            const {name, friendlyName} = group;
+            const {name, displayExtension} = group;
             const {id, name: subName, label} = subscriber;
             this.loading = true;
             const resp = await fetch(`${this.api.remove}?group=${(name)}&userId=${id}`, {
                 method: "DELETE",
                 headers: {
-                    "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                    "Accept": "application/json"
                 }
             });
             if (resp.ok) {
                 this.subscribers = [];
-                this.loadGroupSubscribers(this.group);
-                generateFlash(`${label || subName} ${this.txt.removeSubscriberSuccess} ${(friendlyName)}`, 'success');
+                await this.loadGroupSubscribers(this.group);
+                generateFlash(`${label || subName} ${this.txt.removeSubscriberSuccess} ${(displayExtension)}`, 'success');
             } else {
                 this.disabled = [ ...this.disabled, id ];
                 generateFlash(this.txt.removeSubscriberError, 'error');
+                let errorResponse = await resp.json();
+                generateFlash(`${errorResponse.message}`, 'error');
             }
 
             this.loading = false;
@@ -104,23 +112,24 @@ export default {
         async addSubscriber(user) {
             const { identifier: id, label } = user;
             this.loading = true;
-            const { friendlyName, name } = this.group;
+            const { displayExtension, name } = this.group;
             const formData = new FormData();
             formData.append("userId", id);
             formData.append("group", name);
-            const resp = await fetch(`${this.api.add}?group=${name}&userId=${id}`, {
+            const resp = await fetch(`${this.api.add}`, {
                 method: "POST",
                 headers: {
                     "Accept": "application/json",
-                    // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 body: formData
             });
             if (resp.ok) {
-                this.loadGroupSubscribers(this.group);
-                generateFlash(`${label} ${this.txt.addSubscriberSuccess} ${(friendlyName)}`, 'success');
+                await this.loadGroupSubscribers(this.group);
+                generateFlash(`${label} ${this.txt.addSubscriberSuccess} ${(displayExtension)}`, 'success');
             } else {
-                generateFlash(this.txt.addSubscriberError, 'error');
+                generateFlash(`${this.txt.addSubscriberError}`, 'error');
+                let errorResponse = await resp.json();
+                generateFlash(`${errorResponse.message}`, 'error');
             }
 
             this.loading = false;
@@ -141,27 +150,21 @@ export default {
           <div className="modal-content" v-if="group">
             <div className="modal-header">
               <h5 className="modal-title" id="cm-grouperlite-modal-title">
-                  {{ this.txt.members }}: {{ group.friendlyName }}
+                  {{ this.txt.members }}: {{ group.displayExtension }}
               </h5>
               <button type="button" className="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
               </button>
             </div>
             <div className="modal-body">
-                <div v-if="loading">
-                    <svg id="grouper-loader" class="fade-out-half" role="status" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">
-                        <circle r="20%" cx="15%" cy="50%" color="#000" />
-                        <circle r="20%" cx="50%" cy="50%" color="#000" />
-                        <circle r="20%" cx="85%" cy="50%" color="#000" />
-                    </svg>
-                    <p class="sr-only">Loading...</p>
-                </div>
-                <div v-else>
+                <Loader :active="loading"/>
+                <div v-if="!loading">
                     <div v-if="canAdd">
                         <div class="d-flex mb-4">
                             <form id="add-user-form" class="add-user-form w-100">
                                 <label class="sr-only" for="addUser">{{ txt.search }}</label>
-                                <autocomplete :group="encodeURIComponent(this.group.name)" @add="(item) => addSubscriber(item)" />
+                                <autocomplete @callback="(item) => addSubscriber(item)"
+                                             :forceDisable="loading || this.other.hasActAs"/>
                             </form>
                         </div>
                     </div>
@@ -180,7 +183,9 @@ export default {
                                         {{ subscriber.id }}
                                     </td>
                                     <td v-if="remove">
-                                        <button :disabled="disabled.indexOf(subscriber.id) > -1" @click="removeSubscriber(group, subscriber)" class="btn btn-grouper btn-block btn-primary btn-sm m-1 text-nowrap member-del-btn">
+                                        <button :disabled="disabled.indexOf(subscriber.id) > -1 || this.other.hasActAs"
+                                                @click="removeSubscriber(group, subscriber)"
+                                                class="btn btn-grouper btn-block btn-danger btn-sm m-1 text-nowrap member-del-btn">
                                             {{ txt.remove }}
                                         </button>
                                     </td>

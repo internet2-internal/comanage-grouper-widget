@@ -26,7 +26,7 @@
  */
 
 App::uses('HttpSocket', 'Network/Http');
-App::uses('GrouperLiteException', 'GrouperLite.Lib/');
+App::uses('GrouperLiteWidgetException', 'GrouperLiteWidget.Lib/');
 
 /**
  * Class GrouperHTTPWrapper
@@ -35,14 +35,42 @@ App::uses('GrouperLiteException', 'GrouperLite.Lib/');
  */
 class GrouperHTTPWrapper extends HttpSocket
 {
-  //Connection array sent to HttpSocket
-  private $_request = array();
+  /**
+   * @var array
+   *
+   * Connection array sent to HttpSocket
+   */
+  private array $_request = [];
 
-  // Grouper User Account to access Grouper Web Services
-  private $_user;
+  /**
+   * @var string
+   *
+   * Grouper User Account to access Grouper Web Services
+ */
+  private string $_user;
 
-  // Password of Grouper User Account
-  private $_password;
+  /**
+   * @var string
+   *
+   * Password of Grouper User Account
+   */
+  private string $_password;
+
+
+  /**
+   * @var string
+   *
+   * Grouper Servlet
+   */
+  private $_urlServlet = '/grouper-ws/servicesRest/';
+
+  /**
+   * @var string
+   *
+   * Grouper Service Url
+   */
+  private string $_serviceUrl;
+
 
   /**
    * GrouperHTTPWrapper constructor.
@@ -57,33 +85,26 @@ class GrouperHTTPWrapper extends HttpSocket
     $this->config['ssl_verify_peer'] = false;
   }
 
+
   /**
-   * Setter for SSL Verify Peer
+   * Enable SSL Verify configuration
    *
-   * @param boolean $val
+   * @return void
    */
-  public function setSSLVerify(bool $val) {
-    $this->config['ssl_verify_peer'] = $val;
+  public function enableSSLVerify(): void
+  {
+      $this->config['ssl_verify_peer'] = true;
   }
 
-  /**
-   * Setter - User account for accessing Grouper Web Services
-   *
-   * @param string $user
-   */
-  public function setUser(string $user) {
-
-    $this->_user = $user;
-  }
 
   /**
-   * Setter - Password for accessing Grouper Web Services
+   * Disable SSL Verify Configuration
    *
-   * @param string $password
+   * @return void
    */
-  public function setPassword(string $password) {
-
-    $this->_password = $password;
+  public function disableSSLVerify(): void
+  {
+    $this->config['ssl_verify_peer'] = false;
   }
 
   /**
@@ -91,8 +112,56 @@ class GrouperHTTPWrapper extends HttpSocket
    *
    * @param array $headerSetting
    */
-  public function setHeader(array $headerSetting) {
-    $this->_request['header'] = $headerSetting;
+  public function setHeader(array $headerSetting): void
+  {
+    if (!empty($headerSetting)) {
+      $this->_request['header'] = $headerSetting;
+    }
+  }
+
+  /**
+   * Setter - Password for accessing Grouper Web Services
+   *
+   * @param string $password
+   */
+  public function setPassword(string $password): void
+  {
+    if (!empty($password)) {
+      $this->_password = $password;
+    }
+  }
+
+  /**
+   * @param   string  $domain
+   * @param   string  $version
+   *
+   * @return void
+   */
+  public function setServiceUrl(string $domain, string $version): void
+  {
+    if(!empty($domain) && !empty($version)) {
+      $this->_serviceUrl = $domain . $this->_urlServlet . $version;
+    }
+  }
+
+  /**
+   * @return string
+   */
+  public function getServiceUrl(): string
+  {
+    return $this->_serviceUrl;
+  }
+
+  /**
+   * Setter - User account for accessing Grouper Web Services
+   *
+   * @param string $user
+   */
+  public function setUser(string $user): void
+  {
+    if (!empty($user)) {
+      $this->_user = $user;
+    }
   }
 
   /**
@@ -102,28 +171,66 @@ class GrouperHTTPWrapper extends HttpSocket
    * @param string $uri Grouper RESTful endpoint with request string, if applicable
    * @param string $body JSON formatted request, if applicable
    * @return array array of records | array with error message
-   * @throws GrouperLiteException If issue with Grouper WS connection
+   * @throws GrouperLiteWidgetException If issue with Grouper WS connection
+   *
+   * TODO: Handle unauthorized request-responses
+   * TODO: Handle SUBJECT_NOT_FOUND,
+   * TODO: Handle GROUP_NOT_FOUND,
    */
-  public function sendRequest(string $method, string $uri, string $body = ''): array {
-
+  public function sendRequest(string $method, string $endPoint, string $body = ''): array {
+    $uri = "{$this->_serviceUrl}{$endPoint}";
     $this->_request['method'] = $method;
     $this->_request['uri'] = $this->_parseUri($uri);
     $this->_request['uri']['user'] = $this->_user;
     $this->_request['uri']['pass'] = $this->_password;
     $this->_request['body'] = $body;
 
+    CakeLog::write('debug', __METHOD__ . '::connection url: ' . $uri);
+    CakeLog::write('debug', __METHOD__ . '::data: ' . $body);
     try {
       $apiResults = $this->request($this->_request);
     } catch (Exception $e) {
       CakeLog::write('error', __METHOD__ .  ': An error occurred: ' . var_export($e->getMessage(), true));
-      throw new GrouperLiteException('An error occurred talking to Grouper WS');
+      throw new RuntimeException(_txt('er.notfound-b', array(
+                                    _txt('pl.grouperlite.crumb.root'))
+                                 ));
     }
 
-    // Call may return non-200, which may be okay depending on call
-    if (!$apiResults->isOk()) {
-      CakeLog::write('error', __METHOD__ .  ': Grouper WS returned non-200 of ' . var_export($apiResults->body(), true));
+    $successHeader = $apiResults->getHeader('X-Grouper-success');
+    if (empty($successHeader)) {
+      throw new RuntimeException('Web service did not even respond!');
     }
 
-    return json_decode($apiResults->body(), true);
+    $payload = json_decode($apiResults->body(), true);
+
+    $code = $apiResults->code;
+    $reasonPhrase = $apiResults->reasonPhrase;
+
+    // The request returned with Failed status
+    if($successHeader == 'F' && !empty($payload)) {
+      CakeLog::write('debug', __METHOD__ .  '::body ' . var_export($apiResults->body(), true));
+      CakeLog::write('debug', __METHOD__ .  '::headers: ' . var_export($apiResults->headers, true));
+
+      // I need to pop the element since the key is request specific.
+      // For example, it is WsAddMemberResults for an Add request
+      $error_payload = array_pop($payload);
+      $constant_error = 'GrouperCodesToExceptionClassEnum::' . $error_payload['resultMetadata']['resultCode'];
+      $cakeException = defined($constant_error) ? constant($constant_error) : 'BadRequestException';
+      if($code == HttpStatusCodesEnum::HTTP_UNAUTHORIZED) {
+        $cakeException = 'UnauthorizedException';
+      }
+
+      return [
+        'error' => true,
+        'grouperCode' => $error_payload['resultMetadata']['resultCode'],
+        'message' => $error_payload['resultMetadata']['resultMessage'],
+        'reasonPhrase' => $reasonPhrase,
+        'cakeException' => $cakeException
+      ];
+    }
+
+//    CakeLog::write('debug', __METHOD__ . '::payload: ' . var_export($payload, true));
+
+    return $payload;
   }
 }

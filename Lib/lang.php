@@ -1,6 +1,6 @@
 <?php
 
-$cm_grouper_lite_texts['en_US'] = array(
+$cm_grouper_lite_widget_texts['en_US'] = [
   'pl.grouperlite.config.display.title' => 'Grouper Configuration Settings',
   'pl.grouperlite.config.edit.title' => 'Edit Grouper Configuration Settings',
   'pl.grouperlite.config.grouper-url' => 'Grouper Site URL',
@@ -15,6 +15,10 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.config.wg-subscript' => '',
   'pl.grouperlite.config.default-collapse' => 'Collapse groups by default?',
   'pl.grouperlite.config.default-collapse-subscript' => '',
+  'pl.grouperlite.config.identifier' => 'Identifier Type',
+  'pl.grouperlite.config.identifier.desc' => 'Identifier eligible to make requests to Grouper',
+  'pl.grouperlite.config.act-as-grp-name' => 'Act-As Group Name',
+  'pl.grouperlite.config.act-as-grp-name.desc' => 'Members of the Group are authorized to Act-As another User.',
 
   'pl.grouperlite.crumb.root' => 'Grouper',
   'pl.grouperlite.nav.groups-can-join' => 'Groups I can join',
@@ -28,11 +32,12 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.nav.create-email' => 'Create email list',
   'pl.grouperlite.nav.emaillists' => 'Email Lists',
   'pl.grouperlite.nav.groups' => 'Groups',
+  'pl.grouperlite.nav.users-presided' => 'Users I manage',
 
   'pl.grouperlite.dashboard.heading.groups' => 'Groups',
   'pl.grouperlite.dashboard.heading.email-lists' => 'Email lists',
 
-  'pl.grouperlite.title.root' => 'Grouper Collaborations:',
+  'pl.grouperlite.title.dashboard' => 'Grouper Lite Dashboard',
   'pl.grouperlite.title.groupinfo' => 'Group configuration and attributes',
   'pl.grouperlite.title.groupowner' => 'Groups I manage',
   'pl.grouperlite.title.groupmember' => 'My Memberships',
@@ -43,6 +48,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.title.emaillistsinfo' => 'Email list configuration and attributes',
   'pl.grouperlite.title.groupcreate' => 'Create a group',
   'pl.grouperlite.title.templatecreate' => 'Create a working group',
+  'pl.grouperlite.title.root' => 'Grouper Collaborations:',
 
   'pl.grouperlite.message.flash.join-group-success' => 'You have been added to the group:',
   'pl.grouperlite.message.flash.join-group-failed' => 'You are unable to join the group:',
@@ -116,10 +122,14 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.action.view-members' => 'View members',
   'pl.grouperlite.action.grouper' => 'Grouper',
   'pl.grouperlite.action.members' => 'Members',
+  'pl.grouperlite.action.memberships' => 'Memberships',
   'pl.grouperlite.action.close' => 'Close',
   'pl.grouperlite.action.clear' => 'Clear',
   'pl.grouperlite.action.add-user' => 'Add',
+  'pl.grouperlite.action.act-as' => 'Act As',
   'pl.grouperlite.action.remove-user' => 'Remove',
+  'pl.grouperlite.action.enable' => 'Enable',
+  'pl.grouperlite.action.find' => 'Find',
   'pl.grouperlite.message.user-not-found-error' => 'Error: User not found.',
   'pl.grouperlite.message.user-not-added-error' => 'Error: Unable to add user.',
   'pl.grouperlite.message.user-not-removed-error' => 'Error: Unable to remove user.',
@@ -158,7 +168,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.form.template.value.positive' => 'Yes',
   'pl.grouperlite.form.template.value.negative' => 'No',
 
-  'pl.grouperlite.search.tags.text' => 'Search',
+  'pl.grouperlite.title.search' => 'Search',
 
   'pl.grouperlite.pagination.counter' => 'Viewing {:start}-{:end} of {:count}',
   'pl.grouperlite.attributes.zero-state' => 'No Attributes Associated to this Group.',
@@ -166,5 +176,7 @@ $cm_grouper_lite_texts['en_US'] = array(
   'pl.grouperlite.working-groups.zero-state' => 'None.',
   'pl.grouperlite.email-lists.zero-state' => 'No email lists found.',
   'pl.grouperlite.members.noaccess' => 'You do not have access to view memberships.',
-  'pl.grouperlite.members.empty' => 'This group has no member OR you are not authorized to see the members of this group.'
-);
+  'pl.grouperlite.members.empty' => 'This group has no member OR you are not authorized to see the members of this group.',
+
+  'er.grouperlite.glid'    => 'Named parameter glid was not found',
+];

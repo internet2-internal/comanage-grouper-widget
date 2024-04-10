@@ -1,28 +1,163 @@
 :root {
-    --red: #CC3333;
+    --red: #B32D2D;
     --blue: #1D7AB4;
-    --green: #22AA22;
+    --green: #1D871D;
+    --orange: #faa732;
     --teal: #1c6070;
+    --darkteal: #003f59;
+    --link: #0076a5;
+    --link-hover: #003f59;
     --danger: var(--red);
     --success: var(--green);
     --primary: var(--teal);
+    --warning: var(--orange);
+    --secondary: var(--darkteal)
+}
+
+.text-grouper {
+    color: var(--primary);
+}
+
+.text-sml {
+    font-size: 0.8rem;
+}
+
+button:disabled,
+input[type=button]:disabled,
+input[type=button][disabled],
+button[disabled]{
+    background:#999 !important;
+    color:#ffffff !important;
+    border: none !important;
+    cursor: not-allowed;
+}
+
+#content .material-icons.lg {
+    font-size: 1.2rem;
+}
+
+.grouper .btn:not(.btn-link) {
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, .14), 0 3px 1px -2px rgba(0, 0, 0, .2), 0 1px 5px 0 rgba(0, 0, 0, .12);
+    max-width: 220px;
+}
+
+.grouper .btn:not([disabled]):hover {
+    text-decoration: none !important;
+    filter: brightness(1.1);
 }
 
 .grouper .btn.btn-primary {
     background-color: var(--primary);
     border-color: var(--primary);
-    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, .14), 0 3px 1px -2px rgba(0, 0, 0, .2), 0 1px 5px 0 rgba(0, 0, 0, .12);
 }
 
-.grouper .btn.btn-success.btn-grouper {
+.grouper .btn.btn-success {
     background-color: var(--success);
     border-color: var(--success);
-    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, .14), 0 3px 1px -2px rgba(0, 0, 0, .2), 0 1px 5px 0 rgba(0, 0, 0, .12);
 }
 
-.grouper .btn.btn-danger.btn-grouper {
+.grouper .btn.btn-danger {
     background-color: var(--danger);
     border-color: var(--danger);
-    color: white;
-    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, .14), 0 3px 1px -2px rgba(0, 0, 0, .2), 0 1px 5px 0 rgba(0, 0, 0, .12);
+}
+
+.grouper .btn.btn-secondary {
+    background-color: var(--secondary);
+    border-color: var(--secondary);
+}
+
+.grouper .btn.btn-link,
+.grouper a:not(.btn) {
+    color: var(--link);
+}
+
+.grouper .btn.btn-link:hover,
+.grouper a:not(.btn):hover {
+    color: var(--link-hover);
+}
+
+.btn-grouper {
+    min-width: fit-content;
+}
+
+#subscribers.loading .loader {
+    display: block;
+}
+
+#subscribers.loading .subs,
+#subscribers.error .subs {
+    display: none;
+}
+
+#subscribers.error .msg {
+    display: block;
+}
+
+#subscribers .loader,
+#subscribers .msg {
+    display: none;
+}
+
+.modal-open .ui-menu {
+    z-index: 2000;
+}
+
+#grouper-loader {
+    pointer-events: none;
+    width: 100px;
+    display: block;
+    margin: 0 auto;
+    overflow: visible;
+    padding: 15px;
+    max-width: 100%;
+}
+
+#grouper-loader circle {
+    transform-origin: center;
+    fill: var(--primary);
+    transition: ease;
+    animation-timing-function: ease-in-out !important;
+}
+
+#search {
+    background-color: #F6F6F6;
+}
+
+/* fade out half */
+
+#grouper-loader.fade-out-half circle:nth-child(1) {
+    animation: fadeInHalf 0.9s -2.3s infinite reverse;
+}
+
+#grouper-loader.fade-out-half circle:nth-child(2) {
+    animation: fadeInHalf 0.9s -1.3s infinite reverse;
+}
+
+#grouper-loader.fade-out-half circle:nth-child(3) {
+    animation: fadeInHalf 0.9s -0.3s infinite reverse;
+}
+
+.grouper_groups .person-item {
+    overflow-wrap: anywhere;
+}
+
+.popover {
+    max-width: 400px;
+}
+
+.ui-autocomplete {
+    max-height: 240px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 20px;
+}
+
+@keyframes fadeInHalf {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
