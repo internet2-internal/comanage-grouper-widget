@@ -56,7 +56,7 @@ export default {
                         <template v-for="(group, key) in wggroup.Groups" v-if="show">
                             <tr :class="['collapse-wg-' + wggroup.WGName]" class="collapse-wg-working-group" :id="'collapse-wg-' + wggroup.WGName + '-' + key">
                                 <td class="pl-3">
-                                    <span class="grpr-popover-toggle" v-popover="group.name">
+                                    <span v-popover data-toggle="popover" :data-content="group.name">
                                         {{ group.WGApp || "No Name" }}
                                     </span>
                                 </td>

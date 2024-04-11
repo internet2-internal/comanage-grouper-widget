@@ -12,7 +12,6 @@ export default {
         }
     },
     inject: ['txt', 'api', 'other'],
-    created() {},
     template: /*html*/`
         <table class="table w-100 mb-0" v-if="groups.length > 0">
             <thead>
@@ -23,7 +22,7 @@ export default {
             <tbody v-if="!nested">
                 <tr v-for="group in groups" class="collapse-adhoc-group-parent">
                     <td class="pl-3" v-if="columns.indexOf('name') > -1">
-                        <span v-popover="group.name" class="grpr-popover-toggle">
+                        <span v-popover data-toggle="popover" :data-content="group.name">
                             {{ group.displayExtension || 'No Name' }}
                         </span>
                     </td>
@@ -120,7 +119,7 @@ export default {
                         <template v-for="(group, key) in wggroup.Groups" v-if="show">
                             <tr :class="['collapse-wg-' + wggroup.WGName]" class="collapse-wg-working-group" :id="'collapse-wg-' + wggroup.WGName + '-' + key">
                                 <td class="pl-3">
-                                    <span class="grpr-popover-toggle" v-popover="group.name">
+                                    <span v-popover data-toggle="popover" :data-content="group.name">
                                         {{ group.WGApp || "No Name" }}
                                     </span>
                                 </td>
