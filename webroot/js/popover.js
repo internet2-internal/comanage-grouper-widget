@@ -1,7 +1,6 @@
 export default {
-    mounted(el, { value }) {
+    mounted(el) {
       jQuery(el).popover({
-        content: value,
         trigger: 'hover',
         placement: 'top',
         container: 'body'
