@@ -505,8 +505,18 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
     $cfg = $this->CoGrouperLiteWidget->getConfig();
     // Find the identifier
     $copersonid = !empty($roles['copersonid']) ? $roles['copersonid'] : $pids['copersonid'];
-    $this->setUserId($this->GrouperGroup->getIdentifierFromPersonId($copersonid,
-                                                                    $cfg['CoGrouperLiteWidget']['identifier_type']));
+
+    $identifier = $this->GrouperGroup->getIdentifierFromPersonId($copersonid,
+                                                                 $cfg['CoGrouperLiteWidget']['identifier_type']);
+    if(empty($identifier)) {
+      // Redirect to the dashboard
+      $this->Flash->set(
+          _txt('er.grouperlite.ident.notfound', array($cfg['CoGrouperLiteWidget']['identifier_type'])),
+          array('key' => 'error')
+      );
+      $this->performRedirect();
+    }
+    $this->setUserId($identifier);
 
     // Find if the user belongs to Group
     $eligibleGroup = $cfg['CoGrouperLiteWidget']['act_as_grp_name'];
@@ -634,6 +644,24 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
   }
 
   /**
+   * Perform a redirect back to the controller's default view.
+   * - postcondition: Redirect generated
+   *
+   * @since  COmanage Registry v4.4.0
+   */
+
+  public function performRedirect() {
+    // Redirect back to the default index sort
+
+    $this->redirect(array(
+                      'controller' => 'co_dashboards',
+                      'plugin' => null,
+                      'action' => 'dashboard',
+                      'co' => $this->cur_co['Co']['id']
+                    ));
+  }
+
+  /**
    * Remove a member from a group
    *
    * @throws JsonException
@@ -675,7 +703,7 @@ class GrouperGroupsController extends GrouperLiteWidgetAppController
    * @param                 $statusTxt    $contentType    Status text
    *
    * @throws JsonException
-   * @since  COmanage Registry v4.4.4
+   * @since  COmanage Registry v4.4.0
    */
 
   public function restResponse(int $status,

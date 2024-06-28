@@ -178,5 +178,6 @@ $cm_grouper_lite_widget_texts['en_US'] = [
   'pl.grouperlite.members.noaccess' => 'You do not have access to view memberships.',
   'pl.grouperlite.members.empty' => 'This group has no member OR you are not authorized to see the members of this group.',
 
-  'er.grouperlite.glid'    => 'Named parameter glid was not found',
+  'er.grouperlite.glid'              => 'Named parameter glid was not found',
+  'er.grouperlite.ident.notfound'    => '"%1$s" Identifier not found.',
 ];
