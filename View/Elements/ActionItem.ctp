@@ -45,7 +45,7 @@ $suffix = Configure::read('debug') > 0 ? '?time=' . time() : '';
       removeSubscriberError: "<?= _txt('pl.grouperlite.message.flash.remove-subscriber-failed') ?>",
       removeSubscriberSuccess: "<?= _txt('pl.grouperlite.message.flash.remove-subscriber-success') ?>",
       getSubscriberError: "<?= _txt('pl.grouperlite.message.flash.group-detail-members-failed') ?>",
-      peoplePickerPlaceHolder: "<?= _txt('op.grm.add.placeholder') ?>",
+      peoplePickerPlaceHolder: "<?= _txt('op.people.picker.placeholder') ?>",
       memberships: "<?= _txt('pl.grouperlite.action.memberships') ?>",
       noaccess: "<?= _txt('pl.grouperlite.members.noaccess') ?>",
       empty: "<?= _txt('pl.grouperlite.members.empty') ?>",
